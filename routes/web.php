@@ -1,10 +1,14 @@
 <?php
 
+use App\Http\Controllers\CampaignController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DonationController;
 use App\Http\Controllers\DonationFormController;
 use App\Http\Controllers\DonorController;
+use App\Http\Controllers\FundController;
 use App\Http\Controllers\PledgeController;
+use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\ReceiptController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -69,4 +73,37 @@ Route::middleware([
         ->name('donations.void')
         ->middleware('capability:void_donations');
     Route::resource('donations', DonationController::class)->only(['index', 'show']);
+
+    // ── Campaigns & funds ────────────────────────────────────────────────────
+    Route::resource('campaigns', CampaignController::class)
+        ->only(['create', 'store', 'edit', 'update', 'destroy'])
+        ->middleware('capability:manage_campaigns');
+    Route::resource('campaigns', CampaignController::class)->only(['index', 'show']);
+
+    Route::get('funds', [FundController::class, 'index'])->name('funds.index');
+    Route::resource('funds', FundController::class)
+        ->only(['store', 'update', 'destroy'])
+        ->middleware('capability:manage_campaigns');
+
+    // ── Projects ─────────────────────────────────────────────────────────────
+    Route::resource('projects', ProjectController::class)
+        ->only(['create', 'store', 'edit', 'update', 'destroy'])
+        ->middleware('capability:manage_projects');
+    Route::post('projects/{project}/milestone', [ProjectController::class, 'updateMilestone'])
+        ->name('projects.milestone')
+        ->middleware('capability:manage_projects');
+    Route::resource('projects', ProjectController::class)->only(['index', 'show']);
+
+    // ── Receipts ─────────────────────────────────────────────────────────────
+    Route::post('donations/{donation}/receipt', [ReceiptController::class, 'issue'])
+        ->name('donations.receipt')
+        ->middleware('capability:issue_receipts');
+    Route::post('receipts/{receipt}/void', [ReceiptController::class, 'void'])
+        ->name('receipts.void')
+        ->middleware('capability:void_receipts');
+    Route::post('receipts/{receipt}/record-send', [ReceiptController::class, 'recordSend'])
+        ->name('receipts.record-send')
+        ->middleware('capability:issue_receipts');
+    Route::get('receipts', [ReceiptController::class, 'index'])->name('receipts.index');
+    Route::get('receipts/{receipt}', [ReceiptController::class, 'show'])->name('receipts.show');
 });

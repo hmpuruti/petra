@@ -51,6 +51,7 @@ class DatabaseSeeder extends Seeder
             TagSeeder::class,
             DonorSeeder::class,
             PledgeLedgerSeeder::class,
+            CampaignSeeder::class,
         ]);
     }
 }

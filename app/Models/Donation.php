@@ -34,6 +34,7 @@ class Donation extends Model
         'recorded_at',
         'campaign_id',
         'fund_id',
+        'project_id',
         'is_restricted',
         'receipt_id',
         'status',
@@ -78,6 +79,26 @@ class Donation extends Model
     public function donationForm(): BelongsTo
     {
         return $this->belongsTo(DonationForm::class);
+    }
+
+    public function campaign(): BelongsTo
+    {
+        return $this->belongsTo(Campaign::class);
+    }
+
+    public function fund(): BelongsTo
+    {
+        return $this->belongsTo(Fund::class);
+    }
+
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
+    }
+
+    public function receipt(): BelongsTo
+    {
+        return $this->belongsTo(Receipt::class);
     }
 
     public function approver(): BelongsTo

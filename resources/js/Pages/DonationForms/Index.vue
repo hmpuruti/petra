@@ -35,13 +35,13 @@ const selectClass = 'rounded-md border-gray-300 focus:border-brand-500 focus:rin
 </script>
 
 <template>
-    <AppLayout :title="t('nav.donation_forms')">
+    <AppLayout :title="t('common.nav.donation_forms')">
         <template #header>
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ t('nav.donation_forms') }}</h2>
+            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ t('common.nav.donation_forms') }}</h2>
         </template>
 
         <div class="py-8 max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <PageHeader :title="t('nav.donation_forms')" :subtitle="t('donations.form.subtitle')">
+            <PageHeader :title="t('common.nav.donation_forms')" :subtitle="t('donations.form.subtitle')">
                 <template #actions>
                     <Link v-if="can('manage_donors')" :href="route('donation-forms.create')">
                         <PrimaryButton>{{ t('donations.form.create_title') }}</PrimaryButton>

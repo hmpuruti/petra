@@ -44,6 +44,16 @@ class DonationService
         return DB::transaction(function () use ($data, $recorder) {
             $needsApproval = $this->requiresApproval((float) $data['amount']);
 
+            // A campaign allocation inherits the campaign's fund and
+            // restriction unless explicitly set.
+            if (! empty($data['campaign_id'])) {
+                $campaign = \App\Models\Campaign::find($data['campaign_id']);
+                if ($campaign) {
+                    $data['fund_id'] = $data['fund_id'] ?? $campaign->fund_id;
+                    $data['is_restricted'] = $data['is_restricted'] ?? $campaign->is_restricted;
+                }
+            }
+
             $donation = Donation::create([
                 ...$data,
                 'donation_code' => $this->references->donationCode(),
@@ -55,7 +65,7 @@ class DonationService
             ]);
 
             if (! $needsApproval) {
-                $this->syncPledge($donation->fresh());
+                $this->syncAllocations($donation->fresh());
             }
 
             return $donation;
@@ -83,7 +93,7 @@ class DonationService
                 ->causedBy($checker)
                 ->log('donation_approved');
 
-            $this->syncPledge($donation->fresh());
+            $this->syncAllocations($donation->fresh());
 
             return $donation;
         });
@@ -113,27 +123,29 @@ class DonationService
                 ->withProperties(['reason' => $reason])
                 ->log('donation_voided');
 
-            $this->syncPledge($donation->fresh());
+            $this->syncAllocations($donation->fresh());
 
             return $donation;
         });
     }
 
     /**
-     * Refresh the linked pledge's totals and schedule after a ledger change.
+     * Refresh everything this donation is allocated to — pledge (+ schedule),
+     * campaign rollups and project funding — after any ledger change.
      */
-    protected function syncPledge(Donation $donation): void
+    protected function syncAllocations(Donation $donation): void
     {
-        if (! $donation->pledge_id) {
-            return;
+        if ($donation->pledge_id && ($pledge = Pledge::find($donation->pledge_id))) {
+            $pledge->recalculate();
+            $this->pledges->redistributeToSchedules($pledge->fresh());
         }
 
-        $pledge = Pledge::find($donation->pledge_id);
-        if (! $pledge) {
-            return;
+        if ($donation->campaign_id) {
+            \App\Models\Campaign::find($donation->campaign_id)?->recalculateTotals();
         }
 
-        $pledge->recalculate();
-        $this->pledges->redistributeToSchedules($pledge->fresh());
+        if ($donation->project_id) {
+            \App\Models\Project::find($donation->project_id)?->recalculateFunded();
+        }
     }
 }

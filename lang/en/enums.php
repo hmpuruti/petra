@@ -124,6 +124,55 @@ return [
         'skipped' => 'Skipped',
     ],
 
+    'campaign_type' => [
+        'general' => 'General',
+        'construction' => 'Construction',
+        'accommodation' => 'Accommodation',
+        'health' => 'Healthcare',
+        'chapel' => 'Chapel',
+        'recreation' => 'Recreation',
+        'farm_poultry_handcraft' => 'Farm, Poultry & Handcraft',
+        'equipment' => 'Equipment',
+        'food_care' => 'Food & Care',
+        'staff_caretaker' => 'Staff & Caretakers',
+        'event' => 'Event',
+        'corporate' => 'Corporate',
+        'emergency' => 'Emergency',
+    ],
+
+    'campaign_status' => [
+        'draft' => 'Draft',
+        'active' => 'Active',
+        'paused' => 'Paused',
+        'completed' => 'Completed',
+        'archived' => 'Archived',
+    ],
+
+    'fund_type' => [
+        'unrestricted' => 'Unrestricted',
+        'restricted' => 'Restricted',
+        'temporarily_restricted' => 'Temporarily Restricted',
+        'in_kind' => 'In-kind',
+        'grant' => 'Grant',
+    ],
+
+    'project_milestone' => [
+        'planning' => 'Planning',
+        'foundation' => 'Foundation',
+        'structure' => 'Structure',
+        'roofing' => 'Roofing',
+        'finishing' => 'Finishing',
+        'equipment' => 'Equipment',
+        'inspection' => 'Inspection',
+        'launch' => 'Launch',
+        'completed' => 'Completed',
+    ],
+
+    'receipt_status' => [
+        'issued' => 'Issued',
+        'voided' => 'Voided',
+    ],
+
     'donation_status' => [
         'pending' => 'Pending Approval',
         'posted' => 'Posted',

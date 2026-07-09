@@ -54,19 +54,28 @@ const logout = () => {
                             <!-- Navigation Links -->
                             <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
                                 <NavLink :href="route('dashboard')" :active="route().current('dashboard')">
-                                    {{ t('nav.dashboard') }}
+                                    {{ t('common.nav.dashboard') }}
                                 </NavLink>
                                 <NavLink :href="route('donors.index')" :active="route().current('donors.*')">
-                                    {{ t('nav.donors') }}
+                                    {{ t('common.nav.donors') }}
                                 </NavLink>
                                 <NavLink :href="route('donation-forms.index')" :active="route().current('donation-forms.*')">
-                                    {{ t('nav.donation_forms') }}
+                                    {{ t('common.nav.donation_forms') }}
                                 </NavLink>
                                 <NavLink :href="route('pledges.index')" :active="route().current('pledges.*')">
-                                    {{ t('nav.pledges') }}
+                                    {{ t('common.nav.pledges') }}
                                 </NavLink>
                                 <NavLink :href="route('donations.index')" :active="route().current('donations.*')">
-                                    {{ t('nav.donations') }}
+                                    {{ t('common.nav.donations') }}
+                                </NavLink>
+                                <NavLink :href="route('campaigns.index')" :active="route().current('campaigns.*') || route().current('funds.*')">
+                                    {{ t('common.nav.campaigns') }}
+                                </NavLink>
+                                <NavLink :href="route('projects.index')" :active="route().current('projects.*')">
+                                    {{ t('common.nav.projects') }}
+                                </NavLink>
+                                <NavLink :href="route('receipts.index')" :active="route().current('receipts.*')">
+                                    {{ t('common.nav.receipts') }}
                                 </NavLink>
                             </div>
                         </div>
@@ -209,19 +218,28 @@ const logout = () => {
                 <div :class="{'block': showingNavigationDropdown, 'hidden': ! showingNavigationDropdown}" class="sm:hidden">
                     <div class="pt-2 pb-3 space-y-1">
                         <ResponsiveNavLink :href="route('dashboard')" :active="route().current('dashboard')">
-                            {{ t('nav.dashboard') }}
+                            {{ t('common.nav.dashboard') }}
                         </ResponsiveNavLink>
                         <ResponsiveNavLink :href="route('donors.index')" :active="route().current('donors.*')">
-                            {{ t('nav.donors') }}
+                            {{ t('common.nav.donors') }}
                         </ResponsiveNavLink>
                         <ResponsiveNavLink :href="route('donation-forms.index')" :active="route().current('donation-forms.*')">
-                            {{ t('nav.donation_forms') }}
+                            {{ t('common.nav.donation_forms') }}
                         </ResponsiveNavLink>
                         <ResponsiveNavLink :href="route('pledges.index')" :active="route().current('pledges.*')">
-                            {{ t('nav.pledges') }}
+                            {{ t('common.nav.pledges') }}
                         </ResponsiveNavLink>
                         <ResponsiveNavLink :href="route('donations.index')" :active="route().current('donations.*')">
-                            {{ t('nav.donations') }}
+                            {{ t('common.nav.donations') }}
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('campaigns.index')" :active="route().current('campaigns.*') || route().current('funds.*')">
+                            {{ t('common.nav.campaigns') }}
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('projects.index')" :active="route().current('projects.*')">
+                            {{ t('common.nav.projects') }}
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('receipts.index')" :active="route().current('receipts.*')">
+                            {{ t('common.nav.receipts') }}
                         </ResponsiveNavLink>
                     </div>
 

@@ -88,6 +88,22 @@ defineExpose({ isScheduled });
                         <option v-for="u in options.owners" :key="u.id" :value="u.id">{{ u.name }}</option>
                     </select>
                 </div>
+                <div v-if="options.campaigns">
+                    <InputLabel :value="t('campaigns.singular')" />
+                    <select v-model="form.campaign_id" :class="selectClass">
+                        <option :value="null">—</option>
+                        <option v-for="c in options.campaigns" :key="c.id" :value="c.id">{{ c.title }}</option>
+                    </select>
+                    <InputError :message="form.errors.campaign_id" class="mt-1" />
+                </div>
+                <div v-if="options.funds">
+                    <InputLabel :value="t('campaigns.fields.fund')" />
+                    <select v-model="form.fund_id" :class="selectClass">
+                        <option :value="null">—</option>
+                        <option v-for="f in options.funds" :key="f.id" :value="f.id">{{ f.name }}</option>
+                    </select>
+                    <InputError :message="form.errors.fund_id" class="mt-1" />
+                </div>
                 <div>
                     <InputLabel :value="t('pledges.fields.reminder_pref')" />
                     <TextInput v-model="form.reminder_pref" type="text" class="mt-1 block w-full" placeholder="e.g. SMS, 3 days before" />

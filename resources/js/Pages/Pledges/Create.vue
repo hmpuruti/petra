@@ -26,6 +26,8 @@ const form = useForm({
     expected_date: '',
     payment_method: null,
     assigned_to: null,
+    campaign_id: null,
+    fund_id: null,
     reminder_pref: '',
     notes: '',
     installments: 3,

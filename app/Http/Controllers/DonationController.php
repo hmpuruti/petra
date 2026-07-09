@@ -51,6 +51,9 @@ class DonationController extends Controller
             'options' => [
                 'donors' => Donor::orderBy('name')->limit(500)->get(['id', 'name', 'donor_code']),
                 'channels' => Enums::options(DonationChannel::class),
+                'campaigns' => \App\Models\Campaign::active()->orderBy('title')->get(['id', 'title', 'fund_id']),
+                'funds' => \App\Models\Fund::where('is_active', true)->orderBy('name')->get(['id', 'name']),
+                'projects' => \App\Models\Project::orderBy('name')->get(['id', 'name', 'campaign_id']),
             ],
             'prefill' => $pledge ? [
                 'pledge_id' => $pledge->id,
@@ -75,7 +78,10 @@ class DonationController extends Controller
             'reference' => ['nullable', 'string', 'max:100'],
             'external_txn_id' => ['nullable', 'string', 'max:100'],
             'paid_at' => ['nullable', 'date'],
-            'is_restricted' => ['boolean'],
+            'is_restricted' => ['nullable', 'boolean'],
+            'campaign_id' => ['nullable', 'exists:campaigns,id'],
+            'fund_id' => ['nullable', 'exists:funds,id'],
+            'project_id' => ['nullable', 'exists:projects,id'],
         ]);
 
         $donation = $service->record([
@@ -93,7 +99,8 @@ class DonationController extends Controller
     public function show(Request $request, Donation $donation): Response
     {
         $donation->load(['donor:id,donor_code,name', 'pledge:id,pledge_ref', 'creator:id,name',
-            'approver:id,name', 'voider:id,name']);
+            'approver:id,name', 'voider:id,name', 'campaign:id,title', 'fund:id,name',
+            'project:id,name', 'receipt:id,receipt_no,status']);
 
         return Inertia::render('Donations/Show', [
             'donation' => $this->presentDonation($donation),
@@ -181,6 +188,14 @@ class DonationController extends Controller
             'voided_by' => $d->voider?->name,
             'voided_at' => $d->voided_at?->toDateTimeString(),
             'void_reason' => $d->void_reason,
+            'campaign' => $d->campaign?->title,
+            'campaign_id' => $d->campaign_id,
+            'fund' => $d->fund?->name,
+            'project' => $d->project?->name,
+            'project_id' => $d->project_id,
+            'receipt_id' => $d->receipt_id,
+            'receipt_no' => $d->receipt?->receipt_no,
+            'can_receipt' => $d->status->isEffective() && ! $d->receipt_id,
         ];
     }
 }

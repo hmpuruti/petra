@@ -79,6 +79,10 @@ class PledgeController extends Controller
                 );
             }
 
+            if ($pledge->campaign_id) {
+                \App\Models\Campaign::find($pledge->campaign_id)?->recalculateTotals();
+            }
+
             return $pledge;
         });
 
@@ -90,7 +94,7 @@ class PledgeController extends Controller
     public function show(Pledge $pledge): Response
     {
         $pledge->load(['donor:id,donor_code,name', 'assignedTo:id,name', 'creator:id,name', 'schedules',
-            'donations' => fn ($q) => $q->latest()]);
+            'campaign:id,title', 'donations' => fn ($q) => $q->latest()]);
 
         return Inertia::render('Pledges/Show', [
             'pledge' => $this->presentPledge($pledge),
@@ -111,6 +115,10 @@ class PledgeController extends Controller
 
         $pledge->update(collect($data)->except(['installments', 'frequency', 'first_due_date'])->all());
         $pledge->recalculate();
+
+        if ($pledge->campaign_id) {
+            \App\Models\Campaign::find($pledge->campaign_id)?->recalculateTotals();
+        }
 
         return redirect()
             ->route('pledges.show', $pledge)
@@ -196,6 +204,8 @@ class PledgeController extends Controller
     {
         $rules = [
             'donor_id' => ['required', 'exists:donors,id'],
+            'campaign_id' => ['nullable', 'exists:campaigns,id'],
+            'fund_id' => ['nullable', 'exists:funds,id'],
             'type' => ['required', Rule::in(PledgeType::values())],
             // Status is only chosen at creation (draft vs confirmed); afterwards
             // it is driven by confirm/write-off actions and recalculation.
@@ -231,6 +241,8 @@ class PledgeController extends Controller
             'statuses' => Enums::options(PledgeStatus::class),
             'channels' => Enums::options(DonationChannel::class),
             'owners' => User::orderBy('name')->get(['id', 'name']),
+            'campaigns' => \App\Models\Campaign::orderBy('title')->get(['id', 'title', 'fund_id']),
+            'funds' => \App\Models\Fund::where('is_active', true)->orderBy('name')->get(['id', 'name']),
         ];
     }
 
@@ -266,6 +278,9 @@ class PledgeController extends Controller
             'donor_id' => $p->donor_id,
             'donor' => $p->donor?->name,
             'donor_code' => $p->donor?->donor_code,
+            'campaign_id' => $p->campaign_id,
+            'campaign' => $p->campaign?->title,
+            'fund_id' => $p->fund_id,
             'type' => Enums::present($p->type),
             'status' => Enums::present($p->status),
             'status_value' => $p->status->value,

@@ -22,6 +22,8 @@ const form = useForm({
     expected_date: props.pledge.expected_date ?? '',
     payment_method: props.pledge.payment_method?.value ?? null,
     assigned_to: props.pledge.assigned_to,
+    campaign_id: props.pledge.campaign_id ?? null,
+    fund_id: props.pledge.fund_id ?? null,
     reminder_pref: props.pledge.reminder_pref ?? '',
     notes: props.pledge.notes ?? '',
 });

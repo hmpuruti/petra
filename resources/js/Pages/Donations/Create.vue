@@ -32,7 +32,14 @@ const form = useForm({
     external_txn_id: '',
     paid_at: today,
     is_restricted: false,
+    campaign_id: null,
+    fund_id: null,
+    project_id: null,
 });
+
+// Projects narrowed to the chosen campaign (plus unattached ones).
+const availableProjects = computed(() =>
+    props.options.projects.filter((p) => !form.campaign_id || !p.campaign_id || p.campaign_id === form.campaign_id));
 
 const selectClass = 'mt-1 block w-full rounded-md border-gray-300 focus:border-brand-500 focus:ring-brand-500 text-sm';
 
@@ -107,6 +114,30 @@ const submit = () => form.post(route('donations.store'), { preserveScroll: true 
                                 <input v-model="form.is_restricted" type="checkbox" class="rounded border-gray-300 text-brand-600 focus:ring-brand-500" />
                                 {{ t('donations.ledger.fields.is_restricted') }}
                             </label>
+                        </div>
+                        <div>
+                            <InputLabel :value="t('campaigns.singular')" />
+                            <select v-model="form.campaign_id" :class="selectClass">
+                                <option :value="null">—</option>
+                                <option v-for="c in options.campaigns" :key="c.id" :value="c.id">{{ c.title }}</option>
+                            </select>
+                            <InputError :message="form.errors.campaign_id" class="mt-1" />
+                        </div>
+                        <div>
+                            <InputLabel :value="t('campaigns.fields.fund')" />
+                            <select v-model="form.fund_id" :class="selectClass">
+                                <option :value="null">—</option>
+                                <option v-for="f in options.funds" :key="f.id" :value="f.id">{{ f.name }}</option>
+                            </select>
+                            <InputError :message="form.errors.fund_id" class="mt-1" />
+                        </div>
+                        <div>
+                            <InputLabel :value="t('projects.singular')" />
+                            <select v-model="form.project_id" :class="selectClass">
+                                <option :value="null">—</option>
+                                <option v-for="p in availableProjects" :key="p.id" :value="p.id">{{ p.name }}</option>
+                            </select>
+                            <InputError :message="form.errors.project_id" class="mt-1" />
                         </div>
                     </div>
 

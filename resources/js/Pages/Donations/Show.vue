@@ -26,6 +26,7 @@ const isPending = props.donation.status.name === 'Pending';
 const isVoided = props.donation.status.name === 'Voided';
 
 const approve = () => router.post(route('donations.approve', props.donation.id), {}, { preserveScroll: true });
+const issueReceipt = () => router.post(route('donations.receipt', props.donation.id), {}, { preserveScroll: true });
 
 const showVoid = ref(false);
 const voidForm = useForm({ reason: '' });
@@ -47,6 +48,12 @@ const submitVoid = () => {
             <PageHeader :title="donation.donation_code" :subtitle="donation.donor ?? '—'">
                 <template #actions>
                     <Link :href="route('donations.index')"><SecondaryButton>{{ t('common.actions.back') }}</SecondaryButton></Link>
+                    <PrimaryButton v-if="donation.can_receipt && can('issue_receipts')" @click="issueReceipt">
+                        {{ t('receipts.actions.issue') }}
+                    </PrimaryButton>
+                    <Link v-if="donation.receipt_id" :href="route('receipts.show', donation.receipt_id)">
+                        <SecondaryButton>{{ t('receipts.actions.view') }} · {{ donation.receipt_no }}</SecondaryButton>
+                    </Link>
                     <DangerButton v-if="!isVoided && can('void_donations')" @click="showVoid = !showVoid">
                         {{ t('donations.ledger.void.action') }}
                     </DangerButton>
@@ -136,6 +143,18 @@ const submitVoid = () => {
                     <div>
                         <dt class="text-gray-500">{{ t('donations.ledger.fields.recorded_by') }}</dt>
                         <dd class="text-gray-900">{{ donation.recorded_by ?? '—' }}</dd>
+                    </div>
+                    <div v-if="donation.campaign">
+                        <dt class="text-gray-500">{{ t('campaigns.singular') }}</dt>
+                        <dd class="text-gray-900">{{ donation.campaign }}</dd>
+                    </div>
+                    <div v-if="donation.fund">
+                        <dt class="text-gray-500">{{ t('campaigns.fields.fund') }}</dt>
+                        <dd class="text-gray-900">{{ donation.fund }}</dd>
+                    </div>
+                    <div v-if="donation.project">
+                        <dt class="text-gray-500">{{ t('projects.singular') }}</dt>
+                        <dd class="text-gray-900">{{ donation.project }}</dd>
                     </div>
                     <div v-if="donation.approved_by">
                         <dt class="text-gray-500">{{ t('donations.ledger.approval.approved_by') }}</dt>

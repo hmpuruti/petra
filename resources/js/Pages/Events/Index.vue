@@ -1,0 +1,111 @@
+<script setup>
+import { ref, watch } from 'vue';
+import { Link, router } from '@inertiajs/vue3';
+import debounce from 'lodash/debounce';
+import AppLayout from '@/Layouts/AppLayout.vue';
+import PageHeader from '@/Components/UI/PageHeader.vue';
+import Badge from '@/Components/UI/Badge.vue';
+import Pagination from '@/Components/UI/Pagination.vue';
+import PrimaryButton from '@/Components/PrimaryButton.vue';
+import SecondaryButton from '@/Components/SecondaryButton.vue';
+import { useI18n } from '@/composables/useI18n';
+import { usePermissions } from '@/composables/usePermissions';
+
+const props = defineProps({
+    events: { type: Object, required: true },
+    filters: { type: Object, default: () => ({}) },
+    filterOptions: { type: Object, required: true },
+});
+
+const { t } = useI18n();
+const { can } = usePermissions();
+
+const search = ref(props.filters.search ?? '');
+const status = ref(props.filters.status ?? '');
+
+const apply = () => {
+    router.get(route('events.index'), {
+        search: search.value || undefined,
+        status: status.value || undefined,
+    }, { preserveState: true, replace: true });
+};
+watch(search, debounce(apply, 350));
+
+const money = (v, c) => `${c ?? 'TZS'} ` + Number(v ?? 0).toLocaleString();
+</script>
+
+<template>
+    <AppLayout :title="t('events.title')">
+        <template #header>
+            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ t('events.title') }}</h2>
+        </template>
+
+        <div class="py-8 max-w-7xl mx-auto sm:px-6 lg:px-8">
+            <PageHeader :title="t('events.title')" :subtitle="t('events.index_subtitle')">
+                <template #actions>
+                    <Link :href="route('volunteers.index')">
+                        <SecondaryButton>{{ t('common.nav.volunteers') }}</SecondaryButton>
+                    </Link>
+                    <Link v-if="can('manage_tasks')" :href="route('events.create')">
+                        <PrimaryButton>{{ t('events.create_title') }}</PrimaryButton>
+                    </Link>
+                </template>
+            </PageHeader>
+
+            <div class="mt-6 flex flex-wrap items-center gap-3">
+                <input
+                    v-model="search"
+                    type="search"
+                    :placeholder="t('common.actions.search') + '…'"
+                    class="w-64 rounded-md border-gray-300 focus:border-brand-500 focus:ring-brand-500 text-sm"
+                />
+                <select
+                    v-model="status"
+                    class="rounded-md border-gray-300 focus:border-brand-500 focus:ring-brand-500 text-sm"
+                    @change="apply"
+                >
+                    <option value="">{{ t('common.labels.status') }}</option>
+                    <option v-for="o in filterOptions.statuses" :key="o.value" :value="o.value">{{ o.label }}</option>
+                </select>
+            </div>
+
+            <div class="mt-4 bg-white shadow-sm ring-1 ring-gray-900/5 rounded-xl overflow-hidden">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <th class="px-4 py-3">{{ t('events.fields.code') }}</th>
+                            <th class="px-4 py-3">{{ t('events.fields.name') }}</th>
+                            <th class="px-4 py-3">{{ t('events.fields.event_date') }}</th>
+                            <th class="px-4 py-3">{{ t('common.labels.status') }}</th>
+                            <th class="px-4 py-3 text-right">{{ t('events.fields.guests') }}</th>
+                            <th class="px-4 py-3 text-right">{{ t('events.fields.target_amount') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        <tr
+                            v-for="e in events.data"
+                            :key="e.id"
+                            class="hover:bg-gray-50 cursor-pointer"
+                            @click="router.visit(route('events.show', e.id))"
+                        >
+                            <td class="px-4 py-3 text-sm font-mono text-gray-500">{{ e.code }}</td>
+                            <td class="px-4 py-3">
+                                <div class="text-sm font-medium text-gray-900">{{ e.name }}</div>
+                                <div v-if="e.venue" class="text-xs text-gray-400">{{ e.venue }}</div>
+                            </td>
+                            <td class="px-4 py-3 text-sm text-gray-600">{{ e.event_date }}</td>
+                            <td class="px-4 py-3"><Badge :color="e.status.color" :label="e.status.label" /></td>
+                            <td class="px-4 py-3 text-sm text-right text-gray-600">{{ e.guests_count }}</td>
+                            <td class="px-4 py-3 text-sm text-right text-gray-900">{{ money(e.target_amount, e.currency) }}</td>
+                        </tr>
+                        <tr v-if="events.data.length === 0">
+                            <td colspan="6" class="px-4 py-10 text-center text-sm text-gray-400">{{ t('events.empty') }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <Pagination :links="events.links" :meta="events.meta ?? events" />
+        </div>
+    </AppLayout>
+</template>

@@ -280,4 +280,22 @@ return [
         'receipted' => 'Receipted',
     ],
 
+    'event_status' => [
+        'draft' => 'Draft',
+        'published' => 'Published',
+        'completed' => 'Completed',
+        'cancelled' => 'Cancelled',
+    ],
+
+    'guest_status' => [
+        'invited' => 'Invited',
+        'confirmed' => 'Confirmed',
+        'declined' => 'Declined',
+    ],
+
+    'volunteer_status' => [
+        'active' => 'Active',
+        'inactive' => 'Inactive',
+    ],
+
 ];

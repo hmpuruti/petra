@@ -6,6 +6,8 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DonationController;
 use App\Http\Controllers\DonationFormController;
 use App\Http\Controllers\DonorController;
+use App\Http\Controllers\EventController;
+use App\Http\Controllers\VolunteerController;
 use App\Http\Controllers\FundController;
 use App\Http\Controllers\GrantController;
 use App\Http\Controllers\InKindDonationController;
@@ -168,4 +170,34 @@ Route::middleware([
         ->name('grants.milestones.complete')
         ->middleware('capability:record_donations');
     Route::resource('grants', GrantController::class)->only(['index', 'show']);
+
+    // ── Events (coordination writes ride on manage_tasks) ───────────────────
+    Route::resource('events', EventController::class)
+        ->only(['create', 'store', 'edit', 'update', 'destroy'])
+        ->middleware('capability:manage_tasks');
+    Route::post('events/{event}/guests', [EventController::class, 'storeGuest'])
+        ->name('events.guests.store')
+        ->middleware('capability:manage_tasks');
+    Route::post('event-guests/{guest}/status', [EventController::class, 'updateGuestStatus'])
+        ->name('events.guests.status')
+        ->middleware('capability:manage_tasks');
+    Route::post('event-guests/{guest}/check-in', [EventController::class, 'checkInGuest'])
+        ->name('events.guests.check-in')
+        ->middleware('capability:manage_tasks');
+    Route::post('events/{event}/expenses', [EventController::class, 'storeExpense'])
+        ->name('events.expenses.store')
+        ->middleware('capability:manage_tasks');
+    Route::resource('events', EventController::class)->only(['index', 'show']);
+
+    // ── Volunteers ───────────────────────────────────────────────────────────
+    Route::resource('volunteers', VolunteerController::class)
+        ->only(['create', 'store', 'edit', 'update', 'destroy'])
+        ->middleware('capability:manage_tasks');
+    Route::post('volunteers/{volunteer}/assignments', [VolunteerController::class, 'storeAssignment'])
+        ->name('volunteers.assignments.store')
+        ->middleware('capability:manage_tasks');
+    Route::post('volunteers/{volunteer}/convert', [VolunteerController::class, 'convertToDonor'])
+        ->name('volunteers.convert')
+        ->middleware('capability:manage_donors');
+    Route::resource('volunteers', VolunteerController::class)->only(['index', 'show']);
 });

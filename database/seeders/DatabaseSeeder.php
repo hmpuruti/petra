@@ -55,6 +55,7 @@ class DatabaseSeeder extends Seeder
             BankImportSeeder::class,
             InKindSeeder::class,
             GrantSeeder::class,
+            EventVolunteerSeeder::class,
         ]);
     }
 }

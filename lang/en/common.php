@@ -25,6 +25,8 @@ return [
         'reconciliation' => 'Reconciliation',
         'in_kind' => 'In-kind',
         'grants' => 'Grants',
+        'events' => 'Events',
+        'volunteers' => 'Volunteers',
         'reports' => 'Reports',
         'settings' => 'Settings',
     ],

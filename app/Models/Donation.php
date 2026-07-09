@@ -35,6 +35,7 @@ class Donation extends Model
         'campaign_id',
         'fund_id',
         'project_id',
+        'event_id',
         'is_restricted',
         'receipt_id',
         'status',
@@ -94,6 +95,11 @@ class Donation extends Model
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);
+    }
+
+    public function event(): BelongsTo
+    {
+        return $this->belongsTo(Event::class);
     }
 
     public function receipt(): BelongsTo

@@ -1,0 +1,103 @@
+<script setup>
+import InputLabel from '@/Components/InputLabel.vue';
+import TextInput from '@/Components/TextInput.vue';
+import InputError from '@/Components/InputError.vue';
+import { useI18n } from '@/composables/useI18n';
+
+defineProps({
+    form: { type: Object, required: true },
+    options: { type: Object, required: true },
+    creating: { type: Boolean, default: false },
+});
+
+const { t } = useI18n();
+
+const selectClass = 'mt-1 block w-full rounded-md border-gray-300 focus:border-brand-500 focus:ring-brand-500 text-sm';
+</script>
+
+<template>
+    <div class="space-y-6">
+        <div class="bg-white shadow-sm ring-1 ring-gray-900/5 rounded-xl p-5">
+            <h3 class="text-sm font-semibold text-gray-900 mb-4">{{ t('grants.singular') }}</h3>
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div class="sm:col-span-2">
+                    <InputLabel :value="t('grants.fields.title')" />
+                    <TextInput v-model="form.title" type="text" class="mt-1 block w-full" />
+                    <InputError :message="form.errors.title" class="mt-1" />
+                </div>
+                <div>
+                    <InputLabel :value="t('grants.fields.funder_name')" />
+                    <TextInput v-model="form.funder_name" type="text" class="mt-1 block w-full" />
+                    <InputError :message="form.errors.funder_name" class="mt-1" />
+                </div>
+                <div>
+                    <InputLabel :value="t('grants.fields.funder_donor')" />
+                    <select v-model="form.donor_id" :class="selectClass">
+                        <option :value="null">—</option>
+                        <option v-for="d in options.funders" :key="d.id" :value="d.id">
+                            {{ d.name }} ({{ d.donor_code }})
+                        </option>
+                    </select>
+                </div>
+                <div>
+                    <InputLabel :value="t('grants.fields.amount_requested')" />
+                    <div class="mt-1 flex">
+                        <span class="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 px-3 text-sm text-gray-500 bg-gray-50">TZS</span>
+                        <TextInput v-model="form.amount_requested" type="number" step="0.01" min="0" class="block w-full rounded-l-none" />
+                    </div>
+                    <InputError :message="form.errors.amount_requested" class="mt-1" />
+                </div>
+                <div>
+                    <InputLabel :value="t('grants.fields.amount_awarded')" />
+                    <div class="mt-1 flex">
+                        <span class="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 px-3 text-sm text-gray-500 bg-gray-50">TZS</span>
+                        <TextInput v-model="form.amount_awarded" type="number" step="0.01" min="0" class="block w-full rounded-l-none" />
+                    </div>
+                    <InputError :message="form.errors.amount_awarded" class="mt-1" />
+                </div>
+                <div>
+                    <InputLabel :value="t('grants.fields.fund')" />
+                    <select v-model="form.fund_id" :class="selectClass">
+                        <option :value="null">—</option>
+                        <option v-for="f in options.funds" :key="f.id" :value="f.id">{{ f.name }}</option>
+                    </select>
+                </div>
+                <div>
+                    <InputLabel :value="t('grants.fields.campaign')" />
+                    <select v-model="form.campaign_id" :class="selectClass">
+                        <option :value="null">—</option>
+                        <option v-for="c in options.campaigns" :key="c.id" :value="c.id">{{ c.title }}</option>
+                    </select>
+                </div>
+                <div>
+                    <InputLabel :value="t('grants.fields.submission_deadline')" />
+                    <TextInput v-model="form.submission_deadline" type="date" class="mt-1 block w-full" />
+                </div>
+                <div>
+                    <InputLabel :value="t('grants.fields.manager')" />
+                    <select v-model="form.manager_id" :class="selectClass">
+                        <option :value="null">—</option>
+                        <option v-for="u in options.managers" :key="u.id" :value="u.id">{{ u.name }}</option>
+                    </select>
+                </div>
+                <div>
+                    <InputLabel :value="t('grants.fields.start_date')" />
+                    <TextInput v-model="form.start_date" type="date" class="mt-1 block w-full" />
+                </div>
+                <div>
+                    <InputLabel :value="t('grants.fields.end_date')" />
+                    <TextInput v-model="form.end_date" type="date" class="mt-1 block w-full" />
+                    <InputError :message="form.errors.end_date" class="mt-1" />
+                </div>
+                <div class="sm:col-span-2">
+                    <InputLabel :value="t('grants.fields.purpose')" />
+                    <textarea v-model="form.purpose" rows="3" :class="selectClass"></textarea>
+                </div>
+                <div class="sm:col-span-2">
+                    <InputLabel :value="t('grants.fields.compliance_notes')" />
+                    <textarea v-model="form.compliance_notes" rows="2" :class="selectClass"></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>

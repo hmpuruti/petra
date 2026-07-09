@@ -24,6 +24,7 @@ return [
         'bank_imports' => 'Bank Imports',
         'reconciliation' => 'Reconciliation',
         'in_kind' => 'In-kind',
+        'grants' => 'Grants',
         'reports' => 'Reports',
         'settings' => 'Settings',
     ],

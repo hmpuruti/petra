@@ -247,6 +247,27 @@ return [
         'poor' => 'Poor',
     ],
 
+    'grant_status' => [
+        'identified' => 'Identified',
+        'in_discussion' => 'In Discussion',
+        'drafting' => 'Drafting',
+        'submitted' => 'Submitted',
+        'approved' => 'Approved',
+        'rejected' => 'Rejected',
+        'active' => 'Active',
+        'reporting_due' => 'Reporting Due',
+        'closed' => 'Closed',
+    ],
+
+    'grant_milestone_type' => [
+        'proposal' => 'Proposal',
+        'narrative_report' => 'Narrative Report',
+        'financial_report' => 'Financial Report',
+        'disbursement' => 'Disbursement',
+        'compliance' => 'Compliance',
+        'other' => 'Other',
+    ],
+
     'donation_status' => [
         'pending' => 'Pending Approval',
         'posted' => 'Posted',

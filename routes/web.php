@@ -7,6 +7,7 @@ use App\Http\Controllers\DonationController;
 use App\Http\Controllers\DonationFormController;
 use App\Http\Controllers\DonorController;
 use App\Http\Controllers\FundController;
+use App\Http\Controllers\GrantController;
 use App\Http\Controllers\InKindDonationController;
 use App\Http\Controllers\PledgeController;
 use App\Http\Controllers\ProjectController;
@@ -151,4 +152,20 @@ Route::middleware([
     Route::resource('in-kind', InKindDonationController::class)
         ->only(['index', 'show'])
         ->parameters(['in-kind' => 'inKind']);
+
+    // ── Grants (writes ride on manage_campaigns for the MVP) ────────────────
+    Route::resource('grants', GrantController::class)
+        ->only(['create', 'store', 'edit', 'update', 'destroy'])
+        ->middleware('capability:manage_campaigns');
+    Route::post('grants/{grant}/status', [GrantController::class, 'updateStatus'])
+        ->name('grants.status')
+        ->middleware('capability:manage_campaigns');
+    Route::post('grants/{grant}/milestones', [GrantController::class, 'storeMilestone'])
+        ->name('grants.milestones.store')
+        ->middleware('capability:manage_campaigns');
+    // Completing a disbursement posts money -> requires the record capability.
+    Route::post('grant-milestones/{milestone}/complete', [GrantController::class, 'completeMilestone'])
+        ->name('grants.milestones.complete')
+        ->middleware('capability:record_donations');
+    Route::resource('grants', GrantController::class)->only(['index', 'show']);
 });

@@ -92,6 +92,16 @@ class Donor extends Model
         return $this->hasMany(DonationForm::class);
     }
 
+    public function pledges(): HasMany
+    {
+        return $this->hasMany(Pledge::class);
+    }
+
+    public function donations(): HasMany
+    {
+        return $this->hasMany(Donation::class);
+    }
+
     public function relationshipOwner(): BelongsTo
     {
         return $this->belongsTo(User::class, 'relationship_owner_id');

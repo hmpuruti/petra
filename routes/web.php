@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BankImportController;
 use App\Http\Controllers\CampaignController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DonationController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\FundController;
 use App\Http\Controllers\PledgeController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ReceiptController;
+use App\Http\Controllers\ReconciliationController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -106,4 +108,28 @@ Route::middleware([
         ->middleware('capability:issue_receipts');
     Route::get('receipts', [ReceiptController::class, 'index'])->name('receipts.index');
     Route::get('receipts/{receipt}', [ReceiptController::class, 'show'])->name('receipts.show');
+
+    // ── Bank statement imports ───────────────────────────────────────────────
+    Route::resource('bank-imports', BankImportController::class)
+        ->only(['create', 'store'])
+        ->middleware('capability:import_bank');
+    Route::resource('bank-imports', BankImportController::class)->only(['index', 'show']);
+
+    // ── Reconciliation queue (maker-checker) ─────────────────────────────────
+    Route::get('reconciliation', [ReconciliationController::class, 'index'])->name('reconciliation.index');
+    Route::post('reconciliation/lines/{line}/propose', [ReconciliationController::class, 'propose'])
+        ->name('reconciliation.propose')
+        ->middleware('capability:reconcile');
+    Route::post('reconciliation/lines/{line}/ignore', [ReconciliationController::class, 'ignore'])
+        ->name('reconciliation.ignore')
+        ->middleware('capability:reconcile');
+    Route::post('reconciliation/lines/{line}/anonymous', [ReconciliationController::class, 'markAnonymous'])
+        ->name('reconciliation.anonymous')
+        ->middleware('capability:reconcile');
+    Route::post('reconciliation/matches/{match}/approve', [ReconciliationController::class, 'approve'])
+        ->name('reconciliation.approve')
+        ->middleware('capability:approve_reconciliation');
+    Route::post('reconciliation/matches/{match}/reject', [ReconciliationController::class, 'reject'])
+        ->name('reconciliation.reject')
+        ->middleware('capability:approve_reconciliation');
 });

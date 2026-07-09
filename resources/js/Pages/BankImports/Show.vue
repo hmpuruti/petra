@@ -1,0 +1,157 @@
+<script setup>
+import { ref } from 'vue';
+import { Link, router } from '@inertiajs/vue3';
+import AppLayout from '@/Layouts/AppLayout.vue';
+import PageHeader from '@/Components/UI/PageHeader.vue';
+import Card from '@/Components/UI/Card.vue';
+import Badge from '@/Components/UI/Badge.vue';
+import Pagination from '@/Components/UI/Pagination.vue';
+import SecondaryButton from '@/Components/SecondaryButton.vue';
+import { useI18n } from '@/composables/useI18n';
+
+const props = defineProps({
+    import: { type: Object, required: true },
+    lines: { type: Object, required: true },
+    filters: { type: Object, default: () => ({}) },
+    filterOptions: { type: Object, required: true },
+});
+
+const { t } = useI18n();
+
+const status = ref(props.filters.status ?? '');
+const apply = () => {
+    router.get(route('bank-imports.show', props.import.id), {
+        status: status.value || undefined,
+    }, { preserveState: true, replace: true });
+};
+
+const money = (v) => v === null || v === undefined ? '—' : `${props.import.currency} ` + Number(v).toLocaleString();
+const totalsMatch = (a, b) => a !== null && b !== null && Math.abs(Number(a) - Number(b)) < 0.01;
+</script>
+
+<template>
+    <AppLayout :title="props.import.original_filename">
+        <template #header>
+            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ props.import.original_filename }}</h2>
+        </template>
+
+        <div class="py-8 max-w-7xl mx-auto sm:px-6 lg:px-8">
+            <PageHeader :title="props.import.original_filename" :subtitle="`${props.import.bank} · ${props.import.account_no ?? ''}`">
+                <template #actions>
+                    <Link :href="route('bank-imports.index')"><SecondaryButton>{{ t('common.actions.back') }}</SecondaryButton></Link>
+                    <Link :href="route('reconciliation.index')"><SecondaryButton>{{ t('common.nav.reconciliation') }}</SecondaryButton></Link>
+                </template>
+            </PageHeader>
+
+            <div class="mt-3 flex items-center gap-2">
+                <Badge :color="props.import.status.color" :label="props.import.status.label" />
+                <span class="text-sm text-gray-500">
+                    {{ props.import.period_start }} → {{ props.import.period_end }}
+                </span>
+            </div>
+
+            <!-- Validation panel -->
+            <div
+                class="mt-4 rounded-xl border p-4"
+                :class="props.import.validation_issues.length
+                    ? 'border-amber-300 bg-amber-50'
+                    : 'border-emerald-200 bg-emerald-50'"
+            >
+                <p class="text-sm font-semibold" :class="props.import.validation_issues.length ? 'text-amber-900' : 'text-emerald-900'">
+                    {{ props.import.validation_issues.length ? t('bank.validation.issues_title') : t('bank.validation.passed') }}
+                </p>
+                <ul v-if="props.import.validation_issues.length" class="mt-2 space-y-1 text-sm text-amber-900 list-disc list-inside">
+                    <li v-for="(issue, i) in props.import.validation_issues" :key="i">{{ issue }}</li>
+                </ul>
+            </div>
+
+            <!-- Header figures -->
+            <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <Card>
+                    <div class="text-xs text-gray-500">{{ t('bank.fields.opening_balance') }}</div>
+                    <div class="mt-1 text-lg font-semibold text-gray-900">{{ money(props.import.opening_balance) }}</div>
+                </Card>
+                <Card>
+                    <div class="text-xs text-gray-500">{{ t('bank.fields.closing_balance') }}</div>
+                    <div class="mt-1 text-lg font-semibold text-gray-900">{{ money(props.import.closing_balance) }}</div>
+                </Card>
+                <Card>
+                    <div class="text-xs text-gray-500">
+                        {{ t('bank.fields.total_debit') }}
+                        <span :class="totalsMatch(props.import.total_debit, props.import.computed_total_debit) ? 'text-emerald-600' : 'text-red-600'">●</span>
+                    </div>
+                    <div class="mt-1 text-lg font-semibold text-red-700">{{ money(props.import.total_debit) }}</div>
+                    <div class="text-xs text-gray-400">{{ t('bank.fields.computed') }}: {{ money(props.import.computed_total_debit) }}</div>
+                </Card>
+                <Card>
+                    <div class="text-xs text-gray-500">
+                        {{ t('bank.fields.total_credit') }}
+                        <span :class="totalsMatch(props.import.total_credit, props.import.computed_total_credit) ? 'text-emerald-600' : 'text-red-600'">●</span>
+                    </div>
+                    <div class="mt-1 text-lg font-semibold text-emerald-700">{{ money(props.import.total_credit) }}</div>
+                    <div class="text-xs text-gray-400">{{ t('bank.fields.computed') }}: {{ money(props.import.computed_total_credit) }}</div>
+                </Card>
+            </div>
+
+            <!-- Lines -->
+            <div class="mt-6 flex items-center justify-between">
+                <h3 class="text-sm font-semibold text-gray-900">
+                    {{ t('bank.lines.title') }} ({{ props.import.lines_count }})
+                </h3>
+                <select
+                    v-model="status"
+                    class="rounded-md border-gray-300 focus:border-brand-500 focus:ring-brand-500 text-sm"
+                    @change="apply"
+                >
+                    <option value="">{{ t('common.labels.status') }}</option>
+                    <option v-for="o in filterOptions.statuses" :key="o.value" :value="o.value">{{ o.label }}</option>
+                </select>
+            </div>
+
+            <div class="mt-3 bg-white shadow-sm ring-1 ring-gray-900/5 rounded-xl overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <th class="px-3 py-3">{{ t('bank.lines.row') }}</th>
+                            <th class="px-3 py-3">{{ t('bank.lines.date') }}</th>
+                            <th class="px-3 py-3">{{ t('bank.lines.reference') }}</th>
+                            <th class="px-3 py-3 max-w-md">{{ t('bank.lines.narration') }}</th>
+                            <th class="px-3 py-3 text-right">{{ t('bank.lines.amount') }}</th>
+                            <th class="px-3 py-3">{{ t('common.labels.status') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        <tr v-for="l in lines.data" :key="l.id" class="text-sm align-top">
+                            <td class="px-3 py-2 text-gray-400">{{ l.row_no }}</td>
+                            <td class="px-3 py-2 whitespace-nowrap text-gray-600">{{ l.txn_date }}</td>
+                            <td class="px-3 py-2 font-mono text-xs text-gray-500 break-all max-w-[10rem]">{{ l.bank_ref ?? '—' }}</td>
+                            <td class="px-3 py-2 text-gray-700 max-w-md">
+                                <span class="line-clamp-2">{{ l.narration }}</span>
+                                <span v-if="l.extracted_reference" class="mt-1 inline-block">
+                                    <Badge color="emerald" :label="l.extracted_reference" />
+                                </span>
+                                <span v-if="l.extracted_phone" class="mt-1 inline-block ms-1">
+                                    <Badge color="blue" :label="`…${l.extracted_phone}`" />
+                                </span>
+                            </td>
+                            <td class="px-3 py-2 text-right whitespace-nowrap" :class="l.direction.name === 'Credit' ? 'text-emerald-700' : 'text-red-700'">
+                                {{ l.direction.name === 'Credit' ? '+' : '−' }}{{ Number(l.amount).toLocaleString() }}
+                            </td>
+                            <td class="px-3 py-2">
+                                <Badge :color="l.status.color" :label="l.status.label" />
+                                <div v-if="l.match" class="mt-1 text-xs text-gray-400">
+                                    {{ l.match.type.label }} · {{ l.match.confidence }}%
+                                </div>
+                            </td>
+                        </tr>
+                        <tr v-if="lines.data.length === 0">
+                            <td colspan="6" class="px-4 py-10 text-center text-sm text-gray-400">{{ t('common.pagination.no_results') }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <Pagination :links="lines.links" :meta="lines.meta ?? lines" />
+        </div>
+    </AppLayout>
+</template>

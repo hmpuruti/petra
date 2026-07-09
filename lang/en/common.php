@@ -21,6 +21,8 @@ return [
         'funds' => 'Funds',
         'projects' => 'Projects',
         'receipts' => 'Receipts',
+        'bank_imports' => 'Bank Imports',
+        'reconciliation' => 'Reconciliation',
         'reports' => 'Reports',
         'settings' => 'Settings',
     ],

@@ -173,6 +173,51 @@ return [
         'voided' => 'Voided',
     ],
 
+    'bank_import_format' => [
+        'pdf' => 'PDF',
+        'csv' => 'CSV',
+        'excel' => 'Excel',
+    ],
+
+    'bank_import_status' => [
+        'uploaded' => 'Uploaded',
+        'processing' => 'Processing',
+        'processed' => 'Processed',
+        'needs_review' => 'Needs Review',
+        'failed' => 'Failed',
+    ],
+
+    'line_direction' => [
+        'debit' => 'Debit',
+        'credit' => 'Credit',
+    ],
+
+    'bank_line_status' => [
+        'unmatched' => 'Unmatched',
+        'suggested' => 'Suggested',
+        'proposed' => 'Awaiting Approval',
+        'matched' => 'Matched',
+        'ignored' => 'Ignored',
+        'anonymous' => 'Anonymous',
+        'duplicate' => 'Duplicate',
+    ],
+
+    'match_type' => [
+        'petra_reference' => 'PETRA Reference',
+        'bank_reference' => 'Bank Reference',
+        'phone_in_narration' => 'Phone Match',
+        'name_amount_date' => 'Name + Amount + Date',
+        'fuzzy' => 'Fuzzy Name',
+        'manual' => 'Manual',
+    ],
+
+    'match_state' => [
+        'suggested' => 'Suggested',
+        'proposed' => 'Proposed',
+        'approved' => 'Approved',
+        'rejected' => 'Rejected',
+    ],
+
     'donation_status' => [
         'pending' => 'Pending Approval',
         'posted' => 'Posted',

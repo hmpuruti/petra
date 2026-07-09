@@ -1,0 +1,114 @@
+<script setup>
+import { ref, watch } from 'vue';
+import { Link, router } from '@inertiajs/vue3';
+import debounce from 'lodash/debounce';
+import AppLayout from '@/Layouts/AppLayout.vue';
+import PageHeader from '@/Components/UI/PageHeader.vue';
+import Badge from '@/Components/UI/Badge.vue';
+import Pagination from '@/Components/UI/Pagination.vue';
+import PrimaryButton from '@/Components/PrimaryButton.vue';
+import { useI18n } from '@/composables/useI18n';
+import { usePermissions } from '@/composables/usePermissions';
+
+const props = defineProps({
+    gifts: { type: Object, required: true },
+    filters: { type: Object, default: () => ({}) },
+    filterOptions: { type: Object, required: true },
+});
+
+const { t } = useI18n();
+const { can } = usePermissions();
+
+const search = ref(props.filters.search ?? '');
+const status = ref(props.filters.status ?? '');
+const category = ref(props.filters.category ?? '');
+
+const apply = () => {
+    router.get(route('in-kind.index'), {
+        search: search.value || undefined,
+        status: status.value || undefined,
+        category: category.value || undefined,
+    }, { preserveState: true, replace: true });
+};
+watch(search, debounce(apply, 350));
+
+const selectClass = 'rounded-md border-gray-300 focus:border-brand-500 focus:ring-brand-500 text-sm';
+const money = (v, c) => `${c ?? 'TZS'} ` + Number(v ?? 0).toLocaleString();
+</script>
+
+<template>
+    <AppLayout :title="t('inkind.title')">
+        <template #header>
+            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ t('inkind.title') }}</h2>
+        </template>
+
+        <div class="py-8 max-w-7xl mx-auto sm:px-6 lg:px-8">
+            <PageHeader :title="t('inkind.title')" :subtitle="t('inkind.index_subtitle')">
+                <template #actions>
+                    <Link v-if="can('record_donations')" :href="route('in-kind.create')">
+                        <PrimaryButton>{{ t('inkind.create_title') }}</PrimaryButton>
+                    </Link>
+                </template>
+            </PageHeader>
+
+            <div class="mt-6 flex flex-wrap items-center gap-3">
+                <input
+                    v-model="search"
+                    type="search"
+                    :placeholder="t('common.actions.search') + '…'"
+                    class="w-64 rounded-md border-gray-300 focus:border-brand-500 focus:ring-brand-500 text-sm"
+                />
+                <select v-model="status" :class="selectClass" @change="apply">
+                    <option value="">{{ t('common.labels.status') }}</option>
+                    <option v-for="o in filterOptions.statuses" :key="o.value" :value="o.value">{{ o.label }}</option>
+                </select>
+                <select v-model="category" :class="selectClass" @change="apply">
+                    <option value="">{{ t('inkind.fields.category') }}</option>
+                    <option v-for="o in filterOptions.categories" :key="o.value" :value="o.value">{{ o.label }}</option>
+                </select>
+            </div>
+
+            <div class="mt-4 bg-white shadow-sm ring-1 ring-gray-900/5 rounded-xl overflow-hidden">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <th class="px-4 py-3">{{ t('inkind.fields.code') }}</th>
+                            <th class="px-4 py-3">{{ t('inkind.fields.item_name') }}</th>
+                            <th class="px-4 py-3">{{ t('inkind.fields.donor') }}</th>
+                            <th class="px-4 py-3">{{ t('inkind.fields.category') }}</th>
+                            <th class="px-4 py-3 text-right">{{ t('inkind.fields.quantity') }}</th>
+                            <th class="px-4 py-3 text-right">{{ t('inkind.fields.estimated_value') }}</th>
+                            <th class="px-4 py-3">{{ t('common.labels.status') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        <tr
+                            v-for="g in gifts.data"
+                            :key="g.id"
+                            class="hover:bg-gray-50 cursor-pointer"
+                            @click="router.visit(route('in-kind.show', g.id))"
+                        >
+                            <td class="px-4 py-3 text-sm font-mono text-gray-500">{{ g.code }}</td>
+                            <td class="px-4 py-3">
+                                <div class="text-sm font-medium text-gray-900">{{ g.item_name }}</div>
+                                <div v-if="g.campaign" class="text-xs text-gray-400">{{ g.campaign }}</div>
+                            </td>
+                            <td class="px-4 py-3 text-sm text-gray-600">{{ g.donor ?? '—' }}</td>
+                            <td class="px-4 py-3"><Badge :color="g.category.color" :label="g.category.label" /></td>
+                            <td class="px-4 py-3 text-sm text-right text-gray-600">
+                                {{ Number(g.quantity).toLocaleString() }} {{ g.unit ?? '' }}
+                            </td>
+                            <td class="px-4 py-3 text-sm text-right text-gray-900">{{ money(g.estimated_value, g.currency) }}</td>
+                            <td class="px-4 py-3"><Badge :color="g.status.color" :label="g.status.label" /></td>
+                        </tr>
+                        <tr v-if="gifts.data.length === 0">
+                            <td colspan="7" class="px-4 py-10 text-center text-sm text-gray-400">{{ t('inkind.empty') }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <Pagination :links="gifts.links" :meta="gifts.meta ?? gifts" />
+        </div>
+    </AppLayout>
+</template>

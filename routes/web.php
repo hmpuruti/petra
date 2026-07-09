@@ -7,6 +7,7 @@ use App\Http\Controllers\DonationController;
 use App\Http\Controllers\DonationFormController;
 use App\Http\Controllers\DonorController;
 use App\Http\Controllers\FundController;
+use App\Http\Controllers\InKindDonationController;
 use App\Http\Controllers\PledgeController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ReceiptController;
@@ -132,4 +133,22 @@ Route::middleware([
     Route::post('reconciliation/matches/{match}/reject', [ReconciliationController::class, 'reject'])
         ->name('reconciliation.reject')
         ->middleware('capability:approve_reconciliation');
+
+    // ── In-kind donations ────────────────────────────────────────────────────
+    Route::resource('in-kind', InKindDonationController::class)
+        ->only(['create', 'store'])
+        ->parameters(['in-kind' => 'inKind'])
+        ->middleware('capability:record_donations');
+    Route::post('in-kind/{inKind}/receive', [InKindDonationController::class, 'receive'])
+        ->name('in-kind.receive')
+        ->middleware('capability:record_donations');
+    Route::post('in-kind/{inKind}/approve-value', [InKindDonationController::class, 'approveValue'])
+        ->name('in-kind.approve-value')
+        ->middleware('capability:approve_donations');
+    Route::post('in-kind/{inKind}/dispose', [InKindDonationController::class, 'dispose'])
+        ->name('in-kind.dispose')
+        ->middleware('capability:record_donations');
+    Route::resource('in-kind', InKindDonationController::class)
+        ->only(['index', 'show'])
+        ->parameters(['in-kind' => 'inKind']);
 });

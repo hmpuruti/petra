@@ -53,6 +53,7 @@ class DatabaseSeeder extends Seeder
             PledgeLedgerSeeder::class,
             CampaignSeeder::class,
             BankImportSeeder::class,
+            InKindSeeder::class,
         ]);
     }
 }

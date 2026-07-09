@@ -68,6 +68,16 @@ class ReferenceGenerator
     }
 
     /**
+     * In-kind gift code: PETRA-IK-{NNNNNN} (not year-scoped).
+     */
+    public function inKindCode(): string
+    {
+        $n = $this->nextNumber($this->prefix.'-IK', null);
+
+        return sprintf('%s-IK-%0'.$this->pad.'d', $this->prefix, $n);
+    }
+
+    /**
      * Receipt number: PETRA/RCPT/{year}/{NNNNNN} (sequential, auditable).
      */
     public function receiptNumber(?int $year = null): string

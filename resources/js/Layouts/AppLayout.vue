@@ -80,6 +80,9 @@ const logout = () => {
                                 <NavLink :href="route('reconciliation.index')" :active="route().current('reconciliation.*') || route().current('bank-imports.*')">
                                     {{ t('common.nav.reconciliation') }}
                                 </NavLink>
+                                <NavLink :href="route('in-kind.index')" :active="route().current('in-kind.*')">
+                                    {{ t('common.nav.in_kind') }}
+                                </NavLink>
                             </div>
                         </div>
 
@@ -249,6 +252,9 @@ const logout = () => {
                         </ResponsiveNavLink>
                         <ResponsiveNavLink :href="route('reconciliation.index')" :active="route().current('reconciliation.*')">
                             {{ t('common.nav.reconciliation') }}
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('in-kind.index')" :active="route().current('in-kind.*')">
+                            {{ t('common.nav.in_kind') }}
                         </ResponsiveNavLink>
                     </div>
 

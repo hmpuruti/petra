@@ -1,0 +1,163 @@
+<script setup>
+import { computed } from 'vue';
+import { Link, useForm } from '@inertiajs/vue3';
+import AppLayout from '@/Layouts/AppLayout.vue';
+import PageHeader from '@/Components/UI/PageHeader.vue';
+import Card from '@/Components/UI/Card.vue';
+import InputLabel from '@/Components/InputLabel.vue';
+import TextInput from '@/Components/TextInput.vue';
+import InputError from '@/Components/InputError.vue';
+import PrimaryButton from '@/Components/PrimaryButton.vue';
+import SecondaryButton from '@/Components/SecondaryButton.vue';
+import { useI18n } from '@/composables/useI18n';
+
+const props = defineProps({
+    options: { type: Object, required: true },
+    prefillDonorId: { type: Number, default: null },
+});
+
+const { t } = useI18n();
+
+const form = useForm({
+    donor_id: props.prefillDonorId,
+    category: props.options.categories[0].value,
+    item_name: '',
+    description: '',
+    quantity: 1,
+    unit: '',
+    condition: props.options.conditions[1]?.value ?? props.options.conditions[0].value,
+    estimated_value: '',
+    date_promised: new Date().toISOString().slice(0, 10),
+    date_received: '',
+    storage_location: '',
+    campaign_id: null,
+    fund_id: null,
+    project_id: null,
+    notes: '',
+});
+
+const selectClass = 'mt-1 block w-full rounded-md border-gray-300 focus:border-brand-500 focus:ring-brand-500 text-sm';
+
+const availableProjects = computed(() =>
+    props.options.projects.filter((p) => !form.campaign_id || !p.campaign_id || p.campaign_id === form.campaign_id));
+
+const submit = () => {
+    form.transform((data) => ({
+        ...data,
+        date_promised: data.date_promised || null,
+        date_received: data.date_received || null,
+    })).post(route('in-kind.store'), { preserveScroll: true });
+};
+</script>
+
+<template>
+    <AppLayout :title="t('inkind.create_title')">
+        <template #header>
+            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ t('inkind.create_title') }}</h2>
+        </template>
+
+        <div class="py-8 max-w-3xl mx-auto sm:px-6 lg:px-8">
+            <PageHeader :title="t('inkind.create_title')" :subtitle="t('inkind.index_subtitle')">
+                <template #actions>
+                    <Link :href="route('in-kind.index')"><SecondaryButton>{{ t('common.actions.back') }}</SecondaryButton></Link>
+                </template>
+            </PageHeader>
+
+            <form class="mt-6 space-y-6" @submit.prevent="submit">
+                <Card :title="t('inkind.singular')">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="sm:col-span-2">
+                            <InputLabel :value="t('inkind.fields.donor')" />
+                            <select v-model="form.donor_id" :class="selectClass">
+                                <option :value="null">—</option>
+                                <option v-for="d in options.donors" :key="d.id" :value="d.id">
+                                    {{ d.name }} ({{ d.donor_code }})
+                                </option>
+                            </select>
+                            <InputError :message="form.errors.donor_id" class="mt-1" />
+                        </div>
+                        <div>
+                            <InputLabel :value="t('inkind.fields.item_name')" />
+                            <TextInput v-model="form.item_name" type="text" class="mt-1 block w-full" />
+                            <InputError :message="form.errors.item_name" class="mt-1" />
+                        </div>
+                        <div>
+                            <InputLabel :value="t('inkind.fields.category')" />
+                            <select v-model.number="form.category" :class="selectClass">
+                                <option v-for="o in options.categories" :key="o.value" :value="o.value">{{ o.label }}</option>
+                            </select>
+                            <InputError :message="form.errors.category" class="mt-1" />
+                        </div>
+                        <div>
+                            <InputLabel :value="t('inkind.fields.quantity')" />
+                            <TextInput v-model="form.quantity" type="number" step="0.01" min="0.01" class="mt-1 block w-full" />
+                            <InputError :message="form.errors.quantity" class="mt-1" />
+                        </div>
+                        <div>
+                            <InputLabel :value="t('inkind.fields.unit')" />
+                            <TextInput v-model="form.unit" type="text" class="mt-1 block w-full" :placeholder="t('inkind.fields.unit_placeholder')" />
+                        </div>
+                        <div>
+                            <InputLabel :value="t('inkind.fields.condition')" />
+                            <select v-model.number="form.condition" :class="selectClass">
+                                <option v-for="o in options.conditions" :key="o.value" :value="o.value">{{ o.label }}</option>
+                            </select>
+                        </div>
+                        <div>
+                            <InputLabel :value="t('inkind.fields.estimated_value')" />
+                            <div class="mt-1 flex">
+                                <span class="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 px-3 text-sm text-gray-500 bg-gray-50">TZS</span>
+                                <TextInput v-model="form.estimated_value" type="number" step="0.01" min="0" class="block w-full rounded-l-none" />
+                            </div>
+                            <InputError :message="form.errors.estimated_value" class="mt-1" />
+                        </div>
+                        <div>
+                            <InputLabel :value="t('inkind.fields.date_promised')" />
+                            <TextInput v-model="form.date_promised" type="date" class="mt-1 block w-full" />
+                        </div>
+                        <div>
+                            <InputLabel :value="t('inkind.fields.date_received')" />
+                            <TextInput v-model="form.date_received" type="date" class="mt-1 block w-full" />
+                            <InputError :message="form.errors.date_received" class="mt-1" />
+                        </div>
+                        <div>
+                            <InputLabel :value="t('inkind.fields.storage_location')" />
+                            <TextInput v-model="form.storage_location" type="text" class="mt-1 block w-full" />
+                        </div>
+                        <div>
+                            <InputLabel :value="t('inkind.fields.campaign')" />
+                            <select v-model="form.campaign_id" :class="selectClass">
+                                <option :value="null">—</option>
+                                <option v-for="c in options.campaigns" :key="c.id" :value="c.id">{{ c.title }}</option>
+                            </select>
+                        </div>
+                        <div>
+                            <InputLabel :value="t('inkind.fields.project')" />
+                            <select v-model="form.project_id" :class="selectClass">
+                                <option :value="null">—</option>
+                                <option v-for="p in availableProjects" :key="p.id" :value="p.id">{{ p.name }}</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <InputLabel :value="t('inkind.fields.description')" />
+                            <textarea v-model="form.description" rows="2" :class="selectClass"></textarea>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <InputLabel :value="t('inkind.fields.notes')" />
+                            <textarea v-model="form.notes" rows="2" :class="selectClass"></textarea>
+                        </div>
+                    </div>
+                </Card>
+
+                <div class="flex items-center justify-end gap-3">
+                    <Link :href="route('in-kind.index')">
+                        <SecondaryButton type="button">{{ t('common.actions.cancel') }}</SecondaryButton>
+                    </Link>
+                    <PrimaryButton :class="{ 'opacity-50': form.processing }" :disabled="form.processing">
+                        {{ t('common.actions.save') }}
+                    </PrimaryButton>
+                </div>
+            </form>
+        </div>
+    </AppLayout>
+</template>

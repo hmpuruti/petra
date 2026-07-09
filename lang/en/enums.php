@@ -218,6 +218,35 @@ return [
         'rejected' => 'Rejected',
     ],
 
+    'in_kind_category' => [
+        'building_materials' => 'Building Materials',
+        'food' => 'Food',
+        'beds' => 'Beds & Bedding',
+        'medical' => 'Medical Supplies',
+        'furniture' => 'Furniture',
+        'clothing' => 'Clothing',
+        'farm_inputs' => 'Farm Inputs',
+        'poultry' => 'Poultry',
+        'services' => 'Professional Services',
+        'volunteer_labor' => 'Volunteer Labour',
+        'vehicles' => 'Vehicles',
+        'office' => 'Office Supplies',
+    ],
+
+    'in_kind_status' => [
+        'pledged' => 'Promised',
+        'received' => 'Received',
+        'valued' => 'Valued & Posted',
+        'disposed' => 'Disposed',
+    ],
+
+    'item_condition' => [
+        'new' => 'New',
+        'good' => 'Good',
+        'fair' => 'Fair',
+        'poor' => 'Poor',
+    ],
+
     'donation_status' => [
         'pending' => 'Pending Approval',
         'posted' => 'Posted',

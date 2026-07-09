@@ -23,6 +23,7 @@ return [
         'receipts' => 'Receipts',
         'bank_imports' => 'Bank Imports',
         'reconciliation' => 'Reconciliation',
+        'in_kind' => 'In-kind',
         'reports' => 'Reports',
         'settings' => 'Settings',
     ],

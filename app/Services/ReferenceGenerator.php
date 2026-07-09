@@ -1,0 +1,104 @@
+<?php
+
+namespace App\Services;
+
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Generates the unique, sequential, gap-free references used across Petra.
+ *
+ *   Donation form / payment ref : PETRA-2026-000123   (the reference a donor
+ *                                 quotes when paying — critical for bank matching)
+ *   Donor code                  : PETRA-D-000123
+ *   Pledge ref                  : PETRA-PL-000123
+ *   Receipt number              : PETRA/RCPT/2026/000123
+ *
+ * Numbers are allocated atomically under a row lock so concurrent requests
+ * (e.g. two M-Pesa callbacks) never collide or skip. Formats are overridable
+ * so the receipt scheme can be configured to the accountant's preference.
+ */
+class ReferenceGenerator
+{
+    public function __construct(
+        protected string $prefix = 'PETRA',
+        protected int $pad = 6,
+    ) {
+        $this->prefix = (string) config('app.reference_prefix', $this->prefix);
+    }
+
+    /**
+     * The donor-facing payment reference: PETRA-{year}-{NNNNNN}.
+     */
+    public function donationReference(?int $year = null): string
+    {
+        $year ??= (int) now()->year;
+        $n = $this->nextNumber($this->prefix, $year);
+
+        return sprintf('%s-%d-%0'.$this->pad.'d', $this->prefix, $year, $n);
+    }
+
+    /**
+     * Donor code: PETRA-D-{NNNNNN} (not year-scoped).
+     */
+    public function donorCode(): string
+    {
+        $n = $this->nextNumber($this->prefix.'-D', null);
+
+        return sprintf('%s-D-%0'.$this->pad.'d', $this->prefix, $n);
+    }
+
+    /**
+     * Pledge reference: PETRA-PL-{NNNNNN} (not year-scoped).
+     */
+    public function pledgeReference(): string
+    {
+        $n = $this->nextNumber($this->prefix.'-PL', null);
+
+        return sprintf('%s-PL-%0'.$this->pad.'d', $this->prefix, $n);
+    }
+
+    /**
+     * Receipt number: PETRA/RCPT/{year}/{NNNNNN} (sequential, auditable).
+     */
+    public function receiptNumber(?int $year = null): string
+    {
+        $year ??= (int) now()->year;
+        $n = $this->nextNumber('RCPT', $year);
+
+        return sprintf('%s/RCPT/%d/%0'.$this->pad.'d', $this->prefix, $year, $n);
+    }
+
+    /**
+     * Atomically allocate and return the next integer for a (prefix, year) key.
+     */
+    public function nextNumber(string $prefix, ?int $year): int
+    {
+        return DB::transaction(function () use ($prefix, $year) {
+            $row = DB::table('reference_sequences')
+                ->where('prefix', $prefix)
+                ->where('year', $year)
+                ->lockForUpdate()
+                ->first();
+
+            if (! $row) {
+                DB::table('reference_sequences')->insert([
+                    'prefix' => $prefix,
+                    'year' => $year,
+                    'next_number' => 1,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+
+                return 1;
+            }
+
+            $next = (int) $row->next_number + 1;
+
+            DB::table('reference_sequences')
+                ->where('id', $row->id)
+                ->update(['next_number' => $next, 'updated_at' => now()]);
+
+            return $next;
+        });
+    }
+}

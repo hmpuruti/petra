@@ -1,0 +1,72 @@
+# Harambee
+
+Every time you choose to apply a rule(s), explicitly state the rule(s) in the output. You can abbreviate the rule description to a single word or phrase.
+
+## Project Context
+This is a centralized, user-friendly platform where donors can discover, search, and contribute to multiple churches and community fundraisers (harambees).
+- The platform highlights trending causes, ranks entities by donation activity, and allows quick contributions while maintaining trust and transparency
+- The platform will have church uses `Accounts` come and craete their causes (Harambee) that will be displayed on the website and donors can donate on them
+
+## Code Style and Structure
+- Write concise, technical Laravel or Vue code with accurate examples
+- Prefer iteration and modularization over code duplication
+- Use descriptive variable names with auxiliary verbs (e.g., isLoading, hasError)
+- dont use comments in code unless it is a very important one
+- dont rush to fix linting errors unless specifically asked
+- build in chunks to avoid quota limitations
+
+## Frontend Tech Stack
+- Laravel with blade with Boostrap
+
+## Backend Tech Stack
+- Laravel
+- Jetstream
+- Insertia
+- Vue
+- Quasar Framework for frontend UI localed at /resources/js
+- Laravel policies for authorization
+- dont use any other linter than laravel phpstan
+
+## Naming Conventions
+- Use lowercase with dashes for directories (e.g., components/form-wizard)
+- Favor named exports for components and utilities
+- Use PascalCase for component files (e.g., VisaForm.vue)
+- Use camelCase for utility files (e.g., formValidator.js)
+- Use lowercase with dashes for components referece (e.g., <q-btn/> <q-form>)
+
+- if file is located at /resources/js use Vue and Quasar framework
+- if file is located at /resources/view use blade and Boostrap 5 framework
+
+
+## Syntax and Formatting
+- Use "function" keyword for pure functions
+- Avoid unnecessary curly braces in conditionals
+
+## Frontend UI and Styling
+- Use Boostrap classes for styling and layout
+- Prefere pre build boostrap classes
+- Use best practices for styling and layout in Boostrap
+
+## Backend UI and Styling
+- Use Quasar Framework for UI components
+- Use Quasar Framework classes for styling
+- Use best practices for styling and layout in Quasar Framework
+
+## Error Handling
+- Implement proper error boundaries
+- Log errors appropriately for debugging
+- Provide user-friendly error messages
+- Handle network failures gracefully
+
+## Testing
+- Write unit tests for utilities and components
+- Implement E2E tests for critical flows
+- Test across different Chrome versions
+- Test memory usage and performance
+
+## Security
+- Implement Content Security Policy
+- Always validate and Sanitize user inputs
+- Always validate inputes against column lengths
+- Handle sensitive data properly
+- Laravel and Vue best practices

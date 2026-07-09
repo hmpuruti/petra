@@ -1,0 +1,129 @@
+<script setup>
+import { ref, watch } from 'vue';
+import { Head, Link, router } from '@inertiajs/vue3';
+import debounce from 'lodash/debounce';
+import AppLayout from '@/Layouts/AppLayout.vue';
+import PageHeader from '@/Components/UI/PageHeader.vue';
+import Badge from '@/Components/UI/Badge.vue';
+import Pagination from '@/Components/UI/Pagination.vue';
+import PrimaryButton from '@/Components/PrimaryButton.vue';
+import SecondaryButton from '@/Components/SecondaryButton.vue';
+import { useI18n } from '@/composables/useI18n';
+import { usePermissions } from '@/composables/usePermissions';
+
+const props = defineProps({
+    donors: { type: Object, required: true },
+    filters: { type: Object, default: () => ({}) },
+    filterOptions: { type: Object, required: true },
+});
+
+const { t } = useI18n();
+const { can } = usePermissions();
+
+const search = ref(props.filters.search ?? '');
+const type = ref(props.filters.type ?? '');
+const status = ref(props.filters.status ?? '');
+const tag = ref(props.filters.tag ?? '');
+const owner = ref(props.filters.owner ?? '');
+
+const apply = () => {
+    router.get(route('donors.index'), {
+        search: search.value || undefined,
+        type: type.value || undefined,
+        status: status.value || undefined,
+        tag: tag.value || undefined,
+        owner: owner.value || undefined,
+    }, { preserveState: true, replace: true });
+};
+
+watch(search, debounce(apply, 350));
+
+const selectClass = 'rounded-md border-gray-300 focus:border-brand-500 focus:ring-brand-500 text-sm';
+const money = (v) => 'TZS ' + Number(v ?? 0).toLocaleString();
+</script>
+
+<template>
+    <AppLayout :title="t('donors.title')">
+        <template #header>
+            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ t('donors.title') }}</h2>
+        </template>
+
+        <div class="py-8 max-w-7xl mx-auto sm:px-6 lg:px-8">
+            <PageHeader :title="t('donors.title')" :subtitle="t('donors.index_subtitle')">
+                <template #actions>
+                    <Link v-if="can('merge_donors')" :href="route('donors.duplicates')">
+                        <SecondaryButton>{{ t('donors.duplicates.title') }}</SecondaryButton>
+                    </Link>
+                    <Link v-if="can('manage_donors')" :href="route('donors.create')">
+                        <PrimaryButton>{{ t('donors.create_title') }}</PrimaryButton>
+                    </Link>
+                </template>
+            </PageHeader>
+
+            <!-- Filters -->
+            <div class="mt-6 flex flex-wrap items-center gap-3">
+                <input
+                    v-model="search"
+                    type="search"
+                    :placeholder="t('donors.search.placeholder')"
+                    class="w-72 max-w-full rounded-md border-gray-300 focus:border-brand-500 focus:ring-brand-500 text-sm"
+                />
+                <select v-model="type" :class="selectClass" @change="apply">
+                    <option value="">{{ t('donors.filters.type') }}</option>
+                    <option v-for="o in filterOptions.types" :key="o.value" :value="o.value">{{ o.label }}</option>
+                </select>
+                <select v-model="status" :class="selectClass" @change="apply">
+                    <option value="">{{ t('donors.filters.status') }}</option>
+                    <option v-for="o in filterOptions.statuses" :key="o.value" :value="o.value">{{ o.label }}</option>
+                </select>
+                <select v-model="tag" :class="selectClass" @change="apply">
+                    <option value="">{{ t('donors.filters.tag') }}</option>
+                    <option v-for="o in filterOptions.tags" :key="o.id" :value="o.id">{{ o.name }}</option>
+                </select>
+                <select v-model="owner" :class="selectClass" @change="apply">
+                    <option value="">{{ t('donors.filters.owner') }}</option>
+                    <option v-for="u in filterOptions.owners" :key="u.id" :value="u.id">{{ u.name }}</option>
+                </select>
+            </div>
+
+            <!-- Table -->
+            <div class="mt-4 bg-white shadow-sm ring-1 ring-gray-900/5 rounded-xl overflow-hidden">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <th class="px-4 py-3">{{ t('donors.fields.donor_code') }}</th>
+                            <th class="px-4 py-3">{{ t('donors.fields.name') }}</th>
+                            <th class="px-4 py-3">{{ t('common.labels.type') }}</th>
+                            <th class="px-4 py-3">{{ t('common.labels.status') }}</th>
+                            <th class="px-4 py-3">{{ t('donors.fields.primary_phone') }}</th>
+                            <th class="px-4 py-3 text-right">{{ t('donors.fields.total_received') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        <tr
+                            v-for="d in donors.data"
+                            :key="d.id"
+                            class="hover:bg-gray-50 cursor-pointer"
+                            @click="router.visit(route('donors.show', d.id))"
+                        >
+                            <td class="px-4 py-3 text-sm font-mono text-gray-500">{{ d.donor_code }}</td>
+                            <td class="px-4 py-3">
+                                <div class="text-sm font-medium text-gray-900">{{ d.name }}</div>
+                                <div v-if="d.email" class="text-xs text-gray-400">{{ d.email }}</div>
+                            </td>
+                            <td class="px-4 py-3"><Badge :color="d.type.color" :label="d.type.label" /></td>
+                            <td class="px-4 py-3"><Badge :color="d.status.color" :label="d.status.label" /></td>
+                            <td class="px-4 py-3 text-sm text-gray-600">{{ d.primary_phone }}</td>
+                            <td class="px-4 py-3 text-sm text-gray-900 text-right">{{ money(d.total_received) }}</td>
+                        </tr>
+                        <tr v-if="donors.data.length === 0">
+                            <td colspan="6" class="px-4 py-10 text-center text-sm text-gray-400">{{ t('donors.empty') }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <Pagination :links="donors.links" :meta="donors.meta ?? donors" />
+        </div>
+    </AppLayout>
+</template>

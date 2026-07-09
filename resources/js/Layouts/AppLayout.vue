@@ -7,10 +7,15 @@ import Dropdown from '@/Components/Dropdown.vue';
 import DropdownLink from '@/Components/DropdownLink.vue';
 import NavLink from '@/Components/NavLink.vue';
 import ResponsiveNavLink from '@/Components/ResponsiveNavLink.vue';
+import { useI18n } from '@/composables/useI18n';
+import { usePermissions } from '@/composables/usePermissions';
 
 defineProps({
     title: String,
 });
+
+const { t } = useI18n();
+const { can } = usePermissions();
 
 const showingNavigationDropdown = ref(false);
 
@@ -49,7 +54,13 @@ const logout = () => {
                             <!-- Navigation Links -->
                             <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
                                 <NavLink :href="route('dashboard')" :active="route().current('dashboard')">
-                                    Dashboard
+                                    {{ t('nav.dashboard') }}
+                                </NavLink>
+                                <NavLink :href="route('donors.index')" :active="route().current('donors.*')">
+                                    {{ t('nav.donors') }}
+                                </NavLink>
+                                <NavLink :href="route('donation-forms.index')" :active="route().current('donation-forms.*')">
+                                    {{ t('nav.donation_forms') }}
                                 </NavLink>
                             </div>
                         </div>
@@ -192,7 +203,13 @@ const logout = () => {
                 <div :class="{'block': showingNavigationDropdown, 'hidden': ! showingNavigationDropdown}" class="sm:hidden">
                     <div class="pt-2 pb-3 space-y-1">
                         <ResponsiveNavLink :href="route('dashboard')" :active="route().current('dashboard')">
-                            Dashboard
+                            {{ t('nav.dashboard') }}
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('donors.index')" :active="route().current('donors.*')">
+                            {{ t('nav.donors') }}
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('donation-forms.index')" :active="route().current('donation-forms.*')">
+                            {{ t('nav.donation_forms') }}
                         </ResponsiveNavLink>
                     </div>
 

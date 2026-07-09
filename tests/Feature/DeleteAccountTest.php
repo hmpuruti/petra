@@ -23,7 +23,9 @@ class DeleteAccountTest extends TestCase
             'password' => 'password',
         ]);
 
-        $this->assertNull($user->fresh());
+        // Petra soft-deletes users so audit history (created_by, activity log)
+        // stays intact — accounts are never permanently removed.
+        $this->assertSoftDeleted($user);
     }
 
     public function test_correct_password_must_be_provided_before_account_can_be_deleted(): void

@@ -17,6 +17,24 @@ export default {
             fontFamily: {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],
             },
+            // Petra brand palette — a single, restrained brand scale so the UI is
+            // consistent now and can be elevated to a high visual bar later
+            // without touching component markup.
+            colors: {
+                brand: {
+                    50: '#ecfdf5',
+                    100: '#d1fae5',
+                    200: '#a7f3d0',
+                    300: '#6ee7b7',
+                    400: '#34d399',
+                    500: '#10b981',
+                    600: '#059669',
+                    700: '#047857',
+                    800: '#065f46',
+                    900: '#064e3b',
+                    950: '#022c22',
+                },
+            },
         },
     },
 

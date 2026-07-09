@@ -53,8 +53,27 @@ class HandleInertiaRequests extends Middleware
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
                 'warning' => fn () => $request->session()->get('warning'),
+                'duplicateCandidates' => fn () => $request->session()->get('duplicateCandidates'),
             ],
+            'locale' => app()->getLocale(),
+            'translations' => fn () => $this->translations(),
         ]);
+    }
+
+    /**
+     * Translation sets shared to the front-end for the active locale. English
+     * today; adding lang/sw/*.php is enough to enable Swahili.
+     *
+     * @return array<string, mixed>
+     */
+    protected function translations(): array
+    {
+        return [
+            'common' => trans('common'),
+            'donors' => trans('donors'),
+            'donations' => trans('donations'),
+            'enums' => trans('enums'),
+        ];
     }
 
     /**

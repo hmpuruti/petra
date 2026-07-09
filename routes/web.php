@@ -14,6 +14,7 @@ use App\Http\Controllers\InKindDonationController;
 use App\Http\Controllers\PledgeController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ReceiptController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReconciliationController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
@@ -200,4 +201,12 @@ Route::middleware([
         ->name('volunteers.convert')
         ->middleware('capability:manage_donors');
     Route::resource('volunteers', VolunteerController::class)->only(['index', 'show']);
+
+    // ── Reports (CSV exports are audit-logged) ──────────────────────────────
+    Route::get('reports', [ReportController::class, 'index'])
+        ->name('reports.index')
+        ->middleware('capability:view_reports');
+    Route::get('reports/{report}/export', [ReportController::class, 'export'])
+        ->name('reports.export')
+        ->middleware('capability:export_reports');
 });

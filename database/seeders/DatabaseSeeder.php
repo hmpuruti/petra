@@ -50,6 +50,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             TagSeeder::class,
             DonorSeeder::class,
+            PledgeLedgerSeeder::class,
         ]);
     }
 }

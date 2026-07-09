@@ -62,6 +62,12 @@ const logout = () => {
                                 <NavLink :href="route('donation-forms.index')" :active="route().current('donation-forms.*')">
                                     {{ t('nav.donation_forms') }}
                                 </NavLink>
+                                <NavLink :href="route('pledges.index')" :active="route().current('pledges.*')">
+                                    {{ t('nav.pledges') }}
+                                </NavLink>
+                                <NavLink :href="route('donations.index')" :active="route().current('donations.*')">
+                                    {{ t('nav.donations') }}
+                                </NavLink>
                             </div>
                         </div>
 
@@ -210,6 +216,12 @@ const logout = () => {
                         </ResponsiveNavLink>
                         <ResponsiveNavLink :href="route('donation-forms.index')" :active="route().current('donation-forms.*')">
                             {{ t('nav.donation_forms') }}
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('pledges.index')" :active="route().current('pledges.*')">
+                            {{ t('nav.pledges') }}
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('donations.index')" :active="route().current('donations.*')">
+                            {{ t('nav.donations') }}
                         </ResponsiveNavLink>
                     </div>
 

@@ -48,4 +48,50 @@ return [
     'flash' => [
         'submitted' => 'Donation form submitted. Reference :reference generated.',
     ],
+
+    'ledger' => [
+        'title' => 'Donations',
+        'subtitle' => 'The donation ledger — every gift received, its channel and its approval trail.',
+        'create_title' => 'Record Donation',
+        'empty' => 'No donations recorded yet.',
+
+        'fields' => [
+            'donation_code' => 'Donation code',
+            'donor' => 'Donor',
+            'pledge' => 'Pledge',
+            'amount' => 'Amount',
+            'channel' => 'Channel',
+            'reference' => 'Payment reference',
+            'external_txn_id' => 'M-Pesa / bank transaction ID',
+            'paid_at' => 'Date paid',
+            'recorded_at' => 'Recorded',
+            'recorded_by' => 'Recorded by',
+            'is_restricted' => 'Restricted gift',
+        ],
+
+        'approval' => [
+            'title' => 'Approval',
+            'threshold_notice' => 'Donations of :amount or more require approval by a second officer before posting.',
+            'pending_notice' => 'This donation is awaiting approval before it is posted to the ledger.',
+            'own_entry_notice' => 'You recorded this donation — a different officer must approve it.',
+            'approve' => 'Approve & post',
+            'approved_by' => 'Approved by',
+        ],
+
+        'void' => [
+            'title' => 'Void donation',
+            'help' => 'Voiding reverses this donation\'s effect on totals and any linked pledge. The record is kept with the reason — nothing is deleted.',
+            'reason' => 'Reason for voiding',
+            'action' => 'Void donation',
+            'voided_by' => 'Voided by',
+        ],
+
+        'flash' => [
+            'recorded_posted' => 'Donation :code recorded and posted.',
+            'recorded_pending' => 'Donation :code recorded — awaiting second approval.',
+            'approved' => 'Donation :code approved and posted.',
+            'voided' => 'Donation :code voided.',
+            'cannot_self_approve' => 'You cannot approve a donation you recorded yourself.',
+        ],
+    ],
 ];

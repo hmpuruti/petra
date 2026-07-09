@@ -58,6 +58,16 @@ class ReferenceGenerator
     }
 
     /**
+     * Ledger donation code: PETRA-DN-{NNNNNN} (not year-scoped).
+     */
+    public function donationCode(): string
+    {
+        $n = $this->nextNumber($this->prefix.'-DN', null);
+
+        return sprintf('%s-DN-%0'.$this->pad.'d', $this->prefix, $n);
+    }
+
+    /**
      * Receipt number: PETRA/RCPT/{year}/{NNNNNN} (sequential, auditable).
      */
     public function receiptNumber(?int $year = null): string

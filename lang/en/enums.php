@@ -91,4 +91,49 @@ return [
         'cancelled' => 'Cancelled',
     ],
 
+    'pledge_type' => [
+        'one_time' => 'One-time',
+        'installment' => 'Installments',
+        'monthly' => 'Monthly',
+        'annual' => 'Annual',
+        'campaign' => 'Campaign',
+        'in_kind' => 'In-kind',
+        'corporate' => 'Corporate',
+        'event' => 'Event',
+        'anonymous' => 'Anonymous',
+    ],
+
+    'pledge_status' => [
+        'draft' => 'Draft',
+        'confirmed' => 'Confirmed',
+        'reminder_scheduled' => 'Reminder Scheduled',
+        'partially_paid' => 'Partially Paid',
+        'fully_paid' => 'Fully Paid',
+        'overdue' => 'Overdue',
+        'cancelled' => 'Cancelled',
+        'written_off' => 'Written Off',
+        'converted' => 'Converted',
+    ],
+
+    'pledge_schedule_status' => [
+        'pending' => 'Pending',
+        'due' => 'Due',
+        'partially_paid' => 'Partially Paid',
+        'paid' => 'Paid',
+        'overdue' => 'Overdue',
+        'skipped' => 'Skipped',
+    ],
+
+    'donation_status' => [
+        'pending' => 'Pending Approval',
+        'posted' => 'Posted',
+        'reconciled' => 'Reconciled',
+        'partially_matched' => 'Partially Matched',
+        'unmatched' => 'Unmatched',
+        'duplicate_suspected' => 'Duplicate Suspected',
+        'refunded' => 'Refunded',
+        'voided' => 'Voided',
+        'receipted' => 'Receipted',
+    ],
+
 ];

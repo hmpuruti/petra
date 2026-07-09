@@ -1,0 +1,148 @@
+<script setup>
+import { ref } from 'vue';
+import { Link, router, useForm } from '@inertiajs/vue3';
+import AppLayout from '@/Layouts/AppLayout.vue';
+import PageHeader from '@/Components/UI/PageHeader.vue';
+import Card from '@/Components/UI/Card.vue';
+import Badge from '@/Components/UI/Badge.vue';
+import PrimaryButton from '@/Components/PrimaryButton.vue';
+import SecondaryButton from '@/Components/SecondaryButton.vue';
+import DangerButton from '@/Components/DangerButton.vue';
+import InputLabel from '@/Components/InputLabel.vue';
+import { useI18n } from '@/composables/useI18n';
+import { usePermissions } from '@/composables/usePermissions';
+
+const props = defineProps({
+    donation: { type: Object, required: true },
+    makerChecker: { type: Object, required: true },
+});
+
+const { t } = useI18n();
+const { can } = usePermissions();
+
+const money = (v) => `${props.donation.currency} ` + Number(v ?? 0).toLocaleString();
+
+const isPending = props.donation.status.name === 'Pending';
+const isVoided = props.donation.status.name === 'Voided';
+
+const approve = () => router.post(route('donations.approve', props.donation.id), {}, { preserveScroll: true });
+
+const showVoid = ref(false);
+const voidForm = useForm({ reason: '' });
+const submitVoid = () => {
+    voidForm.post(route('donations.void', props.donation.id), {
+        preserveScroll: true,
+        onSuccess: () => (showVoid.value = false),
+    });
+};
+</script>
+
+<template>
+    <AppLayout :title="donation.donation_code">
+        <template #header>
+            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ donation.donation_code }}</h2>
+        </template>
+
+        <div class="py-8 max-w-4xl mx-auto sm:px-6 lg:px-8">
+            <PageHeader :title="donation.donation_code" :subtitle="donation.donor ?? '—'">
+                <template #actions>
+                    <Link :href="route('donations.index')"><SecondaryButton>{{ t('common.actions.back') }}</SecondaryButton></Link>
+                    <DangerButton v-if="!isVoided && can('void_donations')" @click="showVoid = !showVoid">
+                        {{ t('donations.ledger.void.action') }}
+                    </DangerButton>
+                </template>
+            </PageHeader>
+
+            <div class="mt-3 flex flex-wrap items-center gap-2">
+                <Badge :color="donation.status.color" :label="donation.status.label" />
+                <Badge :color="donation.channel.color" :label="donation.channel.label" />
+                <Badge v-if="donation.is_restricted" color="violet" :label="t('donations.ledger.fields.is_restricted')" />
+            </div>
+
+            <!-- Maker-checker: pending approval -->
+            <div v-if="isPending" class="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4">
+                <p class="text-sm font-semibold text-amber-900">{{ t('donations.ledger.approval.pending_notice') }}</p>
+                <p v-if="makerChecker.isOwnEntry" class="mt-1 text-sm text-amber-800">
+                    {{ t('donations.ledger.approval.own_entry_notice') }}
+                </p>
+                <div v-else-if="can('approve_donations')" class="mt-3">
+                    <PrimaryButton @click="approve">{{ t('donations.ledger.approval.approve') }}</PrimaryButton>
+                </div>
+            </div>
+
+            <!-- Void panel -->
+            <div v-if="showVoid" class="mt-4 rounded-xl border border-red-200 bg-red-50 p-4">
+                <p class="text-sm text-red-900 mb-2">{{ t('donations.ledger.void.help') }}</p>
+                <InputLabel :value="t('donations.ledger.void.reason')" class="text-red-900" />
+                <textarea
+                    v-model="voidForm.reason"
+                    rows="2"
+                    class="mt-1 block w-full rounded-md border-red-300 focus:border-red-500 focus:ring-red-500 text-sm"
+                ></textarea>
+                <p v-if="voidForm.errors.reason" class="mt-1 text-sm text-red-600">{{ voidForm.errors.reason }}</p>
+                <div class="mt-3 flex gap-2">
+                    <DangerButton :disabled="voidForm.processing" @click="submitVoid">
+                        {{ t('donations.ledger.void.action') }}
+                    </DangerButton>
+                    <SecondaryButton @click="showVoid = false">{{ t('common.actions.cancel') }}</SecondaryButton>
+                </div>
+            </div>
+
+            <!-- Voided banner -->
+            <div v-if="isVoided" class="mt-4 rounded-xl border border-gray-300 bg-gray-100 p-4 text-sm text-gray-700">
+                <span class="font-semibold">{{ t('donations.ledger.void.voided_by') }}:</span>
+                {{ donation.voided_by }} · {{ donation.voided_at }}
+                <span v-if="donation.void_reason" class="block mt-1 italic">"{{ donation.void_reason }}"</span>
+            </div>
+
+            <Card class="mt-6" :title="t('common.labels.details')">
+                <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-sm">
+                    <div>
+                        <dt class="text-gray-500">{{ t('donations.ledger.fields.amount') }}</dt>
+                        <dd class="text-gray-900 text-lg font-semibold">{{ money(donation.amount) }}</dd>
+                    </div>
+                    <div v-if="donation.donor">
+                        <dt class="text-gray-500">{{ t('donations.ledger.fields.donor') }}</dt>
+                        <dd>
+                            <Link :href="route('donors.show', donation.donor_id)" class="text-brand-700 underline">
+                                {{ donation.donor }} ({{ donation.donor_code }})
+                            </Link>
+                        </dd>
+                    </div>
+                    <div v-if="donation.pledge_ref">
+                        <dt class="text-gray-500">{{ t('donations.ledger.fields.pledge') }}</dt>
+                        <dd>
+                            <Link :href="route('pledges.show', donation.pledge_id)" class="text-brand-700 underline font-mono">
+                                {{ donation.pledge_ref }}
+                            </Link>
+                        </dd>
+                    </div>
+                    <div v-if="donation.reference">
+                        <dt class="text-gray-500">{{ t('donations.ledger.fields.reference') }}</dt>
+                        <dd class="text-gray-900 font-mono">{{ donation.reference }}</dd>
+                    </div>
+                    <div v-if="donation.external_txn_id">
+                        <dt class="text-gray-500">{{ t('donations.ledger.fields.external_txn_id') }}</dt>
+                        <dd class="text-gray-900 font-mono">{{ donation.external_txn_id }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-gray-500">{{ t('donations.ledger.fields.paid_at') }}</dt>
+                        <dd class="text-gray-900">{{ donation.paid_at ?? '—' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-gray-500">{{ t('donations.ledger.fields.recorded_at') }}</dt>
+                        <dd class="text-gray-900">{{ donation.recorded_at }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-gray-500">{{ t('donations.ledger.fields.recorded_by') }}</dt>
+                        <dd class="text-gray-900">{{ donation.recorded_by ?? '—' }}</dd>
+                    </div>
+                    <div v-if="donation.approved_by">
+                        <dt class="text-gray-500">{{ t('donations.ledger.approval.approved_by') }}</dt>
+                        <dd class="text-gray-900">{{ donation.approved_by }} · {{ donation.approved_at }}</dd>
+                    </div>
+                </dl>
+            </Card>
+        </div>
+    </AppLayout>
+</template>

@@ -1,0 +1,132 @@
+<script setup>
+import { computed } from 'vue';
+import { Link, useForm } from '@inertiajs/vue3';
+import AppLayout from '@/Layouts/AppLayout.vue';
+import PageHeader from '@/Components/UI/PageHeader.vue';
+import Card from '@/Components/UI/Card.vue';
+import InputLabel from '@/Components/InputLabel.vue';
+import TextInput from '@/Components/TextInput.vue';
+import InputError from '@/Components/InputError.vue';
+import PrimaryButton from '@/Components/PrimaryButton.vue';
+import SecondaryButton from '@/Components/SecondaryButton.vue';
+import { useI18n } from '@/composables/useI18n';
+
+const props = defineProps({
+    options: { type: Object, required: true },
+    prefill: { type: Object, default: null },
+    approvalThreshold: { type: Number, required: true },
+    currency: { type: String, default: 'TZS' },
+});
+
+const { t } = useI18n();
+
+const today = new Date().toISOString().slice(0, 10);
+
+const form = useForm({
+    donor_id: props.prefill?.donor_id ?? null,
+    pledge_id: props.prefill?.pledge_id ?? null,
+    amount: props.prefill?.amount ?? '',
+    currency: props.currency,
+    channel: props.options.channels[0].value,
+    reference: '',
+    external_txn_id: '',
+    paid_at: today,
+    is_restricted: false,
+});
+
+const selectClass = 'mt-1 block w-full rounded-md border-gray-300 focus:border-brand-500 focus:ring-brand-500 text-sm';
+
+const needsApproval = computed(() => Number(form.amount || 0) >= props.approvalThreshold);
+const thresholdLabel = computed(() => `${props.currency} ` + Number(props.approvalThreshold).toLocaleString());
+
+const submit = () => form.post(route('donations.store'), { preserveScroll: true });
+</script>
+
+<template>
+    <AppLayout :title="t('donations.ledger.create_title')">
+        <template #header>
+            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ t('donations.ledger.create_title') }}</h2>
+        </template>
+
+        <div class="py-8 max-w-3xl mx-auto sm:px-6 lg:px-8">
+            <PageHeader :title="t('donations.ledger.create_title')" :subtitle="t('donations.ledger.subtitle')">
+                <template #actions>
+                    <Link :href="route('donations.index')"><SecondaryButton>{{ t('common.actions.back') }}</SecondaryButton></Link>
+                </template>
+            </PageHeader>
+
+            <div v-if="prefill?.pledge_ref" class="mt-4 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-900">
+                {{ t('donations.ledger.fields.pledge') }}: <span class="font-mono font-medium">{{ prefill.pledge_ref }}</span>
+            </div>
+
+            <form class="mt-6 space-y-6" @submit.prevent="submit">
+                <Card :title="t('donations.ledger.create_title')">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="sm:col-span-2">
+                            <InputLabel :value="t('donations.ledger.fields.donor')" />
+                            <select v-model="form.donor_id" :class="selectClass">
+                                <option :value="null">—</option>
+                                <option v-for="d in options.donors" :key="d.id" :value="d.id">
+                                    {{ d.name }} ({{ d.donor_code }})
+                                </option>
+                            </select>
+                            <InputError :message="form.errors.donor_id" class="mt-1" />
+                        </div>
+                        <div>
+                            <InputLabel :value="t('donations.ledger.fields.amount')" />
+                            <div class="mt-1 flex">
+                                <span class="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 px-3 text-sm text-gray-500 bg-gray-50">{{ currency }}</span>
+                                <TextInput v-model="form.amount" type="number" step="0.01" min="1" class="block w-full rounded-l-none" />
+                            </div>
+                            <InputError :message="form.errors.amount" class="mt-1" />
+                        </div>
+                        <div>
+                            <InputLabel :value="t('donations.ledger.fields.channel')" />
+                            <select v-model.number="form.channel" :class="selectClass">
+                                <option v-for="o in options.channels" :key="o.value" :value="o.value">{{ o.label }}</option>
+                            </select>
+                            <InputError :message="form.errors.channel" class="mt-1" />
+                        </div>
+                        <div>
+                            <InputLabel :value="t('donations.ledger.fields.reference')" />
+                            <TextInput v-model="form.reference" type="text" class="mt-1 block w-full" placeholder="PETRA-2026-000123" />
+                            <InputError :message="form.errors.reference" class="mt-1" />
+                        </div>
+                        <div>
+                            <InputLabel :value="t('donations.ledger.fields.external_txn_id')" />
+                            <TextInput v-model="form.external_txn_id" type="text" class="mt-1 block w-full" />
+                            <InputError :message="form.errors.external_txn_id" class="mt-1" />
+                        </div>
+                        <div>
+                            <InputLabel :value="t('donations.ledger.fields.paid_at')" />
+                            <TextInput v-model="form.paid_at" type="date" class="mt-1 block w-full" />
+                            <InputError :message="form.errors.paid_at" class="mt-1" />
+                        </div>
+                        <div class="flex items-end pb-2">
+                            <label class="inline-flex items-center gap-2 text-sm text-gray-700">
+                                <input v-model="form.is_restricted" type="checkbox" class="rounded border-gray-300 text-brand-600 focus:ring-brand-500" />
+                                {{ t('donations.ledger.fields.is_restricted') }}
+                            </label>
+                        </div>
+                    </div>
+
+                    <div
+                        v-if="needsApproval"
+                        class="mt-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+                    >
+                        {{ t('donations.ledger.approval.threshold_notice', { amount: thresholdLabel }) }}
+                    </div>
+                </Card>
+
+                <div class="flex items-center justify-end gap-3">
+                    <Link :href="route('donations.index')">
+                        <SecondaryButton type="button">{{ t('common.actions.cancel') }}</SecondaryButton>
+                    </Link>
+                    <PrimaryButton :class="{ 'opacity-50': form.processing }" :disabled="form.processing">
+                        {{ t('common.actions.save') }}
+                    </PrimaryButton>
+                </div>
+            </form>
+        </div>
+    </AppLayout>
+</template>

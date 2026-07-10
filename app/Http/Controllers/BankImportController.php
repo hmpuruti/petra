@@ -4,12 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Enum\BankImportStatus;
 use App\Enum\BankLineStatus;
+use App\Enum\LineDirection;
 use App\Models\BankStatementImport;
 use App\Models\BankStatementLine;
 use App\Services\Bank\BankImportService;
+use App\Services\Bank\ReconciliationService;
 use App\Support\Enums;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -133,8 +136,50 @@ class BankImportController extends Controller
         ];
     }
 
-    public function postLines()
+    /**
+     * Post the reviewed statement lines. Every unprocessed credit defaults to
+     * "post" (it stays in the reconciliation queue); lines the officer flipped
+     * to "skip" are marked Ignored through the shared reconciliation pathway so
+     * the audit trail matches a manual ignore.
+     */
+    public function postLines(Request $request, BankStatementImport $bankImport, ReconciliationService $reconciliation): RedirectResponse
     {
-        abort(501); // scaffolding: implemented by the bank import posting task
+        $openStatuses = [
+            BankLineStatus::Unmatched->value,
+            BankLineStatus::Suggested->value,
+            BankLineStatus::Proposed->value,
+        ];
+
+        $validated = $request->validate([
+            'skip' => ['array'],
+            'skip.*' => [
+                'integer',
+                Rule::exists('bank_statement_lines', 'id')
+                    ->where('bank_statement_import_id', $bankImport->id)
+                    ->where('direction', LineDirection::Credit->value)
+                    ->whereIn('status', $openStatuses),
+            ],
+        ]);
+
+        $skipIds = array_values(array_unique($validated['skip'] ?? []));
+
+        $lines = $bankImport->lines()
+            ->credits()
+            ->open()
+            ->whereIn('id', $skipIds)
+            ->get();
+
+        foreach ($lines as $line) {
+            $reconciliation->ignore($line, $request->user());
+        }
+
+        $posted = $bankImport->lines()->credits()->open()->count();
+
+        return redirect()
+            ->route('bank-imports.show', $bankImport)
+            ->with('success', __('bank.flash.posted', [
+                'posted' => $posted,
+                'skipped' => $lines->count(),
+            ]));
     }
 }

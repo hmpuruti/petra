@@ -54,5 +54,12 @@ return [
         'processed' => 'Statement imported — :count lines parsed and validated.',
         'needs_review' => 'Statement imported with validation issues — please review before reconciling.',
         'failed' => 'The statement could not be parsed.',
+        'posted' => ':posted credit lines posted to reconciliation · :skipped ignored.',
+    ],
+
+    'post' => [
+        'column' => 'Post',
+        'summary' => ':posting of :total credit lines will post · :skipped skipped',
+        'action' => 'Post lines',
     ],
 ];

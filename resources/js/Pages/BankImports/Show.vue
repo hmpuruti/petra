@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/UI/PageHeader.vue';
@@ -8,7 +8,9 @@ import Card from '@/Components/UI/Card.vue';
 import Badge from '@/Components/UI/Badge.vue';
 import Pagination from '@/Components/UI/Pagination.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
+import PrimaryButton from '@/Components/PrimaryButton.vue';
 import Select from '@/Components/UI/Select.vue';
+import Switch from '@/Components/UI/Switch.vue';
 import { useI18n } from '@/composables/useI18n';
 
 const props = defineProps({
@@ -29,6 +31,45 @@ const apply = () => {
 
 const money = (v) => v === null || v === undefined ? '—' : `${props.import.currency} ` + Number(v).toLocaleString();
 const totalsMatch = (a, b) => a !== null && b !== null && Math.abs(Number(a) - Number(b)) < 0.01;
+
+// A credit that is still in the reconciliation queue — i.e. one of the open
+// statuses (Unmatched / Suggested / Proposed). Matched, Ignored, Anonymous and
+// Duplicate lines are already processed and carry no toggle.
+const openStatuses = ['Unmatched', 'Suggested', 'Proposed'];
+const isUnprocessedCredit = (l) => l.direction.name === 'Credit' && openStatuses.includes(l.status.name);
+
+// Per-line "post" intent, keyed by line id and defaulting to ON. Rebuilt on
+// each page load so the toggles track the visible rows.
+const postIntent = reactive({});
+watch(
+    () => props.lines.data,
+    (rows) => {
+        rows.forEach((l) => {
+            if (isUnprocessedCredit(l) && postIntent[l.id] === undefined) {
+                postIntent[l.id] = true;
+            }
+        });
+    },
+    { immediate: true },
+);
+
+const unprocessedCredits = computed(() => props.lines.data.filter(isUnprocessedCredit));
+const totalCredits = computed(() => unprocessedCredits.value.length);
+const skippedIds = computed(() => unprocessedCredits.value.filter((l) => postIntent[l.id] === false).map((l) => l.id));
+const postingCount = computed(() => totalCredits.value - skippedIds.value.length);
+
+const posting = ref(false);
+const postLines = () => {
+    posting.value = true;
+    router.post(
+        route('bank-imports.post-lines', props.import.id),
+        { skip: skippedIds.value },
+        {
+            preserveScroll: true,
+            onFinish: () => { posting.value = false; },
+        },
+    );
+};
 </script>
 
 <template>
@@ -119,6 +160,7 @@ const totalsMatch = (a, b) => a !== null && b !== null && Math.abs(Number(a) - N
                             <th class="xl:sticky xl:top-16 z-10 bg-neutral-25 px-3 py-2.5 max-w-md text-left shadow-[inset_0_-1px_0_#DDE3EC] first:rounded-tl-[9px] last:rounded-tr-[9px] text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-400">{{ t('bank.lines.narration') }}</th>
                             <th class="xl:sticky xl:top-16 z-10 bg-neutral-25 px-3 py-2.5 text-right shadow-[inset_0_-1px_0_#DDE3EC] first:rounded-tl-[9px] last:rounded-tr-[9px] text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-400">{{ t('bank.lines.amount') }}</th>
                             <th class="xl:sticky xl:top-16 z-10 bg-neutral-25 px-3 py-2.5 text-left shadow-[inset_0_-1px_0_#DDE3EC] first:rounded-tl-[9px] last:rounded-tr-[9px] text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-400">{{ t('common.labels.status') }}</th>
+                            <th class="xl:sticky xl:top-16 z-10 bg-neutral-25 px-3 py-2.5 text-center shadow-[inset_0_-1px_0_#DDE3EC] first:rounded-tl-[9px] last:rounded-tr-[9px] text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-400">{{ t('bank.post.column') }}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-neutral-100">
@@ -144,15 +186,38 @@ const totalsMatch = (a, b) => a !== null && b !== null && Math.abs(Number(a) - N
                                     {{ l.match.type.label }} · {{ l.match.confidence }}%
                                 </div>
                             </td>
+                            <td class="px-3 py-2 text-center">
+                                <Switch
+                                    v-if="isUnprocessedCredit(l)"
+                                    v-model="postIntent[l.id]"
+                                    size="sm"
+                                />
+                                <span v-else class="text-neutral-300">—</span>
+                            </td>
                         </tr>
                         <tr v-if="lines.data.length === 0">
-                            <td colspan="6"><EmptyState :title="t('common.pagination.no_results')" /></td>
+                            <td colspan="7"><EmptyState :title="t('common.pagination.no_results')" /></td>
                         </tr>
                     </tbody>
                 </table>
             </div>
 
             <Pagination :links="lines.links" :meta="lines.meta ?? lines" />
+        </div>
+
+        <!-- Post bar: shown only while there is at least one unprocessed credit. -->
+        <div
+            v-if="totalCredits > 0"
+            class="sticky bottom-0 z-20 border-t border-neutral-150 bg-white/95 backdrop-blur shadow-[0_-1px_3px_rgb(13_21_38/0.06)]"
+        >
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
+                <p class="text-sm text-neutral-600">
+                    {{ t('bank.post.summary', { posting: postingCount, total: totalCredits, skipped: skippedIds.length }) }}
+                </p>
+                <PrimaryButton type="button" :loading="posting" @click="postLines">
+                    {{ t('bank.post.action') }}
+                </PrimaryButton>
+            </div>
         </div>
     </AppLayout>
 </template>

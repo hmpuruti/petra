@@ -69,6 +69,7 @@ return [
         'actions' => 'Actions',
         'details' => 'Details',
         'notes' => 'Notes',
+        'no_results' => 'No matches.',
     ],
 
     'pagination' => [

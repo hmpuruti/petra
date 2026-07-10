@@ -9,6 +9,7 @@ import TextInput from '@/Components/TextInput.vue';
 import InputError from '@/Components/InputError.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
+import Select from '@/Components/UI/Select.vue';
 import { useI18n } from '@/composables/useI18n';
 
 const props = defineProps({
@@ -41,7 +42,10 @@ const form = useForm({
 const availableProjects = computed(() =>
     props.options.projects.filter((p) => !form.campaign_id || !p.campaign_id || p.campaign_id === form.campaign_id));
 
-const selectClass = 'mt-1 block w-full rounded-lg border-neutral-200 focus:border-brand-600 focus:shadow-ring focus:outline-none focus:ring-0 text-sm';
+const donorOptions = computed(() => [
+    { id: null, name: '—' },
+    ...props.options.donors.map((d) => ({ id: d.id, name: `${d.name} (${d.donor_code})` })),
+]);
 
 const needsApproval = computed(() => Number(form.amount || 0) >= props.approvalThreshold);
 const thresholdLabel = computed(() => `${props.currency} ` + Number(props.approvalThreshold).toLocaleString());
@@ -71,12 +75,13 @@ const submit = () => form.post(route('donations.store'), { preserveScroll: true 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div class="sm:col-span-2">
                             <InputLabel :value="t('donations.ledger.fields.donor')" />
-                            <select v-model="form.donor_id" :class="selectClass">
-                                <option :value="null">—</option>
-                                <option v-for="d in options.donors" :key="d.id" :value="d.id">
-                                    {{ d.name }} ({{ d.donor_code }})
-                                </option>
-                            </select>
+                            <Select
+                                v-model="form.donor_id"
+                                class="mt-1"
+                                option-value="id"
+                                option-label="name"
+                                :options="donorOptions"
+                            />
                             <InputError :message="form.errors.donor_id" class="mt-1" />
                         </div>
                         <div>
@@ -89,9 +94,7 @@ const submit = () => form.post(route('donations.store'), { preserveScroll: true 
                         </div>
                         <div>
                             <InputLabel :value="t('donations.ledger.fields.channel')" />
-                            <select v-model.number="form.channel" :class="selectClass">
-                                <option v-for="o in options.channels" :key="o.value" :value="o.value">{{ o.label }}</option>
-                            </select>
+                            <Select v-model="form.channel" class="mt-1" :options="options.channels" />
                             <InputError :message="form.errors.channel" class="mt-1" />
                         </div>
                         <div>
@@ -117,26 +120,35 @@ const submit = () => form.post(route('donations.store'), { preserveScroll: true 
                         </div>
                         <div>
                             <InputLabel :value="t('campaigns.singular')" />
-                            <select v-model="form.campaign_id" :class="selectClass">
-                                <option :value="null">—</option>
-                                <option v-for="c in options.campaigns" :key="c.id" :value="c.id">{{ c.title }}</option>
-                            </select>
+                            <Select
+                                v-model="form.campaign_id"
+                                class="mt-1"
+                                option-value="id"
+                                option-label="title"
+                                :options="[{ id: null, title: '—' }, ...options.campaigns]"
+                            />
                             <InputError :message="form.errors.campaign_id" class="mt-1" />
                         </div>
                         <div>
                             <InputLabel :value="t('campaigns.fields.fund')" />
-                            <select v-model="form.fund_id" :class="selectClass">
-                                <option :value="null">—</option>
-                                <option v-for="f in options.funds" :key="f.id" :value="f.id">{{ f.name }}</option>
-                            </select>
+                            <Select
+                                v-model="form.fund_id"
+                                class="mt-1"
+                                option-value="id"
+                                option-label="name"
+                                :options="[{ id: null, name: '—' }, ...options.funds]"
+                            />
                             <InputError :message="form.errors.fund_id" class="mt-1" />
                         </div>
                         <div>
                             <InputLabel :value="t('projects.singular')" />
-                            <select v-model="form.project_id" :class="selectClass">
-                                <option :value="null">—</option>
-                                <option v-for="p in availableProjects" :key="p.id" :value="p.id">{{ p.name }}</option>
-                            </select>
+                            <Select
+                                v-model="form.project_id"
+                                class="mt-1"
+                                option-value="id"
+                                option-label="name"
+                                :options="[{ id: null, name: '—' }, ...availableProjects]"
+                            />
                             <InputError :message="form.errors.project_id" class="mt-1" />
                         </div>
                     </div>

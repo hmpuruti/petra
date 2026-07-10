@@ -8,6 +8,7 @@ import Card from '@/Components/UI/Card.vue';
 import Badge from '@/Components/UI/Badge.vue';
 import Pagination from '@/Components/UI/Pagination.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
+import Select from '@/Components/UI/Select.vue';
 import { useI18n } from '@/composables/useI18n';
 
 const props = defineProps({
@@ -99,14 +100,13 @@ const totalsMatch = (a, b) => a !== null && b !== null && Math.abs(Number(a) - N
                 <h3 class="text-sm font-semibold text-neutral-900">
                     {{ t('bank.lines.title') }} ({{ props.import.lines_count }})
                 </h3>
-                <select
+                <Select
                     v-model="status"
-                    class="rounded-lg border-neutral-200 focus:border-brand-600 focus:shadow-ring focus:outline-none focus:ring-0 text-sm"
+                    size="sm"
+                    :placeholder="t('common.labels.status')"
+                    :options="[{ value: '', label: t('common.labels.status') }, ...filterOptions.statuses]"
                     @change="apply"
-                >
-                    <option value="">{{ t('common.labels.status') }}</option>
-                    <option v-for="o in filterOptions.statuses" :key="o.value" :value="o.value">{{ o.label }}</option>
-                </select>
+                />
             </div>
 
             <div class="mt-3 rounded-[10px] border border-neutral-150 bg-white shadow-card overflow-x-auto xl:overflow-visible">

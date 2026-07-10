@@ -11,6 +11,7 @@ import SecondaryButton from '@/Components/SecondaryButton.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import TextInput from '@/Components/TextInput.vue';
 import InputError from '@/Components/InputError.vue';
+import Select from '@/Components/UI/Select.vue';
 import { useI18n } from '@/composables/useI18n';
 import { usePermissions } from '@/composables/usePermissions';
 
@@ -24,7 +25,6 @@ const { t } = useI18n();
 const { can } = usePermissions();
 
 const money = (v) => `${props.grant.currency} ` + Number(v ?? 0).toLocaleString();
-const selectClass = 'mt-1 block w-full rounded-lg border-neutral-200 focus:border-brand-600 focus:shadow-ring focus:outline-none focus:ring-0 text-sm';
 
 const moveTo = (statusValue) => {
     router.post(route('grants.status', props.grant.id), { status: statusValue }, { preserveScroll: true });
@@ -122,9 +122,7 @@ const completeMilestone = (m) =>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
                                     <InputLabel :value="t('grants.milestones.type')" />
-                                    <select v-model.number="milestoneForm.type" :class="selectClass">
-                                        <option v-for="o in milestoneTypes" :key="o.value" :value="o.value">{{ o.label }}</option>
-                                    </select>
+                                    <Select v-model="milestoneForm.type" class="mt-1" :options="milestoneTypes" />
                                 </div>
                                 <div>
                                     <InputLabel :value="t('grants.milestones.milestone_title')" />

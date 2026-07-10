@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import TextInput from '@/Components/TextInput.vue';
 import InputError from '@/Components/InputError.vue';
+import Select from '@/Components/UI/Select.vue';
 import { useI18n } from '@/composables/useI18n';
 
 const props = defineProps({
@@ -34,26 +35,24 @@ defineExpose({ isScheduled });
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div class="sm:col-span-2">
                     <InputLabel :value="t('pledges.fields.donor')" />
-                    <select v-model="form.donor_id" :class="selectClass">
-                        <option :value="null" disabled>—</option>
-                        <option v-for="d in options.donors" :key="d.id" :value="d.id">
-                            {{ d.name }} ({{ d.donor_code }})
-                        </option>
-                    </select>
+                    <Select
+                        v-model="form.donor_id"
+                        class="mt-1"
+                        placeholder="—"
+                        option-value="id"
+                        option-label="name"
+                        :options="options.donors.map((d) => ({ id: d.id, name: `${d.name} (${d.donor_code})` }))"
+                    />
                     <InputError :message="form.errors.donor_id" class="mt-1" />
                 </div>
                 <div>
                     <InputLabel :value="t('pledges.fields.type')" />
-                    <select v-model.number="form.type" :class="selectClass">
-                        <option v-for="o in options.types" :key="o.value" :value="o.value">{{ o.label }}</option>
-                    </select>
+                    <Select v-model="form.type" class="mt-1" :options="options.types" />
                     <InputError :message="form.errors.type" class="mt-1" />
                 </div>
                 <div v-if="creating">
                     <InputLabel :value="t('pledges.fields.status')" />
-                    <select v-model.number="form.status" :class="selectClass">
-                        <option v-for="o in creatableStatuses" :key="o.value" :value="o.value">{{ o.label }}</option>
-                    </select>
+                    <Select v-model="form.status" class="mt-1" :options="creatableStatuses" />
                     <InputError :message="form.errors.status" class="mt-1" />
                 </div>
                 <div>
@@ -66,10 +65,11 @@ defineExpose({ isScheduled });
                 </div>
                 <div>
                     <InputLabel :value="t('pledges.fields.payment_method')" />
-                    <select v-model.number="form.payment_method" :class="selectClass">
-                        <option :value="null">—</option>
-                        <option v-for="o in options.channels" :key="o.value" :value="o.value">{{ o.label }}</option>
-                    </select>
+                    <Select
+                        v-model="form.payment_method"
+                        class="mt-1"
+                        :options="[{ value: null, label: '—' }, ...options.channels]"
+                    />
                 </div>
                 <div>
                     <InputLabel :value="t('pledges.fields.pledged_date')" />
@@ -83,25 +83,34 @@ defineExpose({ isScheduled });
                 </div>
                 <div>
                     <InputLabel :value="t('pledges.fields.assigned_to')" />
-                    <select v-model="form.assigned_to" :class="selectClass">
-                        <option :value="null">—</option>
-                        <option v-for="u in options.owners" :key="u.id" :value="u.id">{{ u.name }}</option>
-                    </select>
+                    <Select
+                        v-model="form.assigned_to"
+                        class="mt-1"
+                        option-value="id"
+                        option-label="name"
+                        :options="[{ id: null, name: '—' }, ...options.owners]"
+                    />
                 </div>
                 <div v-if="options.campaigns">
                     <InputLabel :value="t('campaigns.singular')" />
-                    <select v-model="form.campaign_id" :class="selectClass">
-                        <option :value="null">—</option>
-                        <option v-for="c in options.campaigns" :key="c.id" :value="c.id">{{ c.title }}</option>
-                    </select>
+                    <Select
+                        v-model="form.campaign_id"
+                        class="mt-1"
+                        option-value="id"
+                        option-label="title"
+                        :options="[{ id: null, title: '—' }, ...options.campaigns]"
+                    />
                     <InputError :message="form.errors.campaign_id" class="mt-1" />
                 </div>
                 <div v-if="options.funds">
                     <InputLabel :value="t('campaigns.fields.fund')" />
-                    <select v-model="form.fund_id" :class="selectClass">
-                        <option :value="null">—</option>
-                        <option v-for="f in options.funds" :key="f.id" :value="f.id">{{ f.name }}</option>
-                    </select>
+                    <Select
+                        v-model="form.fund_id"
+                        class="mt-1"
+                        option-value="id"
+                        option-label="name"
+                        :options="[{ id: null, name: '—' }, ...options.funds]"
+                    />
                     <InputError :message="form.errors.fund_id" class="mt-1" />
                 </div>
                 <div>
@@ -127,12 +136,16 @@ defineExpose({ isScheduled });
                 </div>
                 <div>
                     <InputLabel :value="t('pledges.schedule.frequency')" />
-                    <select v-model="form.frequency" :class="selectClass">
-                        <option value="weekly">{{ t('pledges.schedule.frequencies.weekly') }}</option>
-                        <option value="monthly">{{ t('pledges.schedule.frequencies.monthly') }}</option>
-                        <option value="quarterly">{{ t('pledges.schedule.frequencies.quarterly') }}</option>
-                        <option value="annually">{{ t('pledges.schedule.frequencies.annually') }}</option>
-                    </select>
+                    <Select
+                        v-model="form.frequency"
+                        class="mt-1"
+                        :options="[
+                            { value: 'weekly', label: t('pledges.schedule.frequencies.weekly') },
+                            { value: 'monthly', label: t('pledges.schedule.frequencies.monthly') },
+                            { value: 'quarterly', label: t('pledges.schedule.frequencies.quarterly') },
+                            { value: 'annually', label: t('pledges.schedule.frequencies.annually') },
+                        ]"
+                    />
                 </div>
                 <div>
                     <InputLabel :value="t('pledges.schedule.first_due_date')" />

@@ -8,6 +8,7 @@ import EmptyState from '@/Components/UI/EmptyState.vue';
 import Badge from '@/Components/UI/Badge.vue';
 import Pagination from '@/Components/UI/Pagination.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
+import Select from '@/Components/UI/Select.vue';
 import { useI18n } from '@/composables/useI18n';
 import { usePermissions } from '@/composables/usePermissions';
 
@@ -32,7 +33,6 @@ const apply = () => {
 watch(search, debounce(apply, 350));
 
 const money = (v, c) => `${c} ` + Number(v ?? 0).toLocaleString();
-const selectClass = 'rounded-lg border-neutral-200 focus:border-brand-600 focus:shadow-ring focus:outline-none focus:ring-0 text-sm';
 </script>
 
 <template>
@@ -52,10 +52,13 @@ const selectClass = 'rounded-lg border-neutral-200 focus:border-brand-600 focus:
 
             <div class="mt-6 flex flex-wrap items-center gap-3">
                 <input v-model="search" type="search" placeholder="PETRA-…" class="w-64 rounded-lg border-neutral-200 focus:border-brand-600 focus:shadow-ring focus:outline-none focus:ring-0 text-sm" />
-                <select v-model="status" :class="selectClass" @change="apply">
-                    <option value="">{{ t('common.labels.status') }}</option>
-                    <option v-for="o in filterOptions.statuses" :key="o.value" :value="o.value">{{ o.label }}</option>
-                </select>
+                <Select
+                    v-model="status"
+                    size="sm"
+                    :placeholder="t('common.labels.status')"
+                    :options="[{ value: '', label: t('common.labels.status') }, ...filterOptions.statuses]"
+                    @change="apply"
+                />
             </div>
 
             <div class="mt-4 rounded-[10px] border border-neutral-150 bg-white shadow-card overflow-x-auto xl:overflow-visible">

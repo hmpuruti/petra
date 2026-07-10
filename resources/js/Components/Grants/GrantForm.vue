@@ -2,6 +2,7 @@
 import InputLabel from '@/Components/InputLabel.vue';
 import TextInput from '@/Components/TextInput.vue';
 import InputError from '@/Components/InputError.vue';
+import Select from '@/Components/UI/Select.vue';
 import { useI18n } from '@/composables/useI18n';
 
 defineProps({
@@ -32,12 +33,13 @@ const selectClass = 'mt-1 block w-full rounded-lg border-neutral-200 focus:borde
                 </div>
                 <div>
                     <InputLabel :value="t('grants.fields.funder_donor')" />
-                    <select v-model="form.donor_id" :class="selectClass">
-                        <option :value="null">—</option>
-                        <option v-for="d in options.funders" :key="d.id" :value="d.id">
-                            {{ d.name }} ({{ d.donor_code }})
-                        </option>
-                    </select>
+                    <Select
+                        v-model="form.donor_id"
+                        class="mt-1"
+                        option-value="id"
+                        option-label="name"
+                        :options="[{ id: null, name: '—' }, ...options.funders.map((d) => ({ id: d.id, name: `${d.name} (${d.donor_code})` }))]"
+                    />
                 </div>
                 <div>
                     <InputLabel :value="t('grants.fields.amount_requested')" />
@@ -57,17 +59,23 @@ const selectClass = 'mt-1 block w-full rounded-lg border-neutral-200 focus:borde
                 </div>
                 <div>
                     <InputLabel :value="t('grants.fields.fund')" />
-                    <select v-model="form.fund_id" :class="selectClass">
-                        <option :value="null">—</option>
-                        <option v-for="f in options.funds" :key="f.id" :value="f.id">{{ f.name }}</option>
-                    </select>
+                    <Select
+                        v-model="form.fund_id"
+                        class="mt-1"
+                        option-value="id"
+                        option-label="name"
+                        :options="[{ id: null, name: '—' }, ...options.funds]"
+                    />
                 </div>
                 <div>
                     <InputLabel :value="t('grants.fields.campaign')" />
-                    <select v-model="form.campaign_id" :class="selectClass">
-                        <option :value="null">—</option>
-                        <option v-for="c in options.campaigns" :key="c.id" :value="c.id">{{ c.title }}</option>
-                    </select>
+                    <Select
+                        v-model="form.campaign_id"
+                        class="mt-1"
+                        option-value="id"
+                        option-label="title"
+                        :options="[{ id: null, title: '—' }, ...options.campaigns]"
+                    />
                 </div>
                 <div>
                     <InputLabel :value="t('grants.fields.submission_deadline')" />
@@ -75,10 +83,13 @@ const selectClass = 'mt-1 block w-full rounded-lg border-neutral-200 focus:borde
                 </div>
                 <div>
                     <InputLabel :value="t('grants.fields.manager')" />
-                    <select v-model="form.manager_id" :class="selectClass">
-                        <option :value="null">—</option>
-                        <option v-for="u in options.managers" :key="u.id" :value="u.id">{{ u.name }}</option>
-                    </select>
+                    <Select
+                        v-model="form.manager_id"
+                        class="mt-1"
+                        option-value="id"
+                        option-label="name"
+                        :options="[{ id: null, name: '—' }, ...options.managers]"
+                    />
                 </div>
                 <div>
                     <InputLabel :value="t('grants.fields.start_date')" />

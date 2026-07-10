@@ -11,6 +11,7 @@ import SecondaryButton from '@/Components/SecondaryButton.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import TextInput from '@/Components/TextInput.vue';
 import InputError from '@/Components/InputError.vue';
+import Select from '@/Components/UI/Select.vue';
 import { useI18n } from '@/composables/useI18n';
 import { usePermissions } from '@/composables/usePermissions';
 
@@ -21,8 +22,6 @@ const props = defineProps({
 
 const { t } = useI18n();
 const { can } = usePermissions();
-
-const selectClass = 'mt-1 block w-full rounded-lg border-neutral-200 focus:border-brand-600 focus:shadow-ring focus:outline-none focus:ring-0 text-sm';
 
 const showAddAssignment = ref(false);
 const assignmentForm = useForm({
@@ -111,10 +110,13 @@ const convert = () => router.post(route('volunteers.convert', props.volunteer.id
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
                                     <InputLabel :value="t('volunteers.assignments.event')" />
-                                    <select v-model="assignmentForm.event_id" :class="selectClass">
-                                        <option :value="null">—</option>
-                                        <option v-for="e in events" :key="e.id" :value="e.id">{{ e.name }}</option>
-                                    </select>
+                                    <Select
+                                        v-model="assignmentForm.event_id"
+                                        class="mt-1"
+                                        option-value="id"
+                                        option-label="name"
+                                        :options="[{ id: null, name: '—' }, ...events]"
+                                    />
                                 </div>
                                 <div>
                                     <InputLabel :value="t('volunteers.assignments.role')" />

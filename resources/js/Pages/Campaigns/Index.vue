@@ -10,6 +10,7 @@ import Pagination from '@/Components/UI/Pagination.vue';
 import ProgressBar from '@/Components/UI/ProgressBar.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
+import Select from '@/Components/UI/Select.vue';
 import { useI18n } from '@/composables/useI18n';
 import { usePermissions } from '@/composables/usePermissions';
 
@@ -35,7 +36,6 @@ const apply = () => {
 };
 watch(search, debounce(apply, 350));
 
-const selectClass = 'rounded-lg border-neutral-200 focus:border-brand-600 focus:shadow-ring focus:outline-none focus:ring-0 text-sm';
 const money = (v, c) => `${c ?? 'TZS'} ` + Number(v ?? 0).toLocaleString();
 </script>
 
@@ -64,14 +64,20 @@ const money = (v, c) => `${c ?? 'TZS'} ` + Number(v ?? 0).toLocaleString();
                     :placeholder="t('common.actions.search') + '…'"
                     class="w-64 rounded-lg border-neutral-200 focus:border-brand-600 focus:shadow-ring focus:outline-none focus:ring-0 text-sm"
                 />
-                <select v-model="status" :class="selectClass" @change="apply">
-                    <option value="">{{ t('common.labels.status') }}</option>
-                    <option v-for="o in filterOptions.statuses" :key="o.value" :value="o.value">{{ o.label }}</option>
-                </select>
-                <select v-model="type" :class="selectClass" @change="apply">
-                    <option value="">{{ t('common.labels.type') }}</option>
-                    <option v-for="o in filterOptions.types" :key="o.value" :value="o.value">{{ o.label }}</option>
-                </select>
+                <Select
+                    v-model="status"
+                    size="sm"
+                    :placeholder="t('common.labels.status')"
+                    :options="[{ value: '', label: t('common.labels.status') }, ...filterOptions.statuses]"
+                    @change="apply"
+                />
+                <Select
+                    v-model="type"
+                    size="sm"
+                    :placeholder="t('common.labels.type')"
+                    :options="[{ value: '', label: t('common.labels.type') }, ...filterOptions.types]"
+                    @change="apply"
+                />
             </div>
 
             <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

@@ -11,6 +11,7 @@ import SecondaryButton from '@/Components/SecondaryButton.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import TextInput from '@/Components/TextInput.vue';
 import InputError from '@/Components/InputError.vue';
+import Select from '@/Components/UI/Select.vue';
 import { useI18n } from '@/composables/useI18n';
 import { usePermissions } from '@/composables/usePermissions';
 
@@ -23,7 +24,6 @@ const { t } = useI18n();
 const { can } = usePermissions();
 
 const money = (v) => `${props.event.currency} ` + Number(v ?? 0).toLocaleString();
-const selectClass = 'mt-1 block w-full rounded-lg border-neutral-200 focus:border-brand-600 focus:shadow-ring focus:outline-none focus:ring-0 text-sm';
 
 const showAddGuest = ref(false);
 const guestForm = useForm({ name: '', phone: '', email: '', party_size: 1 });
@@ -138,13 +138,12 @@ const submitExpense = () => {
                                     <template v-else>
                                         <Badge :color="g.status.color" :label="g.status.label" />
                                         <template v-if="can('manage_tasks')">
-                                            <select
-                                                class="rounded-md border-neutral-300 text-xs py-1 focus:border-brand-600 focus:shadow-ring focus:outline-none focus:ring-0"
-                                                :value="g.status.value"
-                                                @change="setGuestStatus(g, Number($event.target.value))"
-                                            >
-                                                <option v-for="o in guestStatuses" :key="o.value" :value="o.value">{{ o.label }}</option>
-                                            </select>
+                                            <Select
+                                                size="sm"
+                                                :model-value="g.status.value"
+                                                :options="guestStatuses"
+                                                @change="setGuestStatus(g, $event)"
+                                            />
                                             <SecondaryButton @click="checkIn(g)">{{ t('events.guests.check_in') }}</SecondaryButton>
                                         </template>
                                     </template>

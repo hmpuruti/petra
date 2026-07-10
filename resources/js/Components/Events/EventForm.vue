@@ -2,6 +2,7 @@
 import InputLabel from '@/Components/InputLabel.vue';
 import TextInput from '@/Components/TextInput.vue';
 import InputError from '@/Components/InputError.vue';
+import Select from '@/Components/UI/Select.vue';
 import { useI18n } from '@/composables/useI18n';
 
 defineProps({
@@ -34,9 +35,7 @@ const selectClass = 'mt-1 block w-full rounded-lg border-neutral-200 focus:borde
             </div>
             <div v-if="!creating">
                 <InputLabel :value="t('events.fields.status')" />
-                <select v-model.number="form.status" :class="selectClass">
-                    <option v-for="o in options.statuses" :key="o.value" :value="o.value">{{ o.label }}</option>
-                </select>
+                <Select v-model="form.status" class="mt-1" :options="options.statuses" />
             </div>
             <div>
                 <InputLabel :value="t('events.fields.target_amount')" />
@@ -47,17 +46,23 @@ const selectClass = 'mt-1 block w-full rounded-lg border-neutral-200 focus:borde
             </div>
             <div>
                 <InputLabel :value="t('events.fields.campaign')" />
-                <select v-model="form.campaign_id" :class="selectClass">
-                    <option :value="null">—</option>
-                    <option v-for="c in options.campaigns" :key="c.id" :value="c.id">{{ c.title }}</option>
-                </select>
+                <Select
+                    v-model="form.campaign_id"
+                    class="mt-1"
+                    option-value="id"
+                    option-label="title"
+                    :options="[{ id: null, title: '—' }, ...options.campaigns]"
+                />
             </div>
             <div>
                 <InputLabel :value="t('events.fields.manager')" />
-                <select v-model="form.manager_id" :class="selectClass">
-                    <option :value="null">—</option>
-                    <option v-for="u in options.managers" :key="u.id" :value="u.id">{{ u.name }}</option>
-                </select>
+                <Select
+                    v-model="form.manager_id"
+                    class="mt-1"
+                    option-value="id"
+                    option-label="name"
+                    :options="[{ id: null, name: '—' }, ...options.managers]"
+                />
             </div>
             <div class="flex items-end gap-4 pb-2">
                 <label class="inline-flex items-center gap-2 text-sm text-neutral-700">

@@ -8,6 +8,7 @@ import EmptyState from '@/Components/UI/EmptyState.vue';
 import Badge from '@/Components/UI/Badge.vue';
 import Pagination from '@/Components/UI/Pagination.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
+import Select from '@/Components/UI/Select.vue';
 import { useI18n } from '@/composables/useI18n';
 import { usePermissions } from '@/composables/usePermissions';
 
@@ -56,14 +57,13 @@ const money = (v, c) => `${c ?? 'TZS'} ` + Number(v ?? 0).toLocaleString();
                     :placeholder="t('common.actions.search') + '…'"
                     class="w-64 rounded-lg border-neutral-200 focus:border-brand-600 focus:shadow-ring focus:outline-none focus:ring-0 text-sm"
                 />
-                <select
+                <Select
                     v-model="status"
-                    class="rounded-lg border-neutral-200 focus:border-brand-600 focus:shadow-ring focus:outline-none focus:ring-0 text-sm"
+                    size="sm"
+                    :placeholder="t('grants.fields.status')"
+                    :options="[{ value: '', label: t('grants.fields.status') }, ...filterOptions.statuses]"
                     @change="apply"
-                >
-                    <option value="">{{ t('grants.fields.status') }}</option>
-                    <option v-for="o in filterOptions.statuses" :key="o.value" :value="o.value">{{ o.label }}</option>
-                </select>
+                />
             </div>
 
             <div class="mt-4 rounded-[10px] border border-neutral-150 bg-white shadow-card overflow-x-auto xl:overflow-visible">

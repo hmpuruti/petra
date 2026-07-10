@@ -9,6 +9,7 @@ import Badge from '@/Components/UI/Badge.vue';
 import ProgressBar from '@/Components/UI/ProgressBar.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
+import Select from '@/Components/UI/Select.vue';
 import { useI18n } from '@/composables/useI18n';
 import { usePermissions } from '@/composables/usePermissions';
 
@@ -78,12 +79,7 @@ const updateMilestone = () => {
                         <div class="mt-1 text-right text-xs text-neutral-500">{{ project.milestone_progress }}%</div>
                         <div v-if="can('manage_projects')" class="mt-4 flex items-end gap-2">
                             <div class="flex-1">
-                                <select
-                                    v-model.number="milestoneForm.milestone"
-                                    class="block w-full rounded-lg border-neutral-200 focus:border-brand-600 focus:shadow-ring focus:outline-none focus:ring-0 text-sm"
-                                >
-                                    <option v-for="o in milestones" :key="o.value" :value="o.value">{{ o.label }}</option>
-                                </select>
+                                <Select v-model="milestoneForm.milestone" :options="milestones" />
                             </div>
                             <PrimaryButton :disabled="milestoneForm.processing" @click="updateMilestone">
                                 {{ t('projects.actions.update_milestone') }}

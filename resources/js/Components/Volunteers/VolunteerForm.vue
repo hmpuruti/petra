@@ -2,6 +2,7 @@
 import InputLabel from '@/Components/InputLabel.vue';
 import TextInput from '@/Components/TextInput.vue';
 import InputError from '@/Components/InputError.vue';
+import Select from '@/Components/UI/Select.vue';
 import { useI18n } from '@/composables/useI18n';
 
 defineProps({
@@ -46,9 +47,7 @@ const selectClass = 'mt-1 block w-full rounded-lg border-neutral-200 focus:borde
             </div>
             <div v-if="statuses">
                 <InputLabel :value="t('volunteers.fields.status')" />
-                <select v-model.number="form.status" :class="selectClass">
-                    <option v-for="o in statuses" :key="o.value" :value="o.value">{{ o.label }}</option>
-                </select>
+                <Select v-model="form.status" class="mt-1" :options="statuses" />
             </div>
             <div class="flex items-end pb-2">
                 <label class="inline-flex items-center gap-2 text-sm text-neutral-700">

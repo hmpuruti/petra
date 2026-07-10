@@ -10,6 +10,7 @@ import Pagination from '@/Components/UI/Pagination.vue';
 import SortableTh from '@/Components/UI/SortableTh.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
+import Select from '@/Components/UI/Select.vue';
 import { useI18n } from '@/composables/useI18n';
 import { usePermissions } from '@/composables/usePermissions';
 
@@ -50,7 +51,6 @@ const sortBy = (field, direction) => {
 
 watch(search, debounce(apply, 350));
 
-const selectClass = 'rounded-lg border-neutral-200 focus:border-brand-600 focus:shadow-ring focus:outline-none focus:ring-0 text-sm';
 const money = (v) => 'TZS ' + Number(v ?? 0).toLocaleString();
 </script>
 
@@ -80,22 +80,38 @@ const money = (v) => 'TZS ' + Number(v ?? 0).toLocaleString();
                     :placeholder="t('donors.search.placeholder')"
                     class="w-72 max-w-full rounded-lg border-neutral-200 focus:border-brand-600 focus:shadow-ring focus:outline-none focus:ring-0 text-sm"
                 />
-                <select v-model="type" :class="selectClass" @change="apply">
-                    <option value="">{{ t('donors.filters.type') }}</option>
-                    <option v-for="o in filterOptions.types" :key="o.value" :value="o.value">{{ o.label }}</option>
-                </select>
-                <select v-model="status" :class="selectClass" @change="apply">
-                    <option value="">{{ t('donors.filters.status') }}</option>
-                    <option v-for="o in filterOptions.statuses" :key="o.value" :value="o.value">{{ o.label }}</option>
-                </select>
-                <select v-model="tag" :class="selectClass" @change="apply">
-                    <option value="">{{ t('donors.filters.tag') }}</option>
-                    <option v-for="o in filterOptions.tags" :key="o.id" :value="o.id">{{ o.name }}</option>
-                </select>
-                <select v-model="owner" :class="selectClass" @change="apply">
-                    <option value="">{{ t('donors.filters.owner') }}</option>
-                    <option v-for="u in filterOptions.owners" :key="u.id" :value="u.id">{{ u.name }}</option>
-                </select>
+                <Select
+                    v-model="type"
+                    size="sm"
+                    :placeholder="t('donors.filters.type')"
+                    :options="[{ value: '', label: t('donors.filters.type') }, ...filterOptions.types]"
+                    @change="apply"
+                />
+                <Select
+                    v-model="status"
+                    size="sm"
+                    :placeholder="t('donors.filters.status')"
+                    :options="[{ value: '', label: t('donors.filters.status') }, ...filterOptions.statuses]"
+                    @change="apply"
+                />
+                <Select
+                    v-model="tag"
+                    size="sm"
+                    :placeholder="t('donors.filters.tag')"
+                    option-value="id"
+                    option-label="name"
+                    :options="[{ id: '', name: t('donors.filters.tag') }, ...filterOptions.tags]"
+                    @change="apply"
+                />
+                <Select
+                    v-model="owner"
+                    size="sm"
+                    :placeholder="t('donors.filters.owner')"
+                    option-value="id"
+                    option-label="name"
+                    :options="[{ id: '', name: t('donors.filters.owner') }, ...filterOptions.owners]"
+                    @change="apply"
+                />
             </div>
 
             <!-- Table -->

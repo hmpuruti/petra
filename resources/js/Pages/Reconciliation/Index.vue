@@ -12,6 +12,7 @@ import SecondaryButton from '@/Components/SecondaryButton.vue';
 import DangerButton from '@/Components/DangerButton.vue';
 import TertiaryButton from '@/Components/TertiaryButton.vue';
 import InputLabel from '@/Components/InputLabel.vue';
+import Select from '@/Components/UI/Select.vue';
 import { useI18n } from '@/composables/useI18n';
 import { usePermissions } from '@/composables/usePermissions';
 
@@ -156,14 +157,13 @@ const evidence = (line) => {
             </div>
 
             <div class="mt-6 flex items-center justify-between">
-                <select
+                <Select
                     v-model="status"
-                    class="rounded-lg border-neutral-200 focus:border-brand-600 focus:shadow-ring focus:outline-none focus:ring-0 text-sm"
+                    size="sm"
+                    :placeholder="`${t('common.labels.all')} (${t('reconciliation.stats.unmatched')} + ${t('reconciliation.stats.suggested')} + ${t('reconciliation.stats.proposed')})`"
+                    :options="[{ value: '', label: `${t('common.labels.all')} (${t('reconciliation.stats.unmatched')} + ${t('reconciliation.stats.suggested')} + ${t('reconciliation.stats.proposed')})` }, ...filterOptions.statuses]"
                     @change="apply"
-                >
-                    <option value="">{{ t('common.labels.all') }} ({{ t('reconciliation.stats.unmatched') }} + {{ t('reconciliation.stats.suggested') }} + {{ t('reconciliation.stats.proposed') }})</option>
-                    <option v-for="o in filterOptions.statuses" :key="o.value" :value="o.value">{{ o.label }}</option>
-                </select>
+                />
             </div>
 
             <!-- Queue -->
@@ -300,32 +300,45 @@ const evidence = (line) => {
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <div>
                                 <InputLabel :value="t('reconciliation.line.target')" />
-                                <select v-model="manualForm.kind" :class="selectClass">
-                                    <option value="form">{{ t('reconciliation.targets.form') }}</option>
-                                    <option value="pledge">{{ t('reconciliation.targets.pledge') }}</option>
-                                    <option value="donation">{{ t('reconciliation.targets.donation') }}</option>
-                                </select>
+                                <Select
+                                    v-model="manualForm.kind"
+                                    class="mt-1"
+                                    :options="[
+                                        { value: 'form', label: t('reconciliation.targets.form') },
+                                        { value: 'pledge', label: t('reconciliation.targets.pledge') },
+                                        { value: 'donation', label: t('reconciliation.targets.donation') },
+                                    ]"
+                                />
                             </div>
                             <div class="sm:col-span-2">
                                 <InputLabel :value="t('reconciliation.actions.manual_target')" />
-                                <select v-if="manualForm.kind === 'form'" v-model="manualForm.donation_form_id" :class="selectClass">
-                                    <option :value="null">—</option>
-                                    <option v-for="f in targets.forms" :key="f.id" :value="f.id">
-                                        {{ f.reference }} · {{ f.donor_name }} · {{ Number(f.amount).toLocaleString() }}
-                                    </option>
-                                </select>
-                                <select v-else-if="manualForm.kind === 'pledge'" v-model="manualForm.pledge_id" :class="selectClass">
-                                    <option :value="null">—</option>
-                                    <option v-for="p in targets.pledges" :key="p.id" :value="p.id">
-                                        {{ p.pledge_ref }} · {{ p.donor }} · bal {{ Number(p.balance).toLocaleString() }}
-                                    </option>
-                                </select>
-                                <select v-else v-model="manualForm.donation_id" :class="selectClass">
-                                    <option :value="null">—</option>
-                                    <option v-for="d in targets.donations" :key="d.id" :value="d.id">
-                                        {{ d.donation_code }} · {{ Number(d.amount).toLocaleString() }}
-                                    </option>
-                                </select>
+                                <Select
+                                    v-if="manualForm.kind === 'form'"
+                                    v-model="manualForm.donation_form_id"
+                                    class="mt-1"
+                                    :options="[
+                                        { value: null, label: '—' },
+                                        ...targets.forms.map((f) => ({ value: f.id, label: `${f.reference} · ${f.donor_name} · ${Number(f.amount).toLocaleString()}` })),
+                                    ]"
+                                />
+                                <Select
+                                    v-else-if="manualForm.kind === 'pledge'"
+                                    v-model="manualForm.pledge_id"
+                                    class="mt-1"
+                                    :options="[
+                                        { value: null, label: '—' },
+                                        ...targets.pledges.map((p) => ({ value: p.id, label: `${p.pledge_ref} · ${p.donor} · bal ${Number(p.balance).toLocaleString()}` })),
+                                    ]"
+                                />
+                                <Select
+                                    v-else
+                                    v-model="manualForm.donation_id"
+                                    class="mt-1"
+                                    :options="[
+                                        { value: null, label: '—' },
+                                        ...targets.donations.map((d) => ({ value: d.id, label: `${d.donation_code} · ${Number(d.amount).toLocaleString()}` })),
+                                    ]"
+                                />
                             </div>
                             <div class="sm:col-span-3">
                                 <InputLabel :value="t('reconciliation.actions.note')" />

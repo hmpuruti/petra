@@ -10,6 +10,7 @@ import SecondaryButton from '@/Components/SecondaryButton.vue';
 import DangerButton from '@/Components/DangerButton.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import TextInput from '@/Components/TextInput.vue';
+import Select from '@/Components/UI/Select.vue';
 import { useI18n } from '@/composables/useI18n';
 import { usePermissions } from '@/composables/usePermissions';
 
@@ -52,8 +53,6 @@ const submitDispose = () => {
         onSuccess: () => (showDispose.value = false),
     });
 };
-
-const selectClass = 'mt-1 block w-full rounded-lg border-neutral-200 focus:border-brand-600 focus:shadow-ring focus:outline-none focus:ring-0 text-sm';
 </script>
 
 <template>
@@ -99,9 +98,7 @@ const selectClass = 'mt-1 block w-full rounded-lg border-neutral-200 focus:borde
                     </div>
                     <div>
                         <InputLabel :value="t('inkind.fields.condition')" />
-                        <select v-model.number="receiveForm.condition" :class="selectClass">
-                            <option v-for="o in options.conditions" :key="o.value" :value="o.value">{{ o.label }}</option>
-                        </select>
+                        <Select v-model="receiveForm.condition" class="mt-1" :options="options.conditions" />
                     </div>
                     <div>
                         <InputLabel :value="t('inkind.fields.quantity')" />

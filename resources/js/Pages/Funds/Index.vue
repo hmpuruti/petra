@@ -10,6 +10,7 @@ import TextInput from '@/Components/TextInput.vue';
 import InputError from '@/Components/InputError.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
+import Select from '@/Components/UI/Select.vue';
 import { useI18n } from '@/composables/useI18n';
 import { usePermissions } from '@/composables/usePermissions';
 
@@ -20,8 +21,6 @@ const props = defineProps({
 
 const { t } = useI18n();
 const { can } = usePermissions();
-
-const selectClass = 'mt-1 block w-full rounded-lg border-neutral-200 focus:border-brand-600 focus:shadow-ring focus:outline-none focus:ring-0 text-sm';
 
 const editing = ref(null); // null = closed, 0 = creating, id = editing
 const form = useForm({
@@ -91,9 +90,7 @@ const submit = () => {
                     </div>
                     <div>
                         <InputLabel :value="t('funds.fields.type')" />
-                        <select v-model.number="form.type" :class="selectClass">
-                            <option v-for="o in options.types" :key="o.value" :value="o.value">{{ o.label }}</option>
-                        </select>
+                        <Select v-model="form.type" class="mt-1" :options="options.types" />
                         <InputError :message="form.errors.type" class="mt-1" />
                     </div>
                     <div class="sm:col-span-2">

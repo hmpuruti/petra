@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import TextInput from '@/Components/TextInput.vue';
 import InputError from '@/Components/InputError.vue';
+import Select from '@/Components/UI/Select.vue';
 import { useI18n } from '@/composables/useI18n';
 
 const props = defineProps({
@@ -49,16 +50,12 @@ const consentFields = [
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                     <InputLabel :value="t('donors.fields.type')" />
-                    <select v-model.number="form.type" :class="selectClass">
-                        <option v-for="o in options.types" :key="o.value" :value="o.value">{{ o.label }}</option>
-                    </select>
+                    <Select v-model="form.type" class="mt-1" :options="options.types" />
                     <InputError :message="form.errors.type" class="mt-1" />
                 </div>
                 <div>
                     <InputLabel :value="t('donors.fields.status')" />
-                    <select v-model.number="form.status" :class="selectClass">
-                        <option v-for="o in options.statuses" :key="o.value" :value="o.value">{{ o.label }}</option>
-                    </select>
+                    <Select v-model="form.status" class="mt-1" :options="options.statuses" />
                     <InputError :message="form.errors.status" class="mt-1" />
                 </div>
                 <div>
@@ -93,9 +90,7 @@ const consentFields = [
                 </div>
                 <div>
                     <InputLabel :value="t('donors.fields.language')" />
-                    <select v-model.number="form.language" :class="selectClass">
-                        <option v-for="o in options.languages" :key="o.value" :value="o.value">{{ o.label }}</option>
-                    </select>
+                    <Select v-model="form.language" class="mt-1" :options="options.languages" />
                 </div>
                 <div class="sm:col-span-2">
                     <InputLabel :value="t('donors.fields.address')" />
@@ -117,9 +112,7 @@ const consentFields = [
             <div v-for="(c, i) in form.contacts" :key="i" class="grid grid-cols-12 gap-3 items-end mb-3">
                 <div class="col-span-3">
                     <InputLabel :value="t('donors.contacts.type')" />
-                    <select v-model.number="c.type" :class="selectClass">
-                        <option v-for="o in options.contactTypes" :key="o.value" :value="o.value">{{ o.label }}</option>
-                    </select>
+                    <Select v-model="c.type" class="mt-1" :options="options.contactTypes" />
                 </div>
                 <div class="col-span-3">
                     <InputLabel :value="t('donors.contacts.label')" />
@@ -146,16 +139,17 @@ const consentFields = [
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <InputLabel :value="t('donors.fields.recognition_preference')" />
-                    <select v-model.number="form.recognition_preference" :class="selectClass">
-                        <option v-for="o in options.recognitionPreferences" :key="o.value" :value="o.value">{{ o.label }}</option>
-                    </select>
+                    <Select v-model="form.recognition_preference" class="mt-1" :options="options.recognitionPreferences" />
                 </div>
                 <div>
                     <InputLabel :value="t('donors.fields.relationship_owner')" />
-                    <select v-model="form.relationship_owner_id" :class="selectClass">
-                        <option :value="null">—</option>
-                        <option v-for="u in options.owners" :key="u.id" :value="u.id">{{ u.name }}</option>
-                    </select>
+                    <Select
+                        v-model="form.relationship_owner_id"
+                        class="mt-1"
+                        option-value="id"
+                        option-label="name"
+                        :options="[{ id: null, name: '—' }, ...options.owners]"
+                    />
                 </div>
             </div>
             <div class="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-2">

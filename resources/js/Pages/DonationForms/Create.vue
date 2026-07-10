@@ -8,6 +8,7 @@ import TextInput from '@/Components/TextInput.vue';
 import InputError from '@/Components/InputError.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
+import Select from '@/Components/UI/Select.vue';
 import { useI18n } from '@/composables/useI18n';
 
 const props = defineProps({
@@ -32,7 +33,6 @@ const form = useForm({
     consent: false,
 });
 
-const selectClass = 'mt-1 block w-full rounded-lg border-neutral-200 focus:border-brand-600 focus:shadow-ring focus:outline-none focus:ring-0 text-sm';
 const submit = () => form.post(route('donation-forms.store'));
 </script>
 
@@ -82,29 +82,30 @@ const submit = () => form.post(route('donation-forms.store'));
                         </div>
                         <div>
                             <InputLabel :value="t('donations.fields.purpose')" />
-                            <select v-model.number="form.purpose" :class="selectClass">
-                                <option v-for="o in options.purposes" :key="o.value" :value="o.value">{{ o.label }}</option>
-                            </select>
+                            <Select v-model="form.purpose" class="mt-1" :options="options.purposes" />
                         </div>
                         <div>
                             <InputLabel :value="t('donations.fields.gift_type')" />
-                            <select v-model="form.is_pledge" :class="selectClass">
-                                <option :value="false">{{ t('donations.gift_type.one_time') }}</option>
-                                <option :value="true">{{ t('donations.gift_type.pledge') }}</option>
-                            </select>
+                            <Select
+                                v-model="form.is_pledge"
+                                class="mt-1"
+                                :options="[
+                                    { value: false, label: t('donations.gift_type.one_time') },
+                                    { value: true, label: t('donations.gift_type.pledge') },
+                                ]"
+                            />
                         </div>
                         <div>
                             <InputLabel :value="t('donations.fields.payment_method')" />
-                            <select v-model.number="form.payment_method" :class="selectClass">
-                                <option :value="null">—</option>
-                                <option v-for="o in options.channels" :key="o.value" :value="o.value">{{ o.label }}</option>
-                            </select>
+                            <Select
+                                v-model="form.payment_method"
+                                class="mt-1"
+                                :options="[{ value: null, label: '—' }, ...options.channels]"
+                            />
                         </div>
                         <div>
                             <InputLabel :value="t('donations.fields.recognition')" />
-                            <select v-model.number="form.recognition_preference" :class="selectClass">
-                                <option v-for="o in options.recognitionPreferences" :key="o.value" :value="o.value">{{ o.label }}</option>
-                            </select>
+                            <Select v-model="form.recognition_preference" class="mt-1" :options="options.recognitionPreferences" />
                         </div>
                         <div class="sm:col-span-2">
                             <InputLabel :value="t('donations.fields.dedication')" />

@@ -5,6 +5,7 @@ use App\Http\Controllers\CampaignController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DonationController;
 use App\Http\Controllers\DonationFormController;
+use App\Http\Controllers\DonationLedgerController;
 use App\Http\Controllers\DonorController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\FundController;
@@ -75,6 +76,7 @@ Route::middleware([
         ->name('donations.void')
         ->middleware('capability:void_donations');
     Route::resource('donations', DonationController::class)->only(['index', 'show']);
+    Route::get('donations-ledger', [DonationLedgerController::class, 'index'])->name('donations.ledger');
 
     // ── Campaigns & funds ────────────────────────────────────────────────────
     Route::resource('campaigns', CampaignController::class)
@@ -108,12 +110,16 @@ Route::middleware([
         ->middleware('capability:issue_receipts');
     Route::get('receipts', [ReceiptController::class, 'index'])->name('receipts.index');
     Route::get('receipts/{receipt}', [ReceiptController::class, 'show'])->name('receipts.show');
+    Route::get('receipts/{receipt}/print', [ReceiptController::class, 'print'])->name('receipts.print');
 
     // ── Bank statement imports ───────────────────────────────────────────────
     Route::resource('bank-imports', BankImportController::class)
         ->only(['create', 'store'])
         ->middleware('capability:import_bank');
     Route::resource('bank-imports', BankImportController::class)->only(['index', 'show']);
+    Route::post('bank-imports/{bankImport}/post-lines', [BankImportController::class, 'postLines'])
+        ->name('bank-imports.post-lines')
+        ->middleware('capability:reconcile');
 
     // ── Reconciliation queue (maker-checker) ─────────────────────────────────
     Route::get('reconciliation', [ReconciliationController::class, 'index'])->name('reconciliation.index');
@@ -205,3 +211,8 @@ Route::middleware([
         ->name('reports.export')
         ->middleware('capability:export_reports');
 });
+
+// Public, signed big-screen view for fundraising events (no auth; link is generated in-app).
+Route::get('events/{event}/live', [EventController::class, 'live'])
+    ->name('events.live')
+    ->middleware('signed');

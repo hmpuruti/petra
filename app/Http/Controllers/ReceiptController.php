@@ -144,4 +144,9 @@ class ReceiptController extends Controller
             'void_reason' => $r->void_reason,
         ];
     }
+
+    public function print()
+    {
+        abort(501); // scaffolding: implemented by the receipt print layout task
+    }
 }

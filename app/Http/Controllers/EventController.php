@@ -264,4 +264,9 @@ class EventController extends Controller
             'managers' => User::orderBy('name')->get(['id', 'name']),
         ];
     }
+
+    public function live()
+    {
+        abort(501); // scaffolding: implemented by the event big-screen task
+    }
 }

@@ -132,4 +132,9 @@ class BankImportController extends Controller
             ] : null,
         ];
     }
+
+    public function postLines()
+    {
+        abort(501); // scaffolding: implemented by the bank import posting task
+    }
 }

@@ -98,7 +98,7 @@ const money = (v) => 'TZS ' + Number(v ?? 0).toLocaleString();
                             class="hover:bg-neutral-50 cursor-pointer"
                             @click="router.visit(route('pledges.show', p.id))"
                         >
-                            <td class="px-4 py-3 text-sm font-mono text-neutral-500">{{ p.pledge_ref }}</td>
+                            <td class="px-4 py-3 text-sm font-mono text-neutral-500 whitespace-nowrap">{{ p.pledge_ref }}</td>
                             <td class="px-4 py-3">
                                 <div class="text-sm font-medium text-neutral-900">{{ p.donor }}</div>
                                 <div class="text-xs text-neutral-400">{{ p.donor_code }}</div>
@@ -109,7 +109,7 @@ const money = (v) => 'TZS ' + Number(v ?? 0).toLocaleString();
                             <td class="px-4 py-3 text-sm text-right tabular-nums" :class="Number(p.balance) > 0 ? 'text-warning-700 font-medium' : 'text-neutral-400'">
                                 {{ money(p.balance) }}
                             </td>
-                            <td class="px-4 py-3 text-sm text-neutral-600">{{ p.expected_date ?? '—' }}</td>
+                            <td class="px-4 py-3 text-sm text-neutral-600 whitespace-nowrap">{{ p.expected_date ?? '—' }}</td>
                         </tr>
                         <tr v-if="pledges.data.length === 0">
                             <td colspan="7" class="px-4 py-10 text-center text-sm text-neutral-400">{{ t('pledges.empty') }}</td>

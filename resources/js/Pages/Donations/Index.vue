@@ -88,16 +88,16 @@ const money = (v, c) => `${c ?? 'TZS'} ` + Number(v ?? 0).toLocaleString();
                             class="hover:bg-neutral-50 cursor-pointer"
                             @click="router.visit(route('donations.show', d.id))"
                         >
-                            <td class="px-4 py-3 text-sm font-mono text-neutral-500">{{ d.donation_code }}</td>
+                            <td class="px-4 py-3 text-sm font-mono text-neutral-500 whitespace-nowrap">{{ d.donation_code }}</td>
                             <td class="px-4 py-3">
                                 <div class="text-sm font-medium text-neutral-900">{{ d.donor ?? '—' }}</div>
                                 <div class="text-xs text-neutral-400">{{ d.donor_code }}</div>
                             </td>
-                            <td class="px-4 py-3 text-sm font-mono text-neutral-500">{{ d.pledge_ref ?? '—' }}</td>
+                            <td class="px-4 py-3 text-sm font-mono text-neutral-500 whitespace-nowrap">{{ d.pledge_ref ?? '—' }}</td>
                             <td class="px-4 py-3 text-sm text-neutral-900 text-right tabular-nums">{{ money(d.amount, d.currency) }}</td>
                             <td class="px-4 py-3"><Badge :color="d.channel.color" :label="d.channel.label" /></td>
                             <td class="px-4 py-3"><Badge :color="d.status.color" :label="d.status.label" /></td>
-                            <td class="px-4 py-3 text-sm text-neutral-600">{{ d.paid_at ?? '—' }}</td>
+                            <td class="px-4 py-3 text-sm text-neutral-600 whitespace-nowrap">{{ d.paid_at ?? '—' }}</td>
                         </tr>
                         <tr v-if="donations.data.length === 0">
                             <td colspan="7" class="px-4 py-10 text-center text-sm text-neutral-400">{{ t('donations.ledger.empty') }}</td>

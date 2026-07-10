@@ -85,7 +85,7 @@ watch(search, debounce(apply, 350));
                             class="hover:bg-neutral-50 cursor-pointer"
                             @click="router.visit(route('volunteers.show', v.id))"
                         >
-                            <td class="px-4 py-3 text-sm font-mono text-neutral-500">{{ v.code }}</td>
+                            <td class="px-4 py-3 text-sm font-mono text-neutral-500 whitespace-nowrap">{{ v.code }}</td>
                             <td class="px-4 py-3">
                                 <div class="text-sm font-medium text-neutral-900">{{ v.name }}</div>
                                 <div class="text-xs text-neutral-400">{{ v.phone ?? '—' }}</div>

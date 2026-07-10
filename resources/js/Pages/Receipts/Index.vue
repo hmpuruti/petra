@@ -75,15 +75,15 @@ const money = (v, c) => `${c ?? 'TZS'} ` + Number(v ?? 0).toLocaleString();
                             class="hover:bg-neutral-50 cursor-pointer"
                             @click="router.visit(route('receipts.show', r.id))"
                         >
-                            <td class="px-4 py-3 text-sm font-mono text-neutral-700">{{ r.receipt_no }}</td>
+                            <td class="px-4 py-3 text-sm font-mono text-neutral-700 whitespace-nowrap">{{ r.receipt_no }}</td>
                             <td class="px-4 py-3">
                                 <div class="text-sm font-medium text-neutral-900">{{ r.donor ?? '—' }}</div>
                                 <div class="text-xs text-neutral-400">{{ r.donor_code }}</div>
                             </td>
-                            <td class="px-4 py-3 text-sm font-mono text-neutral-500">{{ r.donation_code }}</td>
+                            <td class="px-4 py-3 text-sm font-mono text-neutral-500 whitespace-nowrap">{{ r.donation_code }}</td>
                             <td class="px-4 py-3 text-sm text-neutral-900 text-right tabular-nums">{{ money(r.amount, r.currency) }}</td>
                             <td class="px-4 py-3"><Badge :color="r.status.color" :label="r.status.label" /></td>
-                            <td class="px-4 py-3 text-sm text-neutral-600">{{ r.issued_at }}</td>
+                            <td class="px-4 py-3 text-sm text-neutral-600 whitespace-nowrap">{{ r.issued_at }}</td>
                         </tr>
                         <tr v-if="receipts.data.length === 0">
                             <td colspan="6" class="px-4 py-10 text-center text-sm text-neutral-400">{{ t('receipts.empty') }}</td>

@@ -70,7 +70,7 @@ const selectClass = 'rounded-md border-neutral-300 focus:border-brand-500 focus:
                     </thead>
                     <tbody class="divide-y divide-neutral-100">
                         <tr v-for="f in forms.data" :key="f.id" class="hover:bg-neutral-50 cursor-pointer" @click="router.visit(route('donation-forms.show', f.id))">
-                            <td class="px-4 py-3 text-sm font-mono text-neutral-700">{{ f.reference }}</td>
+                            <td class="px-4 py-3 text-sm font-mono text-neutral-700 whitespace-nowrap">{{ f.reference }}</td>
                             <td class="px-4 py-3 text-sm text-neutral-900">{{ f.donor_name }}</td>
                             <td class="px-4 py-3"><Badge :color="f.purpose.color" :label="f.purpose.label" /></td>
                             <td class="px-4 py-3 text-sm text-neutral-900 text-right tabular-nums">{{ money(f.amount, f.currency) }}</td>

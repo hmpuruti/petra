@@ -88,12 +88,12 @@ const money = (v, c) => `${c ?? 'TZS'} ` + Number(v ?? 0).toLocaleString();
                             class="hover:bg-neutral-50 cursor-pointer"
                             @click="router.visit(route('events.show', e.id))"
                         >
-                            <td class="px-4 py-3 text-sm font-mono text-neutral-500">{{ e.code }}</td>
+                            <td class="px-4 py-3 text-sm font-mono text-neutral-500 whitespace-nowrap">{{ e.code }}</td>
                             <td class="px-4 py-3">
                                 <div class="text-sm font-medium text-neutral-900">{{ e.name }}</div>
                                 <div v-if="e.venue" class="text-xs text-neutral-400">{{ e.venue }}</div>
                             </td>
-                            <td class="px-4 py-3 text-sm text-neutral-600">{{ e.event_date }}</td>
+                            <td class="px-4 py-3 text-sm text-neutral-600 whitespace-nowrap">{{ e.event_date }}</td>
                             <td class="px-4 py-3"><Badge :color="e.status.color" :label="e.status.label" /></td>
                             <td class="px-4 py-3 text-sm text-right tabular-nums text-neutral-600">{{ e.guests_count }}</td>
                             <td class="px-4 py-3 text-sm text-right tabular-nums text-neutral-900">{{ money(e.target_amount, e.currency) }}</td>

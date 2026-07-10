@@ -70,13 +70,13 @@ const sortedRows = computed(() => [...props.rows].sort((a, b) => b.days_overdue 
                             class="hover:bg-neutral-50 cursor-pointer"
                             @click="router.visit(route('pledges.show', r.id))"
                         >
-                            <td class="px-4 py-3 text-sm font-mono text-neutral-500">{{ r.pledge_ref }}</td>
+                            <td class="px-4 py-3 text-sm font-mono text-neutral-500 whitespace-nowrap">{{ r.pledge_ref }}</td>
                             <td class="px-4 py-3">
                                 <div class="text-sm font-medium text-neutral-900">{{ r.donor }}</div>
                                 <div class="text-xs text-neutral-400">{{ r.donor_code }}</div>
                             </td>
                             <td class="px-4 py-3 text-sm text-right tabular-nums font-medium text-warning-700">{{ money(r.balance) }}</td>
-                            <td class="px-4 py-3 text-sm text-neutral-600">{{ r.expected_date ?? '—' }}</td>
+                            <td class="px-4 py-3 text-sm text-neutral-600 whitespace-nowrap">{{ r.expected_date ?? '—' }}</td>
                             <td class="px-4 py-3 text-sm text-right tabular-nums" :class="r.days_overdue > 0 ? 'text-danger-700 font-medium' : 'text-neutral-400'">
                                 {{ r.days_overdue > 0 ? r.days_overdue : t('pledges.aging.current') }}
                             </td>

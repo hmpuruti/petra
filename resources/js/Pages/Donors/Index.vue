@@ -106,7 +106,7 @@ const money = (v) => 'TZS ' + Number(v ?? 0).toLocaleString();
                             class="hover:bg-neutral-50 cursor-pointer"
                             @click="router.visit(route('donors.show', d.id))"
                         >
-                            <td class="px-4 py-3 text-sm font-mono text-neutral-500">{{ d.donor_code }}</td>
+                            <td class="px-4 py-3 text-sm font-mono text-neutral-500 whitespace-nowrap">{{ d.donor_code }}</td>
                             <td class="px-4 py-3">
                                 <div class="text-sm font-medium text-neutral-900">{{ d.name }}</div>
                                 <div v-if="d.email" class="text-xs text-neutral-400">{{ d.email }}</div>

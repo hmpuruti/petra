@@ -88,7 +88,7 @@ const money = (v, c) => `${c ?? 'TZS'} ` + Number(v ?? 0).toLocaleString();
                             class="hover:bg-neutral-50 cursor-pointer"
                             @click="router.visit(route('in-kind.show', g.id))"
                         >
-                            <td class="px-4 py-3 text-sm font-mono text-neutral-500">{{ g.code }}</td>
+                            <td class="px-4 py-3 text-sm font-mono text-neutral-500 whitespace-nowrap">{{ g.code }}</td>
                             <td class="px-4 py-3">
                                 <div class="text-sm font-medium text-neutral-900">{{ g.item_name }}</div>
                                 <div v-if="g.campaign" class="text-xs text-neutral-400">{{ g.campaign }}</div>

@@ -47,6 +47,9 @@ const submitVoid = () => {
                 <PageHeader :title="t('receipts.singular')" :subtitle="receipt.receipt_no">
                     <template #actions>
                         <Link :href="route('receipts.index')"><SecondaryButton>{{ t('common.actions.back') }}</SecondaryButton></Link>
+                        <a :href="route('receipts.print', receipt.id)" target="_blank" rel="noopener">
+                            <SecondaryButton>{{ t('receipts.actions.open_print') }}</SecondaryButton>
+                        </a>
                         <PrimaryButton @click="printReceipt">{{ t('receipts.actions.print') }}</PrimaryButton>
                         <DangerButton v-if="!isVoided && can('void_receipts')" @click="showVoid = !showVoid">
                             {{ t('receipts.actions.void') }}

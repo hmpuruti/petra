@@ -145,8 +145,89 @@ class ReceiptController extends Controller
         ];
     }
 
-    public function print()
+    /**
+     * Print-optimised, standalone HTML receipt (A4). Not Inertia — a dedicated
+     * Blade view so it renders cleanly through the browser print dialog.
+     * Voided receipts print with a large diagonal VOID watermark.
+     */
+    public function print(Receipt $receipt): \Illuminate\Contracts\View\View
     {
-        abort(501); // scaffolding: implemented by the receipt print layout task
+        $receipt->load([
+            'donor:id,name,donor_code,recognition_preference',
+            'donation:id,donation_code,paid_at',
+            'campaign:id,title',
+            'fund:id,name',
+            'issuer:id,name',
+        ]);
+
+        $showDonorName = $receipt->donor
+            && $receipt->donor->recognition_preference !== \App\Enum\RecognitionPreference::Anonymous;
+
+        return view('receipts.print', [
+            'receipt' => $receipt,
+            'donorName' => $showDonorName
+                ? $receipt->donor?->name
+                : __('receipts.print.anonymous_donor'),
+            'channelLabel' => $receipt->channel?->label(),
+            'amountWords' => $this->amountInWords((int) $receipt->amount),
+            'isVoided' => $receipt->isVoided(),
+            'org' => [
+                'name' => 'Petra Elderly Centre',
+                'address' => __('receipts.print.org_address'),
+                'contact' => 'petraelderlycentre.or.tz',
+            ],
+        ]);
+    }
+
+    /**
+     * English words for a non-negative integer amount (TZS is not subdivided in
+     * practice for receipts, so cents are ignored). No external package.
+     */
+    protected function amountInWords(int $amount): string
+    {
+        if ($amount === 0) {
+            return 'Zero';
+        }
+
+        $ones = [
+            '', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine',
+            'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen',
+            'Seventeen', 'Eighteen', 'Nineteen',
+        ];
+        $tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+
+        $threeDigitsToWords = function (int $n) use ($ones, $tens): string {
+            $parts = [];
+            if ($n >= 100) {
+                $parts[] = $ones[intdiv($n, 100)].' Hundred';
+                $n %= 100;
+            }
+            if ($n >= 20) {
+                $t = $tens[intdiv($n, 10)];
+                $r = $n % 10;
+                $parts[] = $r > 0 ? $t.' '.$ones[$r] : $t;
+            } elseif ($n > 0) {
+                $parts[] = $ones[$n];
+            }
+
+            return implode(' ', $parts);
+        };
+
+        $scales = ['', ' Thousand', ' Million', ' Billion', ' Trillion'];
+        $groups = [];
+        while ($amount > 0) {
+            $groups[] = $amount % 1000;
+            $amount = intdiv($amount, 1000);
+        }
+
+        $words = [];
+        for ($i = count($groups) - 1; $i >= 0; $i--) {
+            if ($groups[$i] === 0) {
+                continue;
+            }
+            $words[] = $threeDigitsToWords($groups[$i]).$scales[$i];
+        }
+
+        return implode(' ', $words);
     }
 }

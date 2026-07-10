@@ -66,6 +66,22 @@ return [
         'empty' => 'No volunteers assigned.',
     ],
 
+    'live' => [
+        'open' => 'Open big screen',
+        'badge' => 'LIVE',
+        'raised' => 'Raised so far',
+        'target' => 'Target',
+        'gifts' => 'Gifts',
+        'gifts_one' => 'gift',
+        'gifts_many' => 'gifts',
+        'feed_title' => 'Latest gifts',
+        'feed_empty' => 'The first gift of the evening will appear here.',
+        'well_wisher' => 'Well-wisher',
+        'just_now' => 'just now',
+        'minutes_ago' => ':count min ago',
+        'footer' => 'Petra Elderly Centre',
+    ],
+
     'flash' => [
         'created' => 'Event :code created.',
         'updated' => 'Event updated.',

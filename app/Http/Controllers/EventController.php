@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Enum\DonationStatus;
 use App\Enum\EventStatus;
 use App\Enum\GuestStatus;
+use App\Enum\RecognitionPreference;
 use App\Models\Campaign;
+use App\Models\Donation;
 use App\Models\Event;
 use App\Models\EventGuest;
 use App\Models\User;
@@ -12,6 +15,7 @@ use App\Services\ReferenceGenerator;
 use App\Support\Enums;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -139,6 +143,7 @@ class EventController extends Controller
                 ]),
             ],
             'guestStatuses' => Enums::options(GuestStatus::class),
+            'liveUrl' => URL::signedRoute('events.live', $event),
         ]);
     }
 
@@ -265,8 +270,71 @@ class EventController extends Controller
         ];
     }
 
-    public function live()
+    /**
+     * Public, signed big-screen view. Renders only public-safe aggregates and
+     * an anonymity-respecting contributions feed — no auth data, no contact
+     * details, no donor codes.
+     */
+    public function live(Event $event): Response
     {
-        abort(501); // scaffolding: implemented by the event big-screen task
+        $effective = DonationStatus::effectiveValues();
+
+        $received = (float) $event->donations()
+            ->whereIn('status', $effective)
+            ->sum('amount');
+
+        $giftsCount = (int) $event->donations()
+            ->whereIn('status', $effective)
+            ->count();
+
+        $target = (float) $event->target_amount;
+        $progress = $target > 0 ? min(100, round($received / $target * 100, 1)) : 0.0;
+
+        $feed = $event->donations()
+            ->whereIn('status', $effective)
+            ->with('donor:id,name,recognition_preference,consent_public_recognition')
+            ->latest('recorded_at')
+            ->latest('id')
+            ->limit(15)
+            ->get()
+            ->map(fn (Donation $d) => [
+                'id' => $d->id,
+                'name' => $this->publicDonorName($d),
+                'amount' => (float) $d->amount,
+                'minutes_ago' => (int) ($d->recorded_at ?? $d->created_at)?->diffInMinutes(now()),
+            ]);
+
+        return Inertia::render('Events/Live', [
+            'event' => [
+                'name' => $event->name,
+                'event_date' => $event->event_date?->toDateString(),
+                'venue' => $event->venue,
+                'currency' => $event->currency,
+                'target' => $target,
+                'received' => $received,
+                'progress' => $progress,
+                'gifts_count' => $giftsCount,
+            ],
+            'feed' => $feed,
+        ]);
+    }
+
+    /**
+     * Resolve a donor name for public display, honouring anonymity: donors who
+     * asked not to be published, who chose anonymity, or who withheld public
+     * recognition consent — and unlinked gifts — appear as "Well-wisher".
+     */
+    protected function publicDonorName(Donation $donation): string
+    {
+        $donor = $donation->donor;
+
+        if (! $donor || ! $donor->name) {
+            return __('events.live.well_wisher');
+        }
+
+        $prefersPublic = $donor->recognition_preference === RecognitionPreference::ShowName
+            && $donor->consent_public_recognition;
+
+        return $prefersPublic ? $donor->name : __('events.live.well_wisher');
     }
 }

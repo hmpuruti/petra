@@ -18,6 +18,7 @@ import { usePermissions } from '@/composables/usePermissions';
 const props = defineProps({
     event: { type: Object, required: true },
     guestStatuses: { type: Array, default: () => [] },
+    liveUrl: { type: String, default: '' },
 });
 
 const { t } = useI18n();
@@ -59,6 +60,9 @@ const submitExpense = () => {
             <PageHeader :title="event.name" :subtitle="`${event.code} · ${$fd(event.event_date)}${event.venue ? ' · ' + event.venue : ''}`">
                 <template #actions>
                     <Link :href="route('events.index')"><SecondaryButton>{{ t('common.actions.back') }}</SecondaryButton></Link>
+                    <a v-if="liveUrl" :href="liveUrl" target="_blank" rel="noopener">
+                        <SecondaryButton>{{ t('events.live.open') }}</SecondaryButton>
+                    </a>
                     <Link v-if="can('manage_tasks')" :href="route('events.edit', event.id)">
                         <PrimaryButton>{{ t('common.actions.edit') }}</PrimaryButton>
                     </Link>

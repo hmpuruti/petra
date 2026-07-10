@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Enum\BankLineStatus;
 use App\Enum\DonationChannel;
 use App\Enum\DonationStatus;
-use App\Enum\PledgeStatus;
 use App\Enum\ReceiptStatus;
 use App\Models\BankStatementImport;
 use App\Models\BankStatementLine;

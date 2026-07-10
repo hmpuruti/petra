@@ -6,11 +6,11 @@ use App\Models\BankStatementImport;
 use App\Models\DonationForm;
 use App\Models\Donor;
 use App\Models\Pledge;
+use App\Models\User;
 use App\Services\Bank\BankImportService;
 use App\Services\Bank\ParsedLine;
 use App\Services\Bank\ParsedStatement;
 use App\Services\Bank\ReconciliationMatcher;
-use App\Models\User;
 use Illuminate\Database\Seeder;
 
 /**

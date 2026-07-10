@@ -12,7 +12,6 @@ class Kernel extends ConsoleKernel
      *
      * These schedules are run in a default environment.
      *
-     * @param  \Illuminate\Console\Scheduling\Schedule  $schedule
      * @return void
      */
     protected function schedule(Schedule $schedule)
@@ -35,4 +34,4 @@ class Kernel extends ConsoleKernel
 
         require base_path('routes/console.php');
     }
-} 
+}

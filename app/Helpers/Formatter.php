@@ -10,8 +10,7 @@ class Formatter
 {
     public static function parsePhone($raw_number, string $country = 'GB')
     {
-        if(is_string($raw_number))
-        {
+        if (is_string($raw_number)) {
             try {
                 $phone = PhoneNumber::parse($raw_number, $country);
 
@@ -25,8 +24,7 @@ class Formatter
 
     public static function isValidPhone($raw_number, string $country = 'GB')
     {
-        if(is_string($raw_number))
-        {
+        if (is_string($raw_number)) {
             try {
                 $number = PhoneNumber::parse($raw_number, $country);
 

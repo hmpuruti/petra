@@ -4,16 +4,16 @@ namespace App\Providers;
 
 use App\Models\Account;
 use App\Models\Cause;
-use App\Models\Page;
 use App\Models\Message;
+use App\Models\Page;
 use App\Models\TeamMember;
 use App\Models\Testimonial;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Policies\AccountPolicy;
 use App\Policies\CausePolicy;
-use App\Policies\PagePolicy;
 use App\Policies\MessagePolicy;
+use App\Policies\PagePolicy;
 use App\Policies\TeamMemberPolicy;
 use App\Policies\TestimonialPolicy;
 use App\Policies\TransactionPolicy;
@@ -45,4 +45,4 @@ class AuthServiceProvider extends ServiceProvider
     {
         $this->registerPolicies();
     }
-} 
+}

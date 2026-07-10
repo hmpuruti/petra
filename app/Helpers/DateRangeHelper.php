@@ -7,8 +7,7 @@ use Illuminate\Http\Request;
 
 class DateRangeHelper
 {
-
-    public static  function getDateRange(Request $request): array
+    public static function getDateRange(Request $request): array
     {
         $range = $request->input('date_range', 'current_month');
         $now = Carbon::now();

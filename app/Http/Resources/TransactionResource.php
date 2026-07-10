@@ -15,12 +15,12 @@ class TransactionResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id'        => $this->id,
-            'mobile'    => $this->mobile,
-            'amount'    => $this->amount,
+            'id' => $this->id,
+            'mobile' => $this->mobile,
+            'amount' => $this->amount,
             'cause_id' => $this->cause_id,
-            'channel'   => $this->channel,
-            'status'   => $this->status,
+            'channel' => $this->channel,
+            'status' => $this->status,
         ];
     }
 }

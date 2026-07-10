@@ -1,4 +1,5 @@
 <?php
+
 use Illuminate\Support\Facades\Facade;
 
 return [
@@ -150,7 +151,7 @@ return [
 
     'transaction_fee_rate' => env('TRANSACTION_FEE_RATE', 0.025),
 
-        /*
+    /*
     |--------------------------------------------------------------------------
     | Class Aliases
     |--------------------------------------------------------------------------

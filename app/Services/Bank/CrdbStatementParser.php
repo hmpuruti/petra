@@ -63,7 +63,7 @@ class CrdbStatementParser implements StatementParser
 
     /**
      * @return array<int, array<int, array{y: float, items: array<int, array{x: float, text: string}>}>>
-     *         pages -> ordered lines -> positioned fragments
+     *                                                                                                   pages -> ordered lines -> positioned fragments
      */
     protected function extractPages(string $raw): array
     {

@@ -1,6 +1,5 @@
 <?php
 
-use App\Enum\DonationChannel;
 use App\Enum\DonationFormStatus;
 use App\Enum\DonationPurpose;
 use App\Enum\RecognitionPreference;

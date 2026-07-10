@@ -34,13 +34,13 @@ const exportCsv = (report) => {
 
 const chartOptions = computed(() => ({
     chart: { toolbar: { show: false }, fontFamily: 'inherit' },
-    colors: ['#346a53'],
+    colors: ['#2153CC'],
     plotOptions: { bar: { borderRadius: 3, columnWidth: '55%' } },
     dataLabels: { enabled: false },
-    xaxis: { categories: props.trend.categories, labels: { style: { colors: '#6b7280' } } },
+    xaxis: { categories: props.trend.categories, labels: { style: { colors: '#7C8AA0' } } },
     yaxis: {
         labels: {
-            style: { colors: '#6b7280' },
+            style: { colors: '#7C8AA0' },
             formatter: (v) => (v >= 1_000_000 ? (v / 1_000_000).toFixed(1) + 'M' : v >= 1_000 ? (v / 1_000).toFixed(0) + 'k' : v),
         },
     },

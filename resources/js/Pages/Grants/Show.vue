@@ -162,7 +162,7 @@ const completeMilestone = (m) =>
                                         <Badge v-if="m.is_overdue" color="red" :label="t('grants.milestones.overdue')" />
                                     </div>
                                     <div class="mt-1 text-xs text-neutral-500">
-                                        {{ t('grants.milestones.due_date') }}: {{ m.due_date }}
+                                        {{ t('grants.milestones.due_date') }}: {{ $fd(m.due_date) }}
                                         <span v-if="m.amount"> · {{ money(m.amount) }}</span>
                                         <span v-if="m.completed_at" class="text-success-700">
                                             · {{ t('grants.milestones.completed_by') }} {{ m.completed_by }} ({{ m.completed_at }})
@@ -203,15 +203,15 @@ const completeMilestone = (m) =>
                             </div>
                             <div class="flex justify-between">
                                 <dt class="text-neutral-500">{{ t('grants.fields.submission_deadline') }}</dt>
-                                <dd class="text-neutral-900">{{ grant.submission_deadline ?? '—' }}</dd>
+                                <dd class="text-neutral-900">{{ $fd(grant.submission_deadline) }}</dd>
                             </div>
                             <div class="flex justify-between">
                                 <dt class="text-neutral-500">{{ t('grants.fields.start_date') }}</dt>
-                                <dd class="text-neutral-900">{{ grant.start_date ?? '—' }}</dd>
+                                <dd class="text-neutral-900">{{ $fd(grant.start_date) }}</dd>
                             </div>
                             <div class="flex justify-between">
                                 <dt class="text-neutral-500">{{ t('grants.fields.end_date') }}</dt>
-                                <dd class="text-neutral-900">{{ grant.end_date ?? '—' }}</dd>
+                                <dd class="text-neutral-900">{{ $fd(grant.end_date) }}</dd>
                             </div>
                             <div class="flex justify-between">
                                 <dt class="text-neutral-500">{{ t('grants.fields.manager') }}</dt>

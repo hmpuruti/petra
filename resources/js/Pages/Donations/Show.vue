@@ -98,7 +98,7 @@ const submitVoid = () => {
             <!-- Voided banner -->
             <div v-if="isVoided" class="mt-4 rounded-xl border border-neutral-300 bg-neutral-100 p-4 text-sm text-neutral-700">
                 <span class="font-semibold">{{ t('donations.ledger.void.voided_by') }}:</span>
-                {{ donation.voided_by }} · {{ donation.voided_at }}
+                {{ donation.voided_by }} · {{ $fd(donation.voided_at) }}
                 <span v-if="donation.void_reason" class="block mt-1 italic">"{{ donation.void_reason }}"</span>
             </div>
 
@@ -134,11 +134,11 @@ const submitVoid = () => {
                     </div>
                     <div>
                         <dt class="text-neutral-500">{{ t('donations.ledger.fields.paid_at') }}</dt>
-                        <dd class="text-neutral-900">{{ donation.paid_at ?? '—' }}</dd>
+                        <dd class="text-neutral-900">{{ $fd(donation.paid_at) }}</dd>
                     </div>
                     <div>
                         <dt class="text-neutral-500">{{ t('donations.ledger.fields.recorded_at') }}</dt>
-                        <dd class="text-neutral-900">{{ donation.recorded_at }}</dd>
+                        <dd class="text-neutral-900">{{ $fd(donation.recorded_at) }}</dd>
                     </div>
                     <div>
                         <dt class="text-neutral-500">{{ t('donations.ledger.fields.recorded_by') }}</dt>
@@ -158,7 +158,7 @@ const submitVoid = () => {
                     </div>
                     <div v-if="donation.approved_by">
                         <dt class="text-neutral-500">{{ t('donations.ledger.approval.approved_by') }}</dt>
-                        <dd class="text-neutral-900">{{ donation.approved_by }} · {{ donation.approved_at }}</dd>
+                        <dd class="text-neutral-900">{{ donation.approved_by }} · {{ $fd(donation.approved_at) }}</dd>
                     </div>
                 </dl>
             </Card>

@@ -119,7 +119,7 @@ const submitWriteOff = () => {
                             <tbody class="divide-y divide-neutral-100">
                                 <tr v-for="s in pledge.schedules" :key="s.id" class="text-sm">
                                     <td class="py-2 pr-4 text-neutral-500">{{ s.installment_no }}</td>
-                                    <td class="py-2 pr-4 text-neutral-900">{{ s.due_date }}</td>
+                                    <td class="py-2 pr-4 text-neutral-900">{{ $fd(s.due_date) }}</td>
                                     <td class="py-2 pr-4 text-right tabular-nums text-neutral-900">{{ money(s.amount) }}</td>
                                     <td class="py-2 pr-4 text-right tabular-nums text-neutral-600">{{ money(s.amount_paid) }}</td>
                                     <td class="py-2"><Badge :color="s.status.color" :label="s.status.label" /></td>
@@ -152,7 +152,7 @@ const submitWriteOff = () => {
                                     <td class="py-2 pr-4 text-right tabular-nums text-neutral-900">{{ money(d.amount) }}</td>
                                     <td class="py-2 pr-4"><Badge :color="d.channel.color" :label="d.channel.label" /></td>
                                     <td class="py-2 pr-4"><Badge :color="d.status.color" :label="d.status.label" /></td>
-                                    <td class="py-2 text-neutral-600">{{ d.paid_at ?? '—' }}</td>
+                                    <td class="py-2 text-neutral-600">{{ $fd(d.paid_at) }}</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -173,11 +173,11 @@ const submitWriteOff = () => {
                             </div>
                             <div class="flex justify-between">
                                 <dt class="text-neutral-500">{{ t('pledges.fields.pledged_date') }}</dt>
-                                <dd class="text-neutral-900">{{ pledge.pledged_date }}</dd>
+                                <dd class="text-neutral-900">{{ $fd(pledge.pledged_date) }}</dd>
                             </div>
                             <div class="flex justify-between">
                                 <dt class="text-neutral-500">{{ t('pledges.fields.expected_date') }}</dt>
-                                <dd class="text-neutral-900">{{ pledge.expected_date ?? '—' }}</dd>
+                                <dd class="text-neutral-900">{{ $fd(pledge.expected_date) }}</dd>
                             </div>
                             <div class="flex justify-between">
                                 <dt class="text-neutral-500">{{ t('pledges.fields.assigned_to') }}</dt>

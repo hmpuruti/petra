@@ -191,7 +191,7 @@ const submitExpense = () => {
                         <ul v-else class="divide-y divide-neutral-100 text-sm">
                             <li v-for="x in event.expense_rows" :key="x.id" class="py-2 flex justify-between">
                                 <span class="text-neutral-900">{{ x.description }}</span>
-                                <span class="text-neutral-600">{{ x.spent_at }} · <span class="text-danger-700 font-medium">{{ money(x.amount) }}</span></span>
+                                <span class="text-neutral-600">{{ $fd(x.spent_at) }} · <span class="text-danger-700 font-medium">{{ money(x.amount) }}</span></span>
                             </li>
                         </ul>
                     </Card>

@@ -4,6 +4,7 @@ import { Link, router } from '@inertiajs/vue3';
 import debounce from 'lodash/debounce';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/UI/PageHeader.vue';
+import EmptyState from '@/Components/UI/EmptyState.vue';
 import Badge from '@/Components/UI/Badge.vue';
 import Pagination from '@/Components/UI/Pagination.vue';
 import ProgressBar from '@/Components/UI/ProgressBar.vue';
@@ -82,7 +83,7 @@ const money = (v) => 'TZS ' + Number(v ?? 0).toLocaleString();
                         <tr
                             v-for="p in projects.data"
                             :key="p.id"
-                            class="hover:bg-neutral-50 cursor-pointer"
+                            class="hover:bg-neutral-50 cursor-pointer transition-colors"
                             @click="router.visit(route('projects.show', p.id))"
                         >
                             <td class="px-4 py-3">
@@ -98,7 +99,7 @@ const money = (v) => 'TZS ' + Number(v ?? 0).toLocaleString();
                             <td class="px-4 py-3"><ProgressBar :percent="p.milestone_progress" color="blue" /></td>
                         </tr>
                         <tr v-if="projects.data.length === 0">
-                            <td colspan="6" class="px-4 py-10 text-center text-sm text-neutral-400">{{ t('projects.empty') }}</td>
+                            <td colspan="6"><EmptyState :title="t('projects.empty')" /></td>
                         </tr>
                     </tbody>
                 </table>

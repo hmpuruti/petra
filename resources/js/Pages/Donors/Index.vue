@@ -4,8 +4,10 @@ import { Head, Link, router } from '@inertiajs/vue3';
 import debounce from 'lodash/debounce';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/UI/PageHeader.vue';
+import EmptyState from '@/Components/UI/EmptyState.vue';
 import Badge from '@/Components/UI/Badge.vue';
 import Pagination from '@/Components/UI/Pagination.vue';
+import SortableTh from '@/Components/UI/SortableTh.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
 import { useI18n } from '@/composables/useI18n';
@@ -25,6 +27,8 @@ const type = ref(props.filters.type ?? '');
 const status = ref(props.filters.status ?? '');
 const tag = ref(props.filters.tag ?? '');
 const owner = ref(props.filters.owner ?? '');
+const sort = ref(props.filters.sort ?? '');
+const dir = ref(props.filters.dir ?? 'desc');
 
 const apply = () => {
     router.get(route('donors.index'), {
@@ -33,7 +37,15 @@ const apply = () => {
         status: status.value || undefined,
         tag: tag.value || undefined,
         owner: owner.value || undefined,
+        sort: sort.value || undefined,
+        dir: sort.value ? dir.value : undefined,
     }, { preserveState: true, replace: true });
+};
+
+const sortBy = (field, direction) => {
+    sort.value = field;
+    dir.value = direction;
+    apply();
 };
 
 watch(search, debounce(apply, 350));
@@ -87,23 +99,23 @@ const money = (v) => 'TZS ' + Number(v ?? 0).toLocaleString();
             </div>
 
             <!-- Table -->
-            <div class="mt-4 rounded-lg border border-neutral-200 bg-white shadow-card overflow-hidden">
+            <div class="mt-4 rounded-lg border border-neutral-200 bg-white shadow-card">
                 <table class="min-w-full divide-y divide-neutral-200">
                     <thead class="bg-neutral-50">
-                        <tr class="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
-                            <th class="px-4 py-3">{{ t('donors.fields.donor_code') }}</th>
-                            <th class="px-4 py-3">{{ t('donors.fields.name') }}</th>
-                            <th class="px-4 py-3">{{ t('common.labels.type') }}</th>
-                            <th class="px-4 py-3">{{ t('common.labels.status') }}</th>
-                            <th class="px-4 py-3">{{ t('donors.fields.primary_phone') }}</th>
-                            <th class="px-4 py-3 text-right">{{ t('donors.fields.total_received') }}</th>
+                        <tr>
+                            <SortableTh :label="t('donors.fields.donor_code')" field="code" :sort="sort" :dir="dir" @sort="sortBy" />
+                            <SortableTh :label="t('donors.fields.name')" field="name" :sort="sort" :dir="dir" @sort="sortBy" />
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-neutral-500">{{ t('common.labels.type') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-neutral-500">{{ t('common.labels.status') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-neutral-500">{{ t('donors.fields.primary_phone') }}</th>
+                            <SortableTh :label="t('donors.fields.total_received')" field="received" :sort="sort" :dir="dir" align="right" @sort="sortBy" />
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-neutral-100">
                         <tr
                             v-for="d in donors.data"
                             :key="d.id"
-                            class="hover:bg-neutral-50 cursor-pointer"
+                            class="hover:bg-neutral-50 cursor-pointer transition-colors"
                             @click="router.visit(route('donors.show', d.id))"
                         >
                             <td class="px-4 py-3 text-sm font-mono text-neutral-500 whitespace-nowrap">{{ d.donor_code }}</td>
@@ -117,7 +129,7 @@ const money = (v) => 'TZS ' + Number(v ?? 0).toLocaleString();
                             <td class="px-4 py-3 text-sm text-neutral-900 text-right tabular-nums">{{ money(d.total_received) }}</td>
                         </tr>
                         <tr v-if="donors.data.length === 0">
-                            <td colspan="6" class="px-4 py-10 text-center text-sm text-neutral-400">{{ t('donors.empty') }}</td>
+                            <td colspan="6"><EmptyState :title="t('donors.empty')" /></td>
                         </tr>
                     </tbody>
                 </table>

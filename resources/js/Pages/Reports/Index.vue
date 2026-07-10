@@ -1,10 +1,11 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { router } from '@inertiajs/vue3';
 import VueApexCharts from 'vue3-apexcharts';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/UI/PageHeader.vue';
 import Card from '@/Components/UI/Card.vue';
+import Skeleton from '@/Components/UI/Skeleton.vue';
 import Badge from '@/Components/UI/Badge.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
 import { useI18n } from '@/composables/useI18n';
@@ -47,6 +48,9 @@ const chartOptions = computed(() => ({
 }));
 const chartSeries = computed(() => [{ name: 'TZS', data: props.trend.totals }]);
 
+const chartReady = ref(false);
+onMounted(() => requestAnimationFrame(() => (chartReady.value = true)));
+
 const groupSections = computed(() => [
     { key: 'by_channel', rows: props.byChannel },
     { key: 'by_fund', rows: props.byFund },
@@ -80,7 +84,8 @@ const agingBuckets = computed(() => [
 
             <!-- Trend -->
             <Card class="mt-6" :title="t('reports.sections.trend')">
-                <VueApexCharts type="bar" height="300" :options="chartOptions" :series="chartSeries" />
+                <VueApexCharts v-if="chartReady" type="bar" height="300" :options="chartOptions" :series="chartSeries" />
+                <div v-else style="height: 300px" class="px-4 py-8"><Skeleton :lines="6" /></div>
             </Card>
 
             <!-- Grouped totals -->

@@ -97,7 +97,7 @@ const submitVoid = () => {
                         <div class="mt-1 text-xl font-bold font-mono text-neutral-900">{{ receipt.receipt_no }}</div>
                     </div>
                     <div class="text-right text-sm text-neutral-600">
-                        <div>{{ receipt.issued_at }}</div>
+                        <div>{{ $fd(receipt.issued_at) }}</div>
                         <Badge :color="receipt.status.color" :label="receipt.status.label" class="print:hidden" />
                     </div>
                 </div>
@@ -124,7 +124,7 @@ const submitVoid = () => {
                         </div>
                         <div v-if="receipt.paid_at">
                             <dt class="text-neutral-500">{{ t('donations.ledger.fields.paid_at') }}</dt>
-                            <dd class="mt-0.5 text-neutral-900">{{ receipt.paid_at }}</dd>
+                            <dd class="mt-0.5 text-neutral-900">{{ $fd(receipt.paid_at) }}</dd>
                         </div>
                     </div>
                     <div>
@@ -140,7 +140,7 @@ const submitVoid = () => {
 
                 <div class="mt-8 pt-4 border-t border-neutral-200 flex justify-between text-xs text-neutral-500">
                     <span>{{ t('receipts.print.issued_by') }}: {{ receipt.issued_by }}</span>
-                    <span>{{ receipt.issued_at_full }}</span>
+                    <span>{{ $fd(receipt.issued_at_full) }}</span>
                 </div>
             </div>
 
@@ -148,7 +148,7 @@ const submitVoid = () => {
             <div class="print:hidden">
                 <div v-if="isVoided" class="mt-4 rounded-xl border border-neutral-300 bg-neutral-100 p-4 text-sm text-neutral-700">
                     <span class="font-semibold">{{ t('receipts.void.voided_by') }}:</span>
-                    {{ receipt.voided_by }} · {{ receipt.voided_at }}
+                    {{ receipt.voided_by }} · {{ $fd(receipt.voided_at) }}
                     <span v-if="receipt.void_reason" class="block mt-1 italic">"{{ receipt.void_reason }}"</span>
                 </div>
 

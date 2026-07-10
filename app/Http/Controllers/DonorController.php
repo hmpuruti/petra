@@ -22,9 +22,19 @@ use Inertia\Response;
 
 class DonorController extends Controller
 {
+    /** Sortable columns exposed to the index. */
+    protected const SORTS = [
+        'name' => 'name',
+        'code' => 'donor_code',
+        'received' => 'total_received',
+        'created' => 'created_at',
+    ];
+
     public function index(Request $request): Response
     {
-        $filters = $request->only(['search', 'type', 'status', 'tag', 'owner']);
+        $filters = $request->only(['search', 'type', 'status', 'tag', 'owner', 'sort', 'dir']);
+        $sort = self::SORTS[$filters['sort'] ?? ''] ?? null;
+        $dir = ($filters['dir'] ?? 'desc') === 'asc' ? 'asc' : 'desc';
 
         $donors = Donor::query()
             ->with(['tags:id,name,color', 'relationshipOwner:id,name'])
@@ -33,7 +43,7 @@ class DonorController extends Controller
             ->when($filters['status'] ?? null, fn ($q, $v) => $q->where('status', $v))
             ->when($filters['owner'] ?? null, fn ($q, $v) => $q->where('relationship_owner_id', $v))
             ->when($filters['tag'] ?? null, fn ($q, $v) => $q->whereHas('tags', fn ($t) => $t->where('tags.id', $v)))
-            ->latest()
+            ->when($sort, fn ($q) => $q->orderBy($sort, $dir), fn ($q) => $q->latest())
             ->paginate(15)
             ->withQueryString()
             ->through(fn (Donor $donor) => $this->presentRow($donor));

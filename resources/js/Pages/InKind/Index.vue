@@ -4,6 +4,7 @@ import { Link, router } from '@inertiajs/vue3';
 import debounce from 'lodash/debounce';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/UI/PageHeader.vue';
+import EmptyState from '@/Components/UI/EmptyState.vue';
 import Badge from '@/Components/UI/Badge.vue';
 import Pagination from '@/Components/UI/Pagination.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
@@ -85,7 +86,7 @@ const money = (v, c) => `${c ?? 'TZS'} ` + Number(v ?? 0).toLocaleString();
                         <tr
                             v-for="g in gifts.data"
                             :key="g.id"
-                            class="hover:bg-neutral-50 cursor-pointer"
+                            class="hover:bg-neutral-50 cursor-pointer transition-colors"
                             @click="router.visit(route('in-kind.show', g.id))"
                         >
                             <td class="px-4 py-3 text-sm font-mono text-neutral-500 whitespace-nowrap">{{ g.code }}</td>
@@ -102,7 +103,7 @@ const money = (v, c) => `${c ?? 'TZS'} ` + Number(v ?? 0).toLocaleString();
                             <td class="px-4 py-3"><Badge :color="g.status.color" :label="g.status.label" /></td>
                         </tr>
                         <tr v-if="gifts.data.length === 0">
-                            <td colspan="7" class="px-4 py-10 text-center text-sm text-neutral-400">{{ t('inkind.empty') }}</td>
+                            <td colspan="7"><EmptyState :title="t('inkind.empty')" /></td>
                         </tr>
                     </tbody>
                 </table>

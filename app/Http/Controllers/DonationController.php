@@ -17,16 +17,26 @@ use Inertia\Response;
 
 class DonationController extends Controller
 {
+    /** Sortable columns exposed to the ledger. */
+    protected const SORTS = [
+        'code' => 'donation_code',
+        'amount' => 'amount',
+        'paid' => 'paid_at',
+        'recorded' => 'created_at',
+    ];
+
     public function index(Request $request): Response
     {
-        $filters = $request->only(['search', 'status', 'channel']);
+        $filters = $request->only(['search', 'status', 'channel', 'sort', 'dir']);
+        $sort = self::SORTS[$filters['sort'] ?? ''] ?? null;
+        $dir = ($filters['dir'] ?? 'desc') === 'asc' ? 'asc' : 'desc';
 
         $donations = Donation::query()
             ->with(['donor:id,donor_code,name', 'pledge:id,pledge_ref'])
             ->search($filters['search'] ?? null)
             ->when($filters['status'] ?? null, fn ($q, $v) => $q->where('status', $v))
             ->when($filters['channel'] ?? null, fn ($q, $v) => $q->where('channel', $v))
-            ->latest()
+            ->when($sort, fn ($q) => $q->orderBy($sort, $dir), fn ($q) => $q->latest())
             ->paginate(15)
             ->withQueryString()
             ->through(fn (Donation $d) => $this->presentRow($d));

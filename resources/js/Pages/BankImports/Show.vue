@@ -3,6 +3,7 @@ import { ref } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/UI/PageHeader.vue';
+import EmptyState from '@/Components/UI/EmptyState.vue';
 import Card from '@/Components/UI/Card.vue';
 import Badge from '@/Components/UI/Badge.vue';
 import Pagination from '@/Components/UI/Pagination.vue';
@@ -46,7 +47,7 @@ const totalsMatch = (a, b) => a !== null && b !== null && Math.abs(Number(a) - N
             <div class="mt-3 flex items-center gap-2">
                 <Badge :color="props.import.status.color" :label="props.import.status.label" />
                 <span class="text-sm text-neutral-500">
-                    {{ props.import.period_start }} → {{ props.import.period_end }}
+                    {{ $fd(props.import.period_start) }} → {{ $fd(props.import.period_end) }}
                 </span>
             </div>
 
@@ -123,7 +124,7 @@ const totalsMatch = (a, b) => a !== null && b !== null && Math.abs(Number(a) - N
                     <tbody class="divide-y divide-neutral-100">
                         <tr v-for="l in lines.data" :key="l.id" class="text-sm align-top">
                             <td class="px-3 py-2 text-neutral-400">{{ l.row_no }}</td>
-                            <td class="px-3 py-2 whitespace-nowrap text-neutral-600">{{ l.txn_date }}</td>
+                            <td class="px-3 py-2 whitespace-nowrap text-neutral-600">{{ $fd(l.txn_date) }}</td>
                             <td class="px-3 py-2 font-mono text-xs text-neutral-500 break-all max-w-[10rem]">{{ l.bank_ref ?? '—' }}</td>
                             <td class="px-3 py-2 text-neutral-700 max-w-md">
                                 <span class="line-clamp-2">{{ l.narration }}</span>
@@ -134,7 +135,7 @@ const totalsMatch = (a, b) => a !== null && b !== null && Math.abs(Number(a) - N
                                     <Badge color="blue" :label="`…${l.extracted_phone}`" />
                                 </span>
                             </td>
-                            <td class="px-3 py-2 text-right whitespace-nowrap" :class="l.direction.name === 'Credit' ? 'text-success-700' : 'text-danger-700'">
+                            <td class="px-3 py-2 text-right tabular-nums whitespace-nowrap" :class="l.direction.name === 'Credit' ? 'text-success-700' : 'text-danger-700'">
                                 {{ l.direction.name === 'Credit' ? '+' : '−' }}{{ Number(l.amount).toLocaleString() }}
                             </td>
                             <td class="px-3 py-2">
@@ -145,7 +146,7 @@ const totalsMatch = (a, b) => a !== null && b !== null && Math.abs(Number(a) - N
                             </td>
                         </tr>
                         <tr v-if="lines.data.length === 0">
-                            <td colspan="6" class="px-4 py-10 text-center text-sm text-neutral-400">{{ t('common.pagination.no_results') }}</td>
+                            <td colspan="6"><EmptyState :title="t('common.pagination.no_results')" /></td>
                         </tr>
                     </tbody>
                 </table>

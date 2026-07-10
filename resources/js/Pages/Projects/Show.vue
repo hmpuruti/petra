@@ -105,7 +105,7 @@ const updateMilestone = () => {
                                     <td class="py-2 pr-4 text-neutral-900">{{ d.donor ?? '—' }}</td>
                                     <td class="py-2 pr-4 text-right tabular-nums text-neutral-900">{{ money(d.amount) }}</td>
                                     <td class="py-2 pr-4"><Badge :color="d.status.color" :label="d.status.label" /></td>
-                                    <td class="py-2 text-neutral-500">{{ d.paid_at ?? '—' }}</td>
+                                    <td class="py-2 text-neutral-500">{{ $fd(d.paid_at) }}</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -129,11 +129,11 @@ const updateMilestone = () => {
                             </div>
                             <div class="flex justify-between">
                                 <dt class="text-neutral-500">{{ t('projects.fields.start_date') }}</dt>
-                                <dd class="text-neutral-900">{{ project.start_date ?? '—' }}</dd>
+                                <dd class="text-neutral-900">{{ $fd(project.start_date) }}</dd>
                             </div>
                             <div class="flex justify-between">
                                 <dt class="text-neutral-500">{{ t('projects.fields.end_date') }}</dt>
-                                <dd class="text-neutral-900">{{ project.end_date ?? '—' }}</dd>
+                                <dd class="text-neutral-900">{{ $fd(project.end_date) }}</dd>
                             </div>
                         </dl>
                         <div v-if="project.description" class="mt-4 border-t border-neutral-100 pt-3 text-sm text-neutral-700 whitespace-pre-line">

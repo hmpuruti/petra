@@ -66,7 +66,7 @@ const consent = [
                 <Card><div class="text-xs text-neutral-500">{{ t('donors.fields.lifetime_value') }}</div><div class="mt-1 text-xl font-semibold text-neutral-900">{{ money(donor.lifetime_value) }}</div></Card>
                 <Card><div class="text-xs text-neutral-500">{{ t('donors.fields.total_received') }}</div><div class="mt-1 text-xl font-semibold text-neutral-900">{{ money(donor.total_received) }}</div></Card>
                 <Card><div class="text-xs text-neutral-500">{{ t('donors.fields.total_pledged') }}</div><div class="mt-1 text-xl font-semibold text-neutral-900">{{ money(donor.total_pledged) }}</div></Card>
-                <Card><div class="text-xs text-neutral-500">{{ t('donors.fields.last_donation_at') }}</div><div class="mt-1 text-xl font-semibold text-neutral-900">{{ donor.last_donation_at ?? '—' }}</div></Card>
+                <Card><div class="text-xs text-neutral-500">{{ t('donors.fields.last_donation_at') }}</div><div class="mt-1 text-xl font-semibold text-neutral-900">{{ $fd(donor.last_donation_at) }}</div></Card>
             </div>
 
             <div class="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6">

@@ -2,6 +2,7 @@
 import { Link, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/UI/PageHeader.vue';
+import EmptyState from '@/Components/UI/EmptyState.vue';
 import Badge from '@/Components/UI/Badge.vue';
 import Pagination from '@/Components/UI/Pagination.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
@@ -51,15 +52,15 @@ const { can } = usePermissions();
                         <tr
                             v-for="i in imports.data"
                             :key="i.id"
-                            class="hover:bg-neutral-50 cursor-pointer"
+                            class="hover:bg-neutral-50 cursor-pointer transition-colors"
                             @click="router.visit(route('bank-imports.show', i.id))"
                         >
                             <td class="px-4 py-3">
                                 <div class="text-sm font-medium text-neutral-900">{{ i.original_filename }}</div>
-                                <div class="text-xs text-neutral-400">{{ i.bank }} · {{ i.created_at }}</div>
+                                <div class="text-xs text-neutral-400">{{ i.bank }} · {{ $fd(i.created_at) }}</div>
                             </td>
                             <td class="px-4 py-3 text-sm text-neutral-600">
-                                {{ i.period_start ?? '—' }} → {{ i.period_end ?? '—' }}
+                                {{ $fd(i.period_start) }} → {{ $fd(i.period_end) }}
                             </td>
                             <td class="px-4 py-3 text-sm text-right tabular-nums text-neutral-900">{{ i.lines_count }}</td>
                             <td class="px-4 py-3 text-sm text-right tabular-nums" :class="i.duplicates_count > 0 ? 'text-danger-700 font-medium' : 'text-neutral-400'">
@@ -69,7 +70,7 @@ const { can } = usePermissions();
                             <td class="px-4 py-3 text-sm text-neutral-600">{{ i.imported_by ?? '—' }}</td>
                         </tr>
                         <tr v-if="imports.data.length === 0">
-                            <td colspan="6" class="px-4 py-10 text-center text-sm text-neutral-400">{{ t('bank.empty') }}</td>
+                            <td colspan="6"><EmptyState :title="t('bank.empty')" /></td>
                         </tr>
                     </tbody>
                 </table>

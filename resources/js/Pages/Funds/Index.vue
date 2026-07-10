@@ -3,6 +3,7 @@ import { ref } from 'vue';
 import { Link, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/UI/PageHeader.vue';
+import EmptyState from '@/Components/UI/EmptyState.vue';
 import Badge from '@/Components/UI/Badge.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import TextInput from '@/Components/TextInput.vue';
@@ -132,7 +133,7 @@ const submit = () => {
                                 <div v-if="f.description" class="text-xs text-neutral-400">{{ f.description }}</div>
                             </td>
                             <td class="px-4 py-3"><Badge :color="f.type.color" :label="f.type.label" /></td>
-                            <td class="px-4 py-3 text-right text-neutral-600">{{ f.campaigns_count }}</td>
+                            <td class="px-4 py-3 text-right tabular-nums text-neutral-600">{{ f.campaigns_count }}</td>
                             <td class="px-4 py-3">
                                 <Badge :color="f.is_active ? 'emerald' : 'gray'" :label="f.is_active ? t('common.labels.yes') : t('common.labels.no')" />
                             </td>
@@ -143,7 +144,7 @@ const submit = () => {
                             </td>
                         </tr>
                         <tr v-if="funds.length === 0">
-                            <td colspan="6" class="px-4 py-10 text-center text-sm text-neutral-400">{{ t('funds.empty') }}</td>
+                            <td colspan="6"><EmptyState :title="t('funds.empty')" /></td>
                         </tr>
                     </tbody>
                 </table>

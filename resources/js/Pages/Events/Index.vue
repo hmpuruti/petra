@@ -4,6 +4,7 @@ import { Link, router } from '@inertiajs/vue3';
 import debounce from 'lodash/debounce';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/UI/PageHeader.vue';
+import EmptyState from '@/Components/UI/EmptyState.vue';
 import Badge from '@/Components/UI/Badge.vue';
 import Pagination from '@/Components/UI/Pagination.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
@@ -85,7 +86,7 @@ const money = (v, c) => `${c ?? 'TZS'} ` + Number(v ?? 0).toLocaleString();
                         <tr
                             v-for="e in events.data"
                             :key="e.id"
-                            class="hover:bg-neutral-50 cursor-pointer"
+                            class="hover:bg-neutral-50 cursor-pointer transition-colors"
                             @click="router.visit(route('events.show', e.id))"
                         >
                             <td class="px-4 py-3 text-sm font-mono text-neutral-500 whitespace-nowrap">{{ e.code }}</td>
@@ -93,13 +94,13 @@ const money = (v, c) => `${c ?? 'TZS'} ` + Number(v ?? 0).toLocaleString();
                                 <div class="text-sm font-medium text-neutral-900">{{ e.name }}</div>
                                 <div v-if="e.venue" class="text-xs text-neutral-400">{{ e.venue }}</div>
                             </td>
-                            <td class="px-4 py-3 text-sm text-neutral-600 whitespace-nowrap">{{ e.event_date }}</td>
+                            <td class="px-4 py-3 text-sm text-neutral-600 whitespace-nowrap">{{ $fd(e.event_date) }}</td>
                             <td class="px-4 py-3"><Badge :color="e.status.color" :label="e.status.label" /></td>
                             <td class="px-4 py-3 text-sm text-right tabular-nums text-neutral-600">{{ e.guests_count }}</td>
                             <td class="px-4 py-3 text-sm text-right tabular-nums text-neutral-900">{{ money(e.target_amount, e.currency) }}</td>
                         </tr>
                         <tr v-if="events.data.length === 0">
-                            <td colspan="6" class="px-4 py-10 text-center text-sm text-neutral-400">{{ t('events.empty') }}</td>
+                            <td colspan="6"><EmptyState :title="t('events.empty')" /></td>
                         </tr>
                     </tbody>
                 </table>

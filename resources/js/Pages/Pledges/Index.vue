@@ -4,6 +4,7 @@ import { Link, router } from '@inertiajs/vue3';
 import debounce from 'lodash/debounce';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/UI/PageHeader.vue';
+import EmptyState from '@/Components/UI/EmptyState.vue';
 import Badge from '@/Components/UI/Badge.vue';
 import Pagination from '@/Components/UI/Pagination.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
@@ -95,7 +96,7 @@ const money = (v) => 'TZS ' + Number(v ?? 0).toLocaleString();
                         <tr
                             v-for="p in pledges.data"
                             :key="p.id"
-                            class="hover:bg-neutral-50 cursor-pointer"
+                            class="hover:bg-neutral-50 cursor-pointer transition-colors"
                             @click="router.visit(route('pledges.show', p.id))"
                         >
                             <td class="px-4 py-3 text-sm font-mono text-neutral-500 whitespace-nowrap">{{ p.pledge_ref }}</td>
@@ -109,10 +110,10 @@ const money = (v) => 'TZS ' + Number(v ?? 0).toLocaleString();
                             <td class="px-4 py-3 text-sm text-right tabular-nums" :class="Number(p.balance) > 0 ? 'text-warning-700 font-medium' : 'text-neutral-400'">
                                 {{ money(p.balance) }}
                             </td>
-                            <td class="px-4 py-3 text-sm text-neutral-600 whitespace-nowrap">{{ p.expected_date ?? '—' }}</td>
+                            <td class="px-4 py-3 text-sm text-neutral-600 whitespace-nowrap">{{ $fd(p.expected_date) }}</td>
                         </tr>
                         <tr v-if="pledges.data.length === 0">
-                            <td colspan="7" class="px-4 py-10 text-center text-sm text-neutral-400">{{ t('pledges.empty') }}</td>
+                            <td colspan="7"><EmptyState :title="t('pledges.empty')" /></td>
                         </tr>
                     </tbody>
                 </table>

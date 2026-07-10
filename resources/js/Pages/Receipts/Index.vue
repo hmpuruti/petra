@@ -4,6 +4,7 @@ import { router } from '@inertiajs/vue3';
 import debounce from 'lodash/debounce';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/UI/PageHeader.vue';
+import EmptyState from '@/Components/UI/EmptyState.vue';
 import Badge from '@/Components/UI/Badge.vue';
 import Pagination from '@/Components/UI/Pagination.vue';
 import { useI18n } from '@/composables/useI18n';
@@ -72,7 +73,7 @@ const money = (v, c) => `${c ?? 'TZS'} ` + Number(v ?? 0).toLocaleString();
                         <tr
                             v-for="r in receipts.data"
                             :key="r.id"
-                            class="hover:bg-neutral-50 cursor-pointer"
+                            class="hover:bg-neutral-50 cursor-pointer transition-colors"
                             @click="router.visit(route('receipts.show', r.id))"
                         >
                             <td class="px-4 py-3 text-sm font-mono text-neutral-700 whitespace-nowrap">{{ r.receipt_no }}</td>
@@ -83,10 +84,10 @@ const money = (v, c) => `${c ?? 'TZS'} ` + Number(v ?? 0).toLocaleString();
                             <td class="px-4 py-3 text-sm font-mono text-neutral-500 whitespace-nowrap">{{ r.donation_code }}</td>
                             <td class="px-4 py-3 text-sm text-neutral-900 text-right tabular-nums">{{ money(r.amount, r.currency) }}</td>
                             <td class="px-4 py-3"><Badge :color="r.status.color" :label="r.status.label" /></td>
-                            <td class="px-4 py-3 text-sm text-neutral-600 whitespace-nowrap">{{ r.issued_at }}</td>
+                            <td class="px-4 py-3 text-sm text-neutral-600 whitespace-nowrap">{{ $fd(r.issued_at) }}</td>
                         </tr>
                         <tr v-if="receipts.data.length === 0">
-                            <td colspan="6" class="px-4 py-10 text-center text-sm text-neutral-400">{{ t('receipts.empty') }}</td>
+                            <td colspan="6"><EmptyState :title="t('receipts.empty')" /></td>
                         </tr>
                     </tbody>
                 </table>

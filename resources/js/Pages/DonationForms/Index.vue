@@ -4,6 +4,7 @@ import { Link, router } from '@inertiajs/vue3';
 import debounce from 'lodash/debounce';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/UI/PageHeader.vue';
+import EmptyState from '@/Components/UI/EmptyState.vue';
 import Badge from '@/Components/UI/Badge.vue';
 import Pagination from '@/Components/UI/Pagination.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
@@ -69,7 +70,7 @@ const selectClass = 'rounded-md border-neutral-300 focus:border-brand-500 focus:
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-neutral-100">
-                        <tr v-for="f in forms.data" :key="f.id" class="hover:bg-neutral-50 cursor-pointer" @click="router.visit(route('donation-forms.show', f.id))">
+                        <tr v-for="f in forms.data" :key="f.id" class="hover:bg-neutral-50 cursor-pointer transition-colors" @click="router.visit(route('donation-forms.show', f.id))">
                             <td class="px-4 py-3 text-sm font-mono text-neutral-700 whitespace-nowrap">{{ f.reference }}</td>
                             <td class="px-4 py-3 text-sm text-neutral-900">{{ f.donor_name }}</td>
                             <td class="px-4 py-3"><Badge :color="f.purpose.color" :label="f.purpose.label" /></td>
@@ -77,7 +78,7 @@ const selectClass = 'rounded-md border-neutral-300 focus:border-brand-500 focus:
                             <td class="px-4 py-3"><Badge :color="f.status.color" :label="f.status.label" /></td>
                         </tr>
                         <tr v-if="forms.data.length === 0">
-                            <td colspan="5" class="px-4 py-10 text-center text-sm text-neutral-400">{{ t('common.pagination.no_results') }}</td>
+                            <td colspan="5"><EmptyState :title="t('common.pagination.no_results')" /></td>
                         </tr>
                     </tbody>
                 </table>

@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/UI/PageHeader.vue';
+import EmptyState from '@/Components/UI/EmptyState.vue';
 import Card from '@/Components/UI/Card.vue';
 import Badge from '@/Components/UI/Badge.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
@@ -67,7 +68,7 @@ const sortedRows = computed(() => [...props.rows].sort((a, b) => b.days_overdue 
                         <tr
                             v-for="r in sortedRows"
                             :key="r.id"
-                            class="hover:bg-neutral-50 cursor-pointer"
+                            class="hover:bg-neutral-50 cursor-pointer transition-colors"
                             @click="router.visit(route('pledges.show', r.id))"
                         >
                             <td class="px-4 py-3 text-sm font-mono text-neutral-500 whitespace-nowrap">{{ r.pledge_ref }}</td>
@@ -76,14 +77,14 @@ const sortedRows = computed(() => [...props.rows].sort((a, b) => b.days_overdue 
                                 <div class="text-xs text-neutral-400">{{ r.donor_code }}</div>
                             </td>
                             <td class="px-4 py-3 text-sm text-right tabular-nums font-medium text-warning-700">{{ money(r.balance) }}</td>
-                            <td class="px-4 py-3 text-sm text-neutral-600 whitespace-nowrap">{{ r.expected_date ?? '—' }}</td>
+                            <td class="px-4 py-3 text-sm text-neutral-600 whitespace-nowrap">{{ $fd(r.expected_date) }}</td>
                             <td class="px-4 py-3 text-sm text-right tabular-nums" :class="r.days_overdue > 0 ? 'text-danger-700 font-medium' : 'text-neutral-400'">
                                 {{ r.days_overdue > 0 ? r.days_overdue : t('pledges.aging.current') }}
                             </td>
                             <td class="px-4 py-3"><Badge :color="r.status.color" :label="r.status.label" /></td>
                         </tr>
                         <tr v-if="rows.length === 0">
-                            <td colspan="6" class="px-4 py-10 text-center text-sm text-neutral-400">{{ t('pledges.empty') }}</td>
+                            <td colspan="6"><EmptyState :title="t('pledges.empty')" /></td>
                         </tr>
                     </tbody>
                 </table>

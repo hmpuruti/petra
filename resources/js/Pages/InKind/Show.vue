@@ -140,7 +140,7 @@ const selectClass = 'mt-1 block w-full rounded-md border-neutral-300 focus:borde
 
             <!-- Disposed banner -->
             <div v-if="statusName === 'Disposed'" class="mt-4 rounded-xl border border-neutral-300 bg-neutral-100 p-4 text-sm text-neutral-700">
-                <span class="font-semibold">{{ t('inkind.disposal.disposed_at') }}:</span> {{ gift.disposed_at }}
+                <span class="font-semibold">{{ t('inkind.disposal.disposed_at') }}:</span> {{ $fd(gift.disposed_at) }}
                 <span v-if="gift.disposal_note" class="block mt-1 italic">"{{ gift.disposal_note }}"</span>
             </div>
 
@@ -185,11 +185,11 @@ const selectClass = 'mt-1 block w-full rounded-md border-neutral-300 focus:borde
                     </div>
                     <div>
                         <dt class="text-neutral-500">{{ t('inkind.fields.date_promised') }}</dt>
-                        <dd class="text-neutral-900">{{ gift.date_promised ?? '—' }}</dd>
+                        <dd class="text-neutral-900">{{ $fd(gift.date_promised) }}</dd>
                     </div>
                     <div>
                         <dt class="text-neutral-500">{{ t('inkind.fields.date_received') }}</dt>
-                        <dd class="text-neutral-900">{{ gift.date_received ?? '—' }}</dd>
+                        <dd class="text-neutral-900">{{ $fd(gift.date_received) }}</dd>
                     </div>
                     <div>
                         <dt class="text-neutral-500">{{ t('inkind.fields.storage_location') }}</dt>

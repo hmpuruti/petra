@@ -3,12 +3,14 @@ import { ref } from 'vue';
 import { router, useForm, usePage } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/UI/PageHeader.vue';
+import EmptyState from '@/Components/UI/EmptyState.vue';
 import Card from '@/Components/UI/Card.vue';
 import Badge from '@/Components/UI/Badge.vue';
 import Pagination from '@/Components/UI/Pagination.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
 import DangerButton from '@/Components/DangerButton.vue';
+import TertiaryButton from '@/Components/TertiaryButton.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import { useI18n } from '@/composables/useI18n';
 import { usePermissions } from '@/composables/usePermissions';
@@ -77,10 +79,33 @@ const selectClass = 'mt-1 block w-full rounded-md border-neutral-300 focus:borde
 // Literal classes so Tailwind keeps them in the build.
 const statCards = [
     ['unmatched', 'text-warning-700'],
-    ['suggested', 'text-blue-700'],
+    ['suggested', 'text-info-700'],
     ['proposed', 'text-warning-700'],
     ['matched', 'text-success-700'],
 ];
+
+// Confidence tiers: high (>=85) reads safe, medium (65-84) needs a look,
+// low (<65) is a hint at best.
+const tier = (confidence) => {
+    if (confidence >= 85) return { label: 'High', text: 'text-success-700', bar: 'bg-success-500', ring: 'ring-success-500/25', bg: 'bg-success-50' };
+    if (confidence >= 65) return { label: 'Medium', text: 'text-warning-700', bar: 'bg-warning-500', ring: 'ring-warning-500/30', bg: 'bg-warning-50' };
+    return { label: 'Low', text: 'text-neutral-600', bar: 'bg-neutral-400', ring: 'ring-neutral-400/25', bg: 'bg-neutral-100' };
+};
+
+// Evidence as labeled key -> value rows.
+const evidence = (line) => {
+    const rows = [];
+    if (line.match?.target) {
+        rows.push({ label: t(`reconciliation.targets.${line.match.target.kind}`), value: line.match.target.label, mono: true });
+    }
+    if (line.extracted_reference) {
+        rows.push({ label: t('reconciliation.line.detected_reference'), value: line.extracted_reference, mono: true });
+    }
+    if (line.extracted_phone) {
+        rows.push({ label: t('reconciliation.line.detected_phone'), value: `…${line.extracted_phone}`, mono: true });
+    }
+    return rows;
+};
 </script>
 
 <template>
@@ -120,42 +145,71 @@ const statCards = [
             <!-- Queue -->
             <div class="mt-4 space-y-4">
                 <Card v-for="line in lines.data" :key="line.id">
+                    <!-- Line header: the money first -->
                     <div class="flex flex-wrap items-start justify-between gap-3">
                         <div class="min-w-0">
-                            <div class="flex items-center gap-2">
-                                <span class="text-lg font-semibold text-success-700">+{{ money(line.amount, line.currency) }}</span>
+                            <div class="flex items-baseline gap-2.5">
+                                <span class="text-xl font-semibold tabular-nums text-success-700">
+                                    +{{ money(line.amount, line.currency) }}
+                                </span>
                                 <Badge :color="line.status.color" :label="line.status.label" />
                             </div>
                             <div class="mt-1 text-xs text-neutral-500">
-                                {{ line.txn_date }} · <span class="font-mono">{{ line.bank_ref ?? '—' }}</span>
-                                · {{ t('reconciliation.line.from_import') }} {{ line.import }}
+                                {{ $fd(line.txn_date) }}
+                                <span class="text-neutral-300">·</span>
+                                <span class="font-mono">{{ line.bank_ref ?? '—' }}</span>
+                                <span class="text-neutral-300">·</span>
+                                {{ line.import }}
                             </div>
                         </div>
-                        <div class="flex flex-wrap gap-1.5">
-                            <Badge v-if="line.extracted_reference" color="emerald" :label="line.extracted_reference" />
-                            <Badge v-if="line.extracted_phone" color="blue" :label="`…${line.extracted_phone}`" />
+
+                        <!-- Confidence tier -->
+                        <div v-if="line.match" class="w-40 shrink-0">
+                            <div class="flex items-baseline justify-between text-xs">
+                                <span class="font-medium" :class="tier(line.match.confidence).text">
+                                    {{ tier(line.match.confidence).label }} {{ t('reconciliation.line.confidence') }}
+                                </span>
+                                <span class="tabular-nums text-neutral-500">{{ line.match.confidence }}%</span>
+                            </div>
+                            <div class="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-neutral-200">
+                                <div
+                                    class="h-full rounded-full"
+                                    :class="tier(line.match.confidence).bar"
+                                    :style="{ width: line.match.confidence + '%' }"
+                                />
+                            </div>
                         </div>
                     </div>
 
-                    <p class="mt-2 text-sm text-neutral-600 line-clamp-2">{{ line.narration }}</p>
+                    <p class="mt-2 line-clamp-2 text-sm text-neutral-600">{{ line.narration }}</p>
 
-                    <!-- Suggestion / proposal -->
-                    <div v-if="line.match" class="mt-3 rounded-lg border border-neutral-200 bg-neutral-50 p-3">
-                        <div class="flex flex-wrap items-center gap-2 text-sm">
+                    <!-- Match evidence: labeled key -> value -->
+                    <div v-if="line.match" class="mt-3 rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-3">
+                        <div class="flex flex-wrap items-center gap-2">
                             <Badge :color="line.match.type.color" :label="line.match.type.label" />
-                            <span class="font-medium text-neutral-900">{{ line.match.confidence }}% {{ t('reconciliation.line.confidence') }}</span>
-                            <span v-if="line.match.target" class="text-neutral-600">
-                                → {{ t(`reconciliation.targets.${line.match.target.kind}`) }}:
-                                <span class="font-mono">{{ line.match.target.label }}</span>
-                            </span>
                             <Badge :color="line.match.state.color" :label="line.match.state.label" />
+                            <span
+                                v-if="line.match.state_name === 'Proposed' && line.match.proposed_by"
+                                class="text-xs text-neutral-500"
+                            >
+                                {{ t('reconciliation.stats.proposed') }} · {{ line.match.proposed_by }}
+                            </span>
                         </div>
-                        <ul class="mt-2 text-xs text-neutral-500 list-disc list-inside space-y-0.5">
-                            <li v-for="(reason, i) in line.match.reasons" :key="i">{{ reason }}</li>
-                        </ul>
-                        <p v-if="line.match.state_name === 'Proposed' && line.match.proposed_by" class="mt-2 text-xs text-neutral-500">
-                            {{ t('reconciliation.stats.proposed') }} · {{ line.match.proposed_by }}
-                        </p>
+
+                        <dl class="mt-2.5 space-y-1.5">
+                            <div v-for="(row, i) in evidence(line)" :key="i" class="flex gap-3 text-sm">
+                                <dt class="w-36 shrink-0 text-xs leading-5 text-neutral-500">{{ row.label }}</dt>
+                                <dd class="min-w-0 truncate font-medium text-neutral-900" :class="row.mono ? 'font-mono text-[13px]' : ''">
+                                    {{ row.value }}
+                                </dd>
+                            </div>
+                            <div class="flex gap-3 text-sm">
+                                <dt class="w-36 shrink-0 text-xs leading-5 text-neutral-500">{{ t('reconciliation.line.why') }}</dt>
+                                <dd class="min-w-0 text-xs leading-5 text-neutral-600">
+                                    <p v-for="(reason, i) in line.match.reasons" :key="i">{{ reason }}</p>
+                                </dd>
+                            </div>
+                        </dl>
                     </div>
 
                     <!-- Actions -->
@@ -180,15 +234,18 @@ const statCards = [
                         </template>
 
                         <template v-if="line.status.name !== 'Proposed' && can('reconcile')">
-                            <SecondaryButton @click="openManual(line.id)">
+                            <SecondaryButton v-if="line.status.name !== 'Suggested'" @click="openManual(line.id)">
                                 {{ t('reconciliation.actions.manual_target') }}
                             </SecondaryButton>
-                            <SecondaryButton @click="markAnonymous(line)">
+                            <TertiaryButton v-else @click="openManual(line.id)">
+                                {{ t('reconciliation.actions.manual_target') }}
+                            </TertiaryButton>
+                            <TertiaryButton @click="markAnonymous(line)">
                                 {{ t('reconciliation.actions.anonymous') }}
-                            </SecondaryButton>
-                            <SecondaryButton @click="ignore(line)">
+                            </TertiaryButton>
+                            <TertiaryButton @click="ignore(line)">
                                 {{ t('reconciliation.actions.ignore') }}
-                            </SecondaryButton>
+                            </TertiaryButton>
                         </template>
                     </div>
 
@@ -236,9 +293,7 @@ const statCards = [
                     </div>
                 </Card>
 
-                <p v-if="lines.data.length === 0" class="py-10 text-center text-sm text-neutral-400">
-                    {{ t('reconciliation.empty') }}
-                </p>
+                <div v-if="lines.data.length === 0"><EmptyState icon="check-circle" :title="t('reconciliation.empty')" /></div>
             </div>
 
             <Pagination :links="lines.links" :meta="lines.meta ?? lines" />

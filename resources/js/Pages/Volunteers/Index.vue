@@ -4,6 +4,7 @@ import { Link, router } from '@inertiajs/vue3';
 import debounce from 'lodash/debounce';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/UI/PageHeader.vue';
+import EmptyState from '@/Components/UI/EmptyState.vue';
 import Badge from '@/Components/UI/Badge.vue';
 import Pagination from '@/Components/UI/Pagination.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
@@ -82,7 +83,7 @@ watch(search, debounce(apply, 350));
                         <tr
                             v-for="v in volunteers.data"
                             :key="v.id"
-                            class="hover:bg-neutral-50 cursor-pointer"
+                            class="hover:bg-neutral-50 cursor-pointer transition-colors"
                             @click="router.visit(route('volunteers.show', v.id))"
                         >
                             <td class="px-4 py-3 text-sm font-mono text-neutral-500 whitespace-nowrap">{{ v.code }}</td>
@@ -100,7 +101,7 @@ watch(search, debounce(apply, 350));
                             <td class="px-4 py-3 text-sm text-right tabular-nums text-neutral-900">{{ Number(v.hours).toLocaleString() }}</td>
                         </tr>
                         <tr v-if="volunteers.data.length === 0">
-                            <td colspan="5" class="px-4 py-10 text-center text-sm text-neutral-400">{{ t('volunteers.empty') }}</td>
+                            <td colspan="5"><EmptyState :title="t('volunteers.empty')" /></td>
                         </tr>
                     </tbody>
                 </table>

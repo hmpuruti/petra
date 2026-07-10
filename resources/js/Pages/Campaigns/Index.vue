@@ -4,6 +4,7 @@ import { Link, router } from '@inertiajs/vue3';
 import debounce from 'lodash/debounce';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/UI/PageHeader.vue';
+import EmptyState from '@/Components/UI/EmptyState.vue';
 import Badge from '@/Components/UI/Badge.vue';
 import Pagination from '@/Components/UI/Pagination.vue';
 import ProgressBar from '@/Components/UI/ProgressBar.vue';
@@ -77,7 +78,7 @@ const money = (v, c) => `${c ?? 'TZS'} ` + Number(v ?? 0).toLocaleString();
                 <div
                     v-for="c in campaigns.data"
                     :key="c.id"
-                    class="rounded-lg border border-neutral-200 bg-white shadow-card p-5 hover:shadow-md transition cursor-pointer"
+                    class="rounded-lg border border-neutral-200 bg-white shadow-card p-5 hover:shadow-raised transition-shadow cursor-pointer"
                     @click="router.visit(route('campaigns.show', c.id))"
                 >
                     <div class="flex items-start justify-between gap-2">
@@ -104,9 +105,7 @@ const money = (v, c) => `${c ?? 'TZS'} ` + Number(v ?? 0).toLocaleString();
                     </div>
                 </div>
 
-                <p v-if="campaigns.data.length === 0" class="col-span-full py-10 text-center text-sm text-neutral-400">
-                    {{ t('campaigns.empty') }}
-                </p>
+                <div v-if="campaigns.data.length === 0" class="col-span-full"><EmptyState icon="megaphone" :title="t('campaigns.empty')" /></div>
             </div>
 
             <Pagination :links="campaigns.links" :meta="campaigns.meta ?? campaigns" />

@@ -149,7 +149,7 @@ const convert = () => router.post(route('volunteers.convert', props.volunteer.id
                             </thead>
                             <tbody class="divide-y divide-neutral-100">
                                 <tr v-for="a in volunteer.assignments" :key="a.id">
-                                    <td class="py-2 pr-4 text-neutral-600">{{ a.assigned_date }}</td>
+                                    <td class="py-2 pr-4 text-neutral-600">{{ $fd(a.assigned_date) }}</td>
                                     <td class="py-2 pr-4">
                                         <Link v-if="a.event_id" :href="route('events.show', a.event_id)" class="text-brand-700 underline">
                                             {{ a.event }}

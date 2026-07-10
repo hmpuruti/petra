@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Petra — Ujamaa Grid — Reconciliation</title>
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=space-grotesk:400,500,600,700&display=swap" rel="stylesheet">
+<style>
+*{ margin:0; padding:0; box-sizing:border-box; }
+:root{
+  --ink:#141414; --white:#FCFBF7; --blue:#2438C4; --yellow:#F2B807; --terra:#D4552B;
+  --green:#1E7A46; --grey:#E9E6DD; --gap:3px;
+}
+html,body{ background:var(--ink); color:var(--ink); font-family:'Space Grotesk',sans-serif; font-size:15px; line-height:1.45; }
+.canvas{ width:1440px; height:1560px; margin:0 auto; overflow:hidden; background:var(--ink);
+  display:grid; grid-template-rows:76px 190px 1fr 44px; gap:var(--gap); }
+
+/* Header band */
+.band{ display:grid; grid-template-columns:76px 1fr auto; gap:var(--gap); }
+.logo{ background:var(--yellow); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:26px; }
+.hnav{ background:var(--white); display:flex; align-items:stretch; }
+.hnav a{ display:flex; align-items:center; padding:0 26px; text-decoration:none; color:var(--ink);
+  font-weight:600; font-size:13.5px; letter-spacing:.12em; text-transform:uppercase; border-right:var(--gap) solid var(--ink); }
+.hnav a.on{ background:var(--blue); color:var(--white); }
+.huser{ background:var(--ink); color:var(--white); display:flex; align-items:center; padding:0 26px; gap:12px; font-size:13px; }
+.huser .dot{ width:30px; height:30px; background:var(--terra); display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--white);}
+
+/* Page head band */
+.phead{ display:grid; grid-template-columns:1fr 180px 180px 180px 180px; gap:var(--gap); }
+.pt{ background:var(--white); padding:24px 28px; display:flex; flex-direction:column; justify-content:space-between;}
+.pt h1{ font-size:46px; font-weight:700; line-height:.98; letter-spacing:-.03em; text-transform:uppercase; }
+.pt h1 span{ color:var(--terra); }
+.pt .sub{ font-size:13px; letter-spacing:.12em; text-transform:uppercase; color:#6d6a61;}
+.ps{ padding:20px 22px; display:flex; flex-direction:column; justify-content:space-between; color:var(--white);}
+.ps .v{ font-size:52px; font-weight:700; letter-spacing:-.03em; line-height:1;}
+.ps .k{ font-size:11.5px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; }
+.ps.s1{ background:var(--terra);} .ps.s2{ background:var(--blue);}
+.ps.s3{ background:var(--grey); color:var(--ink);} .ps.s4{ background:var(--green);}
+
+/* Cases area */
+.cases{ display:grid; gap:var(--gap); grid-template-rows:1fr 1fr 1fr 148px; }
+.case{ display:grid; grid-template-columns:280px 1fr 360px 96px; gap:var(--gap); }
+.cell{ background:var(--white); padding:22px 26px; }
+.c-amt{ display:flex; flex-direction:column; justify-content:space-between; }
+.c-amt .a{ font-size:40px; font-weight:700; letter-spacing:-.03em; line-height:1;}
+.c-amt .a small{ display:block; font-size:13px; font-weight:600; color:#6d6a61; letter-spacing:.06em; margin-bottom:6px;}
+.c-amt .m{ font-size:12px; color:#6d6a61; line-height:1.7; letter-spacing:.02em;}
+.c-amt .m b{ color:var(--ink); }
+.c-nar .k, .c-match .k{ font-size:11px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:#6d6a61; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;}
+.c-nar p{ font-size:14px; line-height:1.7; color:#3d3a33; }
+.c-nar p mark{ background:var(--yellow); color:var(--ink); padding:1px 6px; font-weight:600; }
+.c-nar .why{ margin-top:14px; font-size:13.5px; font-weight:500; color:var(--ink); border-left:6px solid var(--yellow); padding-left:12px; }
+.c-match{ background:var(--grey); }
+.badge{ font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--white); padding:4px 10px;}
+.badge.md{ background:var(--blue);} .badge.lo{ background:var(--terra);} .badge.no{ background:#6d6a61;}
+.mrow{ display:flex; justify-content:space-between; padding:8px 0; border-bottom:2px solid var(--ink); font-size:14px;}
+.mrow:last-child{ border-bottom:none;}
+.mrow .mk{ color:#6d6a61; font-size:11.5px; font-weight:600; text-transform:uppercase; letter-spacing:.08em; padding-top:3px;}
+.mrow .mv{ font-weight:700; text-align:right;}
+.mrow .mv small{ display:block; font-weight:500; color:#6d6a61; font-size:11.5px;}
+.c-do{ display:flex; flex-direction:column; gap:var(--gap); padding:0; background:var(--ink);}
+.c-do button{ flex:1; border:none; cursor:pointer; font-family:'Space Grotesk'; font-weight:700; font-size:11px;
+  letter-spacing:.08em; text-transform:uppercase; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;}
+.c-do .go{ background:var(--green); color:var(--white); }
+.c-do .go span{ font-size:20px;}
+.c-do .alt{ background:var(--white); color:var(--ink);}
+.c-do .ign{ background:var(--grey); color:#6d6a61;}
+.nom{ display:flex; align-items:center; justify-content:center; height:calc(100% - 30px); }
+.nom .in{ text-align:center; color:#6d6a61; font-size:13px; }
+.nom .in b{ display:block; font-size:17px; color:var(--ink); text-transform:uppercase; letter-spacing:.08em; margin-bottom:4px;}
+
+/* Rules legend band */
+.legend{ display:grid; grid-template-columns:280px repeat(5, 1fr); gap:var(--gap); }
+.lg{ padding:18px 22px; display:flex; flex-direction:column; justify-content:space-between; }
+.lg .w{ font-size:40px; font-weight:700; letter-spacing:-.03em; line-height:1; }
+.lg .n{ font-size:11.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; margin-top:8px;}
+.lg.lead{ background:var(--white); color:var(--ink); }
+.lg.lead .t1{ font-size:20px; font-weight:700; text-transform:uppercase; letter-spacing:-.01em; line-height:1.15;}
+.lg.lead .t2{ font-size:12px; color:#6d6a61; letter-spacing:.06em; text-transform:uppercase;}
+.lg.r95{ background:var(--green); color:var(--white); }
+.lg.r90{ background:var(--blue); color:var(--white); }
+.lg.r75{ background:var(--yellow); color:var(--ink); }
+.lg.r65{ background:var(--terra); color:var(--white); }
+.lg.r55{ background:var(--grey); color:var(--ink); }
+
+/* Footer */
+.fband{ background:var(--white); display:flex; align-items:center; justify-content:space-between; padding:0 26px;
+  font-size:11.5px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; color:#6d6a61;}
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="band">
+    <div class="logo">P</div>
+    <nav class="hnav">
+      <a href="#">Dashibodi</a><a href="#">Donors</a><a href="#">Ledger</a><a href="#">Pledges</a><a class="on" href="#">Reconcile</a><a href="#">Campaigns</a><a href="#">Reports</a>
+    </nav>
+    <div class="huser"><span class="dot">A</span>A. Mwakasege · Finance</div>
+  </div>
+
+  <div class="phead">
+    <div class="pt">
+      <h1>Benki <span>×</span> Daftari</h1>
+      <div class="sub">Bank reconciliation · CRDB-statement-July.pdf · Maker proposes, checker approves</div>
+    </div>
+    <div class="ps s1"><div class="v">311</div><div class="k">Unmatched</div></div>
+    <div class="ps s2"><div class="v">2</div><div class="k">Suggested</div></div>
+    <div class="ps s3"><div class="v">0</div><div class="k">Awaiting approval</div></div>
+    <div class="ps s4"><div class="v">1</div><div class="k">Matched</div></div>
+  </div>
+
+  <div class="cases">
+    <!-- Case 1 -->
+    <div class="case">
+      <div class="cell c-amt">
+        <div class="a"><small>CREDIT · TZS</small>+150,000</div>
+        <div class="m"><b>FT26184BBB22\BNK</b> · line 2<br>3 July 2026 · C2B M-Pesa</div>
+      </div>
+      <div class="cell c-nar">
+        <div class="k">Bank narration</div>
+        <p>C2BMPESA DEPOSIT FROM <mark>255748748469</mark> TO ACC 0150XXXXXX PETRA ELDERLY HOME mchango N/A</p>
+        <div class="why">Phone …748 748 469 belongs to a known donor holding an open pledge that covers this amount.</div>
+      </div>
+      <div class="cell c-match">
+        <div class="k"><span>Proposed match</span><span class="badge md">Medium · 75%</span></div>
+        <div class="mrow"><span class="mk">Donor</span><span class="mv">Lockman LLC<small>PETRA-D-787261</small></span></div>
+        <div class="mrow"><span class="mk">Pledge</span><span class="mv">PETRA-PL-000001<small>balance TZS 400,000</small></span></div>
+        <div class="mrow"><span class="mk">Last gift</span><span class="mv">TZS 150,000<small>PETRA-DN-000642 · 12 Jun 2026</small></span></div>
+        <div class="mrow"><span class="mk">Rule</span><span class="mv">Phone in narration</span></div>
+      </div>
+      <div class="c-do">
+        <button class="go"><span>✓</span>Confirm</button>
+        <button class="alt">Manual</button>
+        <button class="ign">Ignore</button>
+      </div>
+    </div>
+
+    <!-- Case 2 -->
+    <div class="case">
+      <div class="cell c-amt">
+        <div class="a"><small>CREDIT · TZS</small>+1,200,000</div>
+        <div class="m"><b>FT26185CCC33\BNK</b> · line 3<br>4 July 2026 · Funds transfer</div>
+      </div>
+      <div class="cell c-nar">
+        <div class="k">Bank narration</div>
+        <p>FUNDS TRANSFER FROM <mark>KIRK MOEN</mark> REF:19c0dd44ee55ff66 SIMAPP FT FROM KIRK MOEN TO PETRA ELDERLY HOME ahadi yangu N/A</p>
+        <div class="why" style="border-color:var(--terra);">Payer name matches donor exactly and the amount equals his pledge balance — but name matches are the weakest rule. Verify before confirming.</div>
+      </div>
+      <div class="cell c-match">
+        <div class="k"><span>Proposed match</span><span class="badge lo">Low · 55%</span></div>
+        <div class="mrow"><span class="mk">Donor</span><span class="mv">Kirk Moen<small>PETRA-D-214918</small></span></div>
+        <div class="mrow"><span class="mk">Pledge</span><span class="mv">PETRA-PL-000002<small>balance TZS 1,200,000</small></span></div>
+        <div class="mrow"><span class="mk">Last gift</span><span class="mv">None on record<small>first payment against this pledge</small></span></div>
+        <div class="mrow"><span class="mk">Rule</span><span class="mv">Name similarity</span></div>
+      </div>
+      <div class="c-do">
+        <button class="go"><span>✓</span>Confirm</button>
+        <button class="alt">Manual</button>
+        <button class="ign">Ignore</button>
+      </div>
+    </div>
+
+    <!-- Case 3 -->
+    <div class="case">
+      <div class="cell c-amt">
+        <div class="a"><small>CREDIT · TZS</small>+1,100,000</div>
+        <div class="m"><b>FT26002P2HL3\KJT</b> · line 1<br>1 January 2026 · Funds transfer</div>
+      </div>
+      <div class="cell c-nar">
+        <div class="k">Bank narration</div>
+        <p>FUNDS TRANSFER FROM SAID SALUM MATOPE REF:19b79ec3db80389a SIMAPP FT — SCHOOL FEES FOR LUQMAN SAID MATOPE .P3. N/A</p>
+      </div>
+      <div class="cell c-match">
+        <div class="k"><span>Proposed match</span><span class="badge no">None found</span></div>
+        <div class="nom"><div class="in">
+          <b>Hakuna · No match</b>
+          No phone, reference or donor name in the register matches this line. It stays off the ledger until matched.
+        </div></div>
+      </div>
+      <div class="c-do">
+        <button class="alt" style="flex:1.4;">Manual match</button>
+        <button class="alt">Anonymous</button>
+        <button class="ign">Ignore</button>
+      </div>
+    </div>
+
+    <!-- Rule strengths legend -->
+    <div class="legend">
+      <div class="lg lead">
+        <div class="t1">Kanuni ·<br>How lines are matched</div>
+        <div class="t2">Rule strength out of 100 · strongest wins</div>
+      </div>
+      <div class="lg r95"><span class="w">95</span><span class="n">Petra ref in narration</span></div>
+      <div class="lg r90"><span class="w">90</span><span class="n">Bank reference</span></div>
+      <div class="lg r75"><span class="w">75</span><span class="n">Phone in narration</span></div>
+      <div class="lg r65"><span class="w">65</span><span class="n">Name + amount + date</span></div>
+      <div class="lg r55"><span class="w">55</span><span class="n">Fuzzy name</span></div>
+    </div>
+  </div>
+
+  <div class="fband">
+    <span>Petra Elderly Centre · Reconciliation</span>
+    <span>Four eyes on every shilling — maker proposes, checker approves</span>
+    <span>UJ-05</span>
+  </div>
+</div>
+</body>
+</html>

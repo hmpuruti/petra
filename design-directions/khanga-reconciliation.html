@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Petra — Khanga Ledger — Reconciliation</title>
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=archivo:400,500,600|archivo-black:400|ibm-plex-mono:400,500,600&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+:root{
+  --paper:#FAF4E8; --paper-2:#F3EAD7; --ink:#191510; --ink-60:#5C554A; --ink-30:#B4AA98;
+  --red:#C43425; --leaf:#2F5D3A; --sun:#E4A93C; --rule:#191510;
+}
+html,body{ background:var(--paper); color:var(--ink); font-family:'Archivo',sans-serif; font-size:15px; line-height:1.45; }
+.canvas{ width:1440px; height:1560px; margin:0 auto; overflow:hidden; display:flex; flex-direction:column; }
+.khanga{ height:14px; background:
+   repeating-linear-gradient(135deg, var(--red) 0 10px, transparent 10px 20px),
+   repeating-linear-gradient(45deg, var(--ink) 0 10px, transparent 10px 20px),
+   var(--sun); }
+.khanga.thin{ height:8px; }
+.masthead{ background:var(--ink); color:var(--paper); padding:0 48px; height:92px; display:flex; align-items:center; justify-content:space-between; }
+.brand{ display:flex; align-items:baseline; gap:16px; }
+.brand h1{ font-family:'Archivo Black'; font-size:34px; }
+.brand .tag{ font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:#CBBFA8; }
+nav{ display:flex; gap:28px; font-size:13px; letter-spacing:.14em; text-transform:uppercase; }
+nav a{ color:var(--paper); text-decoration:none; padding:6px 0; border-bottom:3px solid transparent; }
+nav a.on{ border-color:var(--red); color:#fff; }
+.who{ font-family:'IBM Plex Mono'; font-size:12px; color:#CBBFA8; text-align:right; line-height:1.5; }
+.who b{ color:var(--paper); display:block; font-size:13px; }
+.frame{ padding:40px 48px 32px; flex:1; }
+.pagehead{ display:flex; justify-content:space-between; align-items:flex-end; border-bottom:3px solid var(--rule); padding-bottom:18px; }
+.pagehead h2{ font-family:'Archivo Black'; font-size:44px; line-height:1.02; text-transform:uppercase; }
+.pagehead .sw{ display:block; font-family:'Archivo'; font-weight:500; font-size:15px; letter-spacing:.24em; color:var(--red); text-transform:uppercase; margin-bottom:8px; }
+.pagehead .note{ max-width:330px; font-size:13px; color:var(--ink-60); border-left:3px solid var(--sun); padding-left:14px; }
+
+/* tally strip */
+.tally{ display:grid; grid-template-columns:repeat(4,1fr); border:2px solid var(--rule); margin-top:28px; }
+.tl{ padding:16px 22px; border-right:2px solid var(--rule); display:flex; align-items:baseline; justify-content:space-between; }
+.tl:last-child{ border-right:none; }
+.tl .k{ font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--ink-60); }
+.tl .v{ font-family:'IBM Plex Mono'; font-weight:600; font-size:30px; }
+.tl.red .v{ color:var(--red);} .tl.leaf .v{ color:var(--leaf);}
+
+.sec{ display:flex; align-items:baseline; gap:14px; margin:34px 0 14px; }
+.sec .no{ font-family:'IBM Plex Mono'; font-weight:600; font-size:14px; color:var(--red); }
+.sec h3{ font-size:15px; font-weight:600; letter-spacing:.2em; text-transform:uppercase; }
+.sec:after{ content:""; flex:1; border-bottom:1px solid var(--ink-30); transform:translateY(-4px); }
+
+/* Voucher card — each bank line is a paper voucher */
+.voucher{ border:2px solid var(--rule); margin-bottom:26px; background:var(--paper); }
+.v-head{ display:flex; justify-content:space-between; align-items:center; padding:16px 24px; border-bottom:2px solid var(--rule); }
+.v-amt{ font-family:'IBM Plex Mono'; font-weight:600; font-size:30px; }
+.v-amt .cur{ font-size:15px; color:var(--ink-60); margin-right:4px; }
+.v-amt.credit{ color:var(--leaf); }
+.v-meta{ font-family:'IBM Plex Mono'; font-size:12px; color:var(--ink-60); text-align:right; line-height:1.7; }
+.v-body{ display:grid; grid-template-columns: 1.35fr 1fr; }
+.v-nar{ padding:18px 24px; border-right:1px solid var(--ink-30); }
+.v-nar .k{ font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--ink-60); margin-bottom:6px; }
+.v-nar p{ font-family:'IBM Plex Mono'; font-size:13px; line-height:1.7; }
+.v-match{ padding:18px 24px; background:var(--paper-2); }
+.v-match .k{ font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--ink-60); margin-bottom:10px; display:flex; justify-content:space-between;}
+.kv{ display:flex; gap:10px; font-size:13.5px; margin-bottom:7px; }
+.kv .kk{ width:118px; color:var(--ink-60); font-size:12px; text-transform:uppercase; letter-spacing:.06em; padding-top:1px; }
+.kv .vv{ font-weight:600; } .kv .vv.mono{ font-family:'IBM Plex Mono'; font-weight:500; }
+.conf{ display:inline-block; font-family:'IBM Plex Mono'; font-size:11px; font-weight:600; letter-spacing:.1em;
+  border:2px solid currentColor; padding:3px 10px; transform:rotate(2deg); text-transform:uppercase; }
+.conf.hi{ color:var(--leaf);} .conf.md{ color:#8a6d1c;} .conf.lo{ color:var(--ink-60);}
+.v-foot{ display:flex; gap:12px; padding:14px 24px; border-top:2px solid var(--rule); align-items:center;}
+.btn{ font-family:'Archivo'; font-weight:600; font-size:13px; letter-spacing:.1em; text-transform:uppercase;
+  padding:11px 20px; border:2px solid var(--ink); background:var(--paper); color:var(--ink); cursor:pointer; }
+.btn.primary{ background:var(--ink); color:var(--sun); }
+.btn.primary:hover{ background:var(--red); border-color:var(--red); color:#fff; }
+.btn.ghost{ border-color:transparent; text-decoration:underline; text-underline-offset:4px; padding:11px 8px; }
+.v-foot .push{ margin-left:auto; font-size:12px; color:var(--ink-60); font-family:'IBM Plex Mono'; }
+.tagchip{ display:inline-block; font-family:'IBM Plex Mono'; font-size:11px; border:1.5px solid var(--ink); padding:2px 8px; margin-left:8px; }
+.foot{ margin-top:auto; padding:14px 48px; background:var(--ink); color:#CBBFA8; display:flex; justify-content:space-between; font-family:'IBM Plex Mono'; font-size:11.5px; letter-spacing:.08em;}
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="khanga"></div>
+  <header class="masthead">
+    <div class="brand"><h1>PETRA</h1><span class="tag">Daftari ya Wahisani · Donor &amp; Centre Ledger</span></div>
+    <nav><a href="#">Dashibodi</a><a href="#">Donors</a><a href="#">Ledger</a><a href="#">Pledges</a><a class="on" href="#">Reconcile</a><a href="#">Reports</a></nav>
+    <div class="who"><b>A. Mwakasege</b>Finance Officer</div>
+  </header>
+  <div class="khanga thin"></div>
+
+  <main class="frame">
+    <div class="pagehead">
+      <h2><span class="sw">Usuluhishi · Bank reconciliation</span>Match the Bank<br>to the Book</h2>
+      <p class="note">Every statement line finds its donor. One officer proposes the match, a second officer approves it — four eyes on every shilling.</p>
+    </div>
+
+    <div class="tally">
+      <div class="tl red"><span class="k">Unmatched</span><span class="v">311</span></div>
+      <div class="tl"><span class="k">Suggested</span><span class="v">2</span></div>
+      <div class="tl"><span class="k">Awaiting approval</span><span class="v">0</span></div>
+      <div class="tl leaf"><span class="k">Matched</span><span class="v">1</span></div>
+    </div>
+
+    <div class="sec"><span class="no">01</span><h3>Suggested matches · CRDB statement July</h3></div>
+
+    <!-- Voucher 1 -->
+    <div class="voucher">
+      <div class="v-head">
+        <div class="v-amt credit"><span class="cur">TZS</span>+150,000</div>
+        <div class="v-meta">3 JUL 2026 · REF FT26184BBB22\BNK<br>CRDB-statement-July.pdf · line 2</div>
+      </div>
+      <div class="v-body">
+        <div class="v-nar">
+          <div class="k">Bank narration</div>
+          <p>C2BMPESA DEPOSIT FROM 255748748469 TO ACC 0150XXXXXX PETRA ELDERLY HOME mchango N/A</p>
+          <div class="k" style="margin-top:14px;">Detected in narration</div>
+          <span class="tagchip" style="margin-left:0;">PHONE …748748469</span>
+        </div>
+        <div class="v-match">
+          <div class="k"><span>Proposed match</span><span class="conf md">Medium · 75%</span></div>
+          <div class="kv"><span class="kk">Rule</span><span class="vv">Phone found in narration</span></div>
+          <div class="kv"><span class="kk">Donor</span><span class="vv">Lockman LLC <span class="vv mono" style="font-weight:400;">· PETRA-D-787261</span></span></div>
+          <div class="kv"><span class="kk">Pledge</span><span class="vv mono">PETRA-PL-000001 · bal 400,000</span></div>
+          <div class="kv"><span class="kk">Why</span><span style="font-size:12.5px; color:var(--ink-60);">Phone belongs to this donor; they hold an open pledge covering this amount.</span></div>
+        </div>
+      </div>
+      <div class="v-foot">
+        <button class="btn primary">Confirm match</button>
+        <button class="btn">Manual match</button>
+        <button class="btn ghost">Anonymous</button>
+        <button class="btn ghost">Ignore</button>
+        <span class="push">VOUCHER 002 · AWAITS SECOND OFFICER AFTER CONFIRM</span>
+      </div>
+    </div>
+
+    <!-- Voucher 2 -->
+    <div class="voucher">
+      <div class="v-head">
+        <div class="v-amt credit"><span class="cur">TZS</span>+1,200,000</div>
+        <div class="v-meta">4 JUL 2026 · REF FT26185CCC33\BNK<br>CRDB-statement-July.pdf · line 3</div>
+      </div>
+      <div class="v-body">
+        <div class="v-nar">
+          <div class="k">Bank narration</div>
+          <p>FUNDS TRANSFER FROM KIRK MOEN REF:19c0dd44ee55ff66 SIMAPP FT FROM KIRK MOEN TO PETRA ELDERLY HOME ahadi yangu N/A</p>
+          <div class="k" style="margin-top:14px;">Detected in narration</div>
+          <span class="tagchip" style="margin-left:0;">NAME “KIRK MOEN”</span>
+        </div>
+        <div class="v-match">
+          <div class="k"><span>Proposed match</span><span class="conf lo">Low · 55%</span></div>
+          <div class="kv"><span class="kk">Rule</span><span class="vv">Payer name resembles donor</span></div>
+          <div class="kv"><span class="kk">Donor</span><span class="vv">Kirk Moen <span class="vv mono" style="font-weight:400;">· PETRA-D-214918</span></span></div>
+          <div class="kv"><span class="kk">Pledge</span><span class="vv mono">PETRA-PL-000002 · bal 1,200,000</span></div>
+          <div class="kv"><span class="kk">Why</span><span style="font-size:12.5px; color:var(--ink-60);">Name is a 100% match; amount equals the pledge balance. Confirm with care — low-rule match.</span></div>
+        </div>
+      </div>
+      <div class="v-foot">
+        <button class="btn primary">Confirm match</button>
+        <button class="btn">Manual match</button>
+        <button class="btn ghost">Anonymous</button>
+        <button class="btn ghost">Ignore</button>
+        <span class="push">VOUCHER 003</span>
+      </div>
+    </div>
+
+    <!-- Voucher 3 unmatched -->
+    <div class="voucher" style="border-style:dashed;">
+      <div class="v-head" style="border-bottom-style:dashed;">
+        <div class="v-amt credit"><span class="cur">TZS</span>+1,100,000</div>
+        <div class="v-meta">1 JAN 2026 · REF FT26002P2HL3\KJT<br>TUSIIME HOLDING01.pdf · line 1</div>
+      </div>
+      <div class="v-body">
+        <div class="v-nar" style="border-right:none;">
+          <div class="k">Bank narration</div>
+          <p>FUNDS TRANSFER FROM SAID SALUM MATOPE REF:19b79ec3db80389a SIMAPP FT — SCHOOL FEES FOR LUQMAN SAID MATOPE .P3. N/A</p>
+        </div>
+        <div class="v-match" style="display:flex; align-items:center; justify-content:center;">
+          <span class="conf lo" style="transform:rotate(-2deg); font-size:13px; padding:8px 16px;">No match found · Hakuna</span>
+        </div>
+      </div>
+      <div class="v-foot" style="border-top-style:dashed;">
+        <button class="btn">Manual match</button>
+        <button class="btn ghost">Anonymous</button>
+        <button class="btn ghost">Ignore</button>
+        <span class="push">VOUCHER 001</span>
+      </div>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <span>PETRA ELDERLY CENTRE · USULUHISHI / RECONCILIATION</span>
+    <span>MAKER PROPOSES · CHECKER APPROVES</span>
+    <span>PAGE 05</span>
+  </footer>
+  <div class="khanga"></div>
+</div>
+</body>
+</html>

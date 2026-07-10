@@ -9,7 +9,7 @@ defineProps({
     <button
         :type="type"
         :disabled="loading || $attrs.disabled"
-        class="inline-flex items-center justify-center gap-2 rounded-md bg-brand-700 px-3.5 py-2 text-sm font-medium text-white shadow-card transition hover:bg-brand-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 active:bg-brand-900 disabled:cursor-not-allowed disabled:opacity-50"
+        class="inline-flex items-center justify-center gap-2 rounded-lg border border-brand-700 bg-btn-pri px-4 py-2 text-sm font-semibold text-white shadow-btn-pri transition hover:bg-btn-pri-hover active:translate-y-px disabled:cursor-not-allowed disabled:border-transparent disabled:bg-none disabled:bg-neutral-100 disabled:text-neutral-300 disabled:shadow-none"
     >
         <svg
             v-if="loading"

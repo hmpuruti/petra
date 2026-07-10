@@ -7,7 +7,7 @@ defineProps({
 <template>
     <button
         :type="type"
-        class="inline-flex items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium text-brand-700 transition hover:bg-brand-50 hover:text-brand-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 active:bg-brand-100 disabled:cursor-not-allowed disabled:opacity-50"
+        class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand-50 px-3 py-1.5 text-sm font-semibold text-brand-700 transition hover:bg-brand-100 active:translate-y-px active:bg-brand-200 disabled:cursor-not-allowed disabled:bg-neutral-50 disabled:text-neutral-300"
     >
         <slot />
     </button>

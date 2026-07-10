@@ -16,16 +16,16 @@ defineProps({
             <template v-for="(link, i) in links" :key="i">
                 <span
                     v-if="!link.url"
-                    class="select-none rounded-md px-3 py-1.5 text-sm text-neutral-300"
+                    class="select-none rounded-lg px-3 py-1.5 text-[13px] text-neutral-300"
                     v-html="link.label"
                 />
                 <Link
                     v-else
                     :href="link.url"
-                    class="rounded-md border px-3 py-1.5 text-sm tabular-nums transition"
+                    class="rounded-lg px-3 py-1.5 text-[13px] tabular-nums transition"
                     :class="link.active
-                        ? 'border-brand-700 bg-brand-700 font-medium text-white'
-                        : 'border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900'"
+                        ? 'bg-brand-600 font-semibold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.15)]'
+                        : 'text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900'"
                     v-html="link.label"
                 />
             </template>

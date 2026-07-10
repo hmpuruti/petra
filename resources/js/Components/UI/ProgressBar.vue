@@ -9,18 +9,18 @@ const props = defineProps({
 const width = computed(() => `${Math.max(0, Math.min(100, props.percent))}%`);
 
 const barClass = computed(() => ({
-    brand: 'bg-brand-600',
+    brand: 'bg-gradient-to-r from-brand-500 to-brand-600',
     emerald: 'bg-success-500',
     amber: 'bg-warning-500',
     red: 'bg-danger-500',
     blue: 'bg-info-500',
-    clay: 'bg-clay-500',
-}[props.color] || 'bg-brand-600'));
+    clay: 'bg-warning-500',
+}[props.color] || 'bg-gradient-to-r from-brand-500 to-brand-600'));
 </script>
 
 <template>
     <div
-        class="h-1.5 w-full overflow-hidden rounded-full bg-neutral-200"
+        class="h-1.5 w-full overflow-hidden rounded-full bg-neutral-100"
         role="progressbar"
         :aria-valuenow="Math.round(percent)"
         aria-valuemin="0"

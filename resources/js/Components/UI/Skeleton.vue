@@ -9,7 +9,7 @@ defineProps({
         <div
             v-for="i in lines"
             :key="i"
-            class="h-4 rounded bg-neutral-200"
+            class="h-4 rounded-md bg-neutral-100"
             :class="i === lines ? 'w-2/3' : 'w-full'"
         />
     </div>

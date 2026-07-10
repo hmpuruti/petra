@@ -23,15 +23,15 @@ const ariaSort = computed(() => (active.value ? (props.dir === 'asc' ? 'ascendin
 
 <template>
     <th
-        class="sticky top-16 z-10 bg-neutral-50 px-4 py-3"
+        class="sticky top-16 z-10 bg-neutral-25 px-4 py-2.5"
         :class="align === 'right' ? 'text-right' : 'text-left'"
         :aria-sort="ariaSort"
     >
         <button
             type="button"
-            class="group inline-flex items-center gap-1 text-xs font-medium uppercase tracking-wider transition-colors"
+            class="group inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.06em] transition-colors"
             :class="[
-                active ? 'text-neutral-900' : 'text-neutral-500 hover:text-neutral-800',
+                active ? 'text-brand-700' : 'text-neutral-400 hover:text-neutral-600',
                 align === 'right' ? 'flex-row-reverse' : '',
             ]"
             @click="emit('sort', field, nextDir)"

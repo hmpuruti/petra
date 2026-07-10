@@ -31,16 +31,16 @@ const close = () => {
         @close="close"
     >
         <div class="px-6 py-4">
-            <div class="text-lg font-medium text-neutral-900">
+            <div class="text-[15.5px] font-bold text-neutral-900">
                 <slot name="title" />
             </div>
 
-            <div class="mt-4 text-sm text-neutral-600">
+            <div class="mt-3 text-[13px] leading-relaxed text-neutral-500">
                 <slot name="content" />
             </div>
         </div>
 
-        <div class="flex flex-row justify-end px-6 py-4 bg-neutral-100 text-end">
+        <div class="flex flex-row justify-end gap-2.5 border-t border-neutral-100 bg-neutral-25 px-6 py-4 text-end">
             <slot name="footer" />
         </div>
     </Modal>

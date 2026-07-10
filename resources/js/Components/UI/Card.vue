@@ -5,7 +5,7 @@ defineProps({
 </script>
 
 <template>
-    <div class="rounded-lg border border-neutral-200 bg-white shadow-card">
+    <div class="rounded-[10px] border border-neutral-150 bg-white shadow-card">
         <div
             v-if="title || $slots.header"
             class="flex items-center justify-between border-b border-neutral-100 px-5 py-3.5"

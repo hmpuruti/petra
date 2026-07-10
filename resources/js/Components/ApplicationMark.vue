@@ -1,14 +1,21 @@
 <template>
     <!--
-        Petra mark: a sheltering arc over a warm disc — care over a person.
-        Pine + clay, geometry only, no gradients.
+        Petra mark: a sheltering arc over a disc — care over a person —
+        set on the Meridian gradient tile. Glyph geometry unchanged.
     -->
     <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+            <linearGradient id="petra-mark-tile" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#2E60D6" />
+                <stop offset="1" stop-color="#2153CC" />
+            </linearGradient>
+        </defs>
+        <rect x="1" y="1" width="46" height="46" rx="11" fill="url(#petra-mark-tile)" stroke="#1B44AC" stroke-width="1" />
         <path
-            d="M6 30C6 19.507 14.507 11 25 11h1c9.389 0 17 7.611 17 17v1a3 3 0 0 1-3 3h-2.5a3 3 0 0 1-3-3v-.5C34.5 23.253 29.747 18.5 24 18.5S13.5 23.253 13.5 29v.5a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v.5z"
-            fill="currentColor"
-            class="text-brand-700"
+            d="M9 30.5C9 21.94 15.94 15 24.5 15S40 21.94 40 30.5v.5a2.5 2.5 0 0 1-2.5 2.5h-2a2.5 2.5 0 0 1-2.5-2.5v-.4c0-4.75-3.85-8.6-8.6-8.6s-8.6 3.85-8.6 8.6v.4A2.5 2.5 0 0 1 13.3 33.5h-2A2.5 2.5 0 0 1 8.8 31v-.5z"
+            fill="#FFFFFF"
+            transform="translate(-0.4 0)"
         />
-        <circle cx="24" cy="33" r="5.5" fill="#C17643" />
+        <circle cx="24.1" cy="35.5" r="4.2" fill="#BFD3FC" />
     </svg>
 </template>

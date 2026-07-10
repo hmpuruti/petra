@@ -13,28 +13,28 @@ const props = defineProps({
 
 const styles = {
     // Positive
-    emerald: 'bg-success-50 text-success-700 ring-success-500/25',
-    green: 'bg-success-50 text-success-700 ring-success-500/25',
-    teal: 'bg-success-50 text-success-700 ring-success-500/25',
+    emerald: 'bg-success-50 text-success-600',
+    green: 'bg-success-50 text-success-600',
+    teal: 'bg-success-50 text-success-600',
     // Attention
-    amber: 'bg-warning-50 text-warning-700 ring-warning-500/30',
-    orange: 'bg-warning-50 text-warning-700 ring-warning-500/30',
-    yellow: 'bg-warning-50 text-warning-700 ring-warning-500/30',
+    amber: 'bg-warning-50 text-warning-600',
+    orange: 'bg-warning-50 text-warning-600',
+    yellow: 'bg-warning-50 text-warning-600',
     // Problem
-    red: 'bg-danger-50 text-danger-700 ring-danger-500/25',
-    pink: 'bg-danger-50 text-danger-700 ring-danger-500/25',
+    red: 'bg-danger-50 text-danger-600',
+    pink: 'bg-danger-50 text-danger-600',
     // Informational
-    blue: 'bg-info-50 text-info-700 ring-info-500/25',
-    cyan: 'bg-info-50 text-info-700 ring-info-500/25',
-    sky: 'bg-info-50 text-info-700 ring-info-500/25',
-    indigo: 'bg-info-50 text-info-700 ring-info-500/25',
-    // Emphasis (kept quiet: clay)
-    violet: 'bg-clay-50 text-clay-800 ring-clay-500/25',
-    purple: 'bg-clay-50 text-clay-800 ring-clay-500/25',
+    blue: 'bg-info-50 text-info-700',
+    cyan: 'bg-info-50 text-info-700',
+    sky: 'bg-info-50 text-info-700',
+    indigo: 'bg-info-50 text-info-700',
+    // Emphasis
+    violet: 'bg-brand-50 text-brand-700',
+    purple: 'bg-brand-50 text-brand-700',
     // Idle
-    slate: 'bg-neutral-100 text-neutral-600 ring-neutral-400/25',
-    gray: 'bg-neutral-100 text-neutral-600 ring-neutral-400/25',
-    'blue-grey': 'bg-neutral-100 text-neutral-600 ring-neutral-400/25',
+    slate: 'bg-neutral-50 text-neutral-500',
+    gray: 'bg-neutral-50 text-neutral-500',
+    'blue-grey': 'bg-neutral-50 text-neutral-500',
 };
 
 const cls = computed(() => styles[props.color] || styles.slate);
@@ -42,9 +42,10 @@ const cls = computed(() => styles[props.color] || styles.slate);
 
 <template>
     <span
-        class="inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset"
+        class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-[3px] text-[11.5px] font-semibold"
         :class="cls"
     >
+        <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-current" aria-hidden="true" />
         <slot>{{ label }}</slot>
     </span>
 </template>

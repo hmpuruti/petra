@@ -73,7 +73,7 @@ const isActive = (match) => route().current(match);
         <div v-for="(group, gi) in groups" :key="gi">
             <p
                 v-if="group.label"
-                class="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-brand-200/60"
+                class="px-3 pb-1 text-[10.5px] font-semibold uppercase tracking-[0.07em] text-neutral-300"
             >
                 {{ group.label }}
             </p>
@@ -81,16 +81,21 @@ const isActive = (match) => route().current(match);
                 <li v-for="item in group.items" :key="item.route">
                     <Link
                         :href="route(item.route)"
-                        class="group flex items-center gap-2.5 rounded-md px-3 py-1.5 text-sm transition-colors"
+                        class="group relative flex items-center gap-2.5 rounded-[7px] px-3 py-1.5 text-[13.5px] transition-colors"
                         :class="isActive(item.match)
-                            ? 'bg-brand-800 text-white font-medium'
-                            : 'text-brand-100/80 hover:bg-brand-900 hover:text-white'"
+                            ? 'bg-brand-50 font-semibold text-brand-700'
+                            : 'font-medium text-neutral-600 hover:bg-neutral-25 hover:text-neutral-800'"
                         :aria-current="isActive(item.match) ? 'page' : undefined"
                     >
+                        <span
+                            v-if="isActive(item.match)"
+                            class="absolute -left-3 bottom-[7px] top-[7px] w-[3px] rounded-r-[3px] bg-brand-600"
+                            aria-hidden="true"
+                        />
                         <Icon
                             :name="item.icon"
                             size="md"
-                            :class="isActive(item.match) ? 'text-clay-400' : 'text-brand-300/60 group-hover:text-brand-200'"
+                            :class="isActive(item.match) ? 'text-brand-600' : 'text-neutral-300 group-hover:text-neutral-500'"
                         />
                         {{ item.label }}
                     </Link>

@@ -71,7 +71,7 @@ const logout = () => router.post(route('logout'));
 </script>
 
 <template>
-    <div class="min-h-screen bg-neutral-100">
+    <div class="min-h-screen bg-neutral-25">
         <Head :title="title" />
         <Toast />
 
@@ -84,7 +84,7 @@ const logout = () => router.post(route('logout'));
         >
             <div
                 v-if="sidebarOpen"
-                class="fixed inset-0 z-30 bg-neutral-950/50 lg:hidden"
+                class="fixed inset-0 z-30 bg-neutral-900/45 lg:hidden"
                 aria-hidden="true"
                 @click="sidebarOpen = false"
             />
@@ -92,17 +92,20 @@ const logout = () => router.post(route('logout'));
 
         <!-- Sidebar -->
         <aside
-            class="fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-brand-950 transition-transform duration-150 lg:translate-x-0"
+            class="fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-neutral-150 bg-white transition-transform duration-150 lg:translate-x-0"
             :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
         >
-            <div class="flex h-16 shrink-0 items-center justify-between border-b border-brand-900 px-5">
+            <div class="flex h-16 shrink-0 items-center justify-between px-5">
                 <Link :href="route('dashboard')" class="flex items-center gap-2.5">
-                    <ApplicationMark class="h-8 w-8 !text-brand-300" />
-                    <span class="font-display text-xl font-semibold tracking-tight text-white">Petra</span>
+                    <ApplicationMark class="h-9 w-9 shrink-0" />
+                    <span class="block">
+                        <span class="block text-[15px] font-bold leading-tight tracking-tight text-neutral-900">Petra</span>
+                        <span class="block text-[10.5px] leading-tight text-neutral-400">Donor &amp; Centre Management</span>
+                    </span>
                 </Link>
                 <button
                     type="button"
-                    class="rounded p-1 text-brand-300 hover:text-white lg:hidden"
+                    class="rounded p-1 text-neutral-400 hover:text-neutral-600 lg:hidden"
                     aria-label="Close menu"
                     @click="sidebarOpen = false"
                 >
@@ -112,19 +115,20 @@ const logout = () => router.post(route('logout'));
 
             <SidebarNav />
 
-            <div class="shrink-0 border-t border-brand-900 p-4">
-                <p class="text-xs text-brand-300/70">Petra Elderly Centre</p>
-                <p class="mt-0.5 text-[11px] text-brand-400/50">Donor &amp; Centre Management</p>
+            <div class="shrink-0 border-t border-neutral-100 p-4">
+                <p class="text-xs font-medium text-neutral-500">Petra Elderly Centre</p>
+                <p class="mt-0.5 text-[11px] text-neutral-300">Donor &amp; Centre Management</p>
             </div>
         </aside>
 
         <!-- Main column -->
         <div class="flex min-h-screen flex-col lg:pl-64">
             <!-- Topbar -->
-            <header class="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-4 border-b border-neutral-200 bg-white px-4 sm:px-6">
+            <header class="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-4 border-b border-neutral-150 bg-white px-4 sm:px-6">
+                <div class="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-brand-600 via-brand-400/70 to-transparent" aria-hidden="true" />
                 <button
                     type="button"
-                    class="rounded-md p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-700 lg:hidden"
+                    class="rounded-lg p-1.5 text-neutral-400 hover:bg-neutral-50 hover:text-neutral-600 lg:hidden"
                     aria-label="Open menu"
                     @click="sidebarOpen = true"
                 >
@@ -159,8 +163,12 @@ const logout = () => router.post(route('logout'));
                             type="search"
                             :placeholder="t('donors.search.placeholder')"
                             :aria-label="t('common.actions.search')"
-                            class="w-72 rounded-md border-neutral-200 bg-neutral-50 py-1.5 pl-9 pr-3 text-sm placeholder:text-neutral-400 focus:border-brand-500 focus:bg-white focus:ring-brand-500"
+                            class="w-72 rounded-lg border-neutral-200 bg-white py-1.5 pl-9 pr-10 text-[13px] shadow-[inset_0_1px_2px_rgb(13_21_38/0.03)] placeholder:text-neutral-400 transition hover:border-neutral-300 focus:border-brand-600 focus:shadow-ring focus:outline-none focus:ring-0"
                         />
+                        <span
+                            class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rounded-[5px] border border-b-2 border-neutral-200 bg-white px-1.5 text-[10.5px] font-semibold text-neutral-500"
+                            aria-hidden="true"
+                        >⌘K</span>
                     </form>
 
                     <!-- User -->
@@ -168,15 +176,15 @@ const logout = () => router.post(route('logout'));
                         <template #trigger>
                             <button
                                 type="button"
-                                class="flex items-center gap-2.5 rounded-md px-2 py-1.5 text-left hover:bg-neutral-100 transition"
+                                class="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition hover:bg-neutral-50"
                             >
                                 <span
-                                    class="flex h-8 w-8 items-center justify-center rounded-full bg-brand-700 text-sm font-semibold text-white"
+                                    class="flex h-8 w-8 items-center justify-center rounded-full bg-brand-100 text-sm font-semibold text-brand-800"
                                 >
                                     {{ (user?.name ?? '?').slice(0, 1) }}
                                 </span>
                                 <span class="hidden sm:block">
-                                    <span class="block text-sm font-medium leading-tight text-neutral-800">{{ user?.name }}</span>
+                                    <span class="block text-sm font-semibold leading-tight text-neutral-800">{{ user?.name }}</span>
                                     <span class="block text-xs leading-tight text-neutral-500">{{ role?.label }}</span>
                                 </span>
                                 <Icon name="chevron-down" size="sm" class="hidden text-neutral-400 sm:block" />

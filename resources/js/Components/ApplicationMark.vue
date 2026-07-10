@@ -1,9 +1,9 @@
 <template>
-    <!--
-        Petra mark: a sheltering arc over a disc — care over a person —
-        set on the Meridian gradient tile. Glyph geometry unchanged.
-    -->
     <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!--
+            Petra mark: a sheltering arc over a disc — care over a person —
+            set on the Meridian gradient tile. Glyph geometry unchanged.
+        -->
         <defs>
             <linearGradient id="petra-mark-tile" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0" stop-color="#2E60D6" />

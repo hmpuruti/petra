@@ -6,12 +6,12 @@ defineProps({
 </script>
 
 <template>
-    <div class="sm:flex sm:items-center sm:justify-between gap-4">
+    <div class="gap-4 sm:flex sm:items-end sm:justify-between">
         <div class="min-w-0">
-            <h1 class="text-2xl font-semibold text-gray-900 truncate">{{ title }}</h1>
-            <p v-if="subtitle" class="mt-1 text-sm text-gray-500">{{ subtitle }}</p>
+            <h1 class="truncate font-display text-display font-semibold text-neutral-900">{{ title }}</h1>
+            <p v-if="subtitle" class="mt-1 text-sm text-neutral-500">{{ subtitle }}</p>
         </div>
-        <div v-if="$slots.actions" class="mt-4 sm:mt-0 flex items-center gap-2 shrink-0">
+        <div v-if="$slots.actions" class="mt-4 flex shrink-0 items-center gap-2 sm:mt-0">
             <slot name="actions" />
         </div>
     </div>

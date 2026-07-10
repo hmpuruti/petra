@@ -1,27 +1,40 @@
 <script setup>
 import { computed } from 'vue';
 
+/**
+ * Status pill. Enum color() names (Tailwind families) map onto the Petra
+ * semantic families so every status reads consistently: greens = positive,
+ * ambers = attention, reds = problem, blues = informational, neutrals = idle.
+ */
 const props = defineProps({
     color: { type: String, default: 'slate' },
     label: { type: String, default: '' },
 });
 
-// Full literal class strings so Tailwind keeps them in the build.
 const styles = {
-    slate: 'bg-slate-50 text-slate-700 ring-slate-600/20',
-    gray: 'bg-gray-100 text-gray-700 ring-gray-500/20',
-    red: 'bg-red-50 text-red-700 ring-red-600/20',
-    orange: 'bg-orange-50 text-orange-800 ring-orange-600/20',
-    amber: 'bg-amber-50 text-amber-800 ring-amber-600/20',
-    green: 'bg-green-50 text-green-700 ring-green-600/20',
-    emerald: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
-    teal: 'bg-teal-50 text-teal-700 ring-teal-600/20',
-    cyan: 'bg-cyan-50 text-cyan-700 ring-cyan-600/20',
-    blue: 'bg-blue-50 text-blue-700 ring-blue-600/20',
-    indigo: 'bg-indigo-50 text-indigo-700 ring-indigo-600/20',
-    violet: 'bg-violet-50 text-violet-700 ring-violet-600/20',
-    purple: 'bg-purple-50 text-purple-700 ring-purple-600/20',
-    pink: 'bg-pink-50 text-pink-700 ring-pink-600/20',
+    // Positive
+    emerald: 'bg-success-50 text-success-700 ring-success-500/25',
+    green: 'bg-success-50 text-success-700 ring-success-500/25',
+    teal: 'bg-success-50 text-success-700 ring-success-500/25',
+    // Attention
+    amber: 'bg-warning-50 text-warning-700 ring-warning-500/30',
+    orange: 'bg-warning-50 text-warning-700 ring-warning-500/30',
+    yellow: 'bg-warning-50 text-warning-700 ring-warning-500/30',
+    // Problem
+    red: 'bg-danger-50 text-danger-700 ring-danger-500/25',
+    pink: 'bg-danger-50 text-danger-700 ring-danger-500/25',
+    // Informational
+    blue: 'bg-info-50 text-info-700 ring-info-500/25',
+    cyan: 'bg-info-50 text-info-700 ring-info-500/25',
+    sky: 'bg-info-50 text-info-700 ring-info-500/25',
+    indigo: 'bg-info-50 text-info-700 ring-info-500/25',
+    // Emphasis (kept quiet: clay)
+    violet: 'bg-clay-50 text-clay-800 ring-clay-500/25',
+    purple: 'bg-clay-50 text-clay-800 ring-clay-500/25',
+    // Idle
+    slate: 'bg-neutral-100 text-neutral-600 ring-neutral-400/25',
+    gray: 'bg-neutral-100 text-neutral-600 ring-neutral-400/25',
+    'blue-grey': 'bg-neutral-100 text-neutral-600 ring-neutral-400/25',
 };
 
 const cls = computed(() => styles[props.color] || styles.slate);
@@ -29,7 +42,7 @@ const cls = computed(() => styles[props.color] || styles.slate);
 
 <template>
     <span
-        class="inline-flex items-center gap-x-1 rounded-md px-2 py-0.5 text-xs font-medium ring-1 ring-inset"
+        class="inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset"
         :class="cls"
     >
         <slot>{{ label }}</slot>

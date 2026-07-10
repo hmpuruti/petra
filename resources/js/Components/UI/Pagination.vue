@@ -8,27 +8,27 @@ defineProps({
 </script>
 
 <template>
-    <div v-if="links.length > 3" class="flex flex-wrap items-center justify-between gap-2 mt-4">
-        <p v-if="meta" class="text-xs text-gray-500">
+    <div v-if="links.length > 3" class="mt-4 flex flex-wrap items-center justify-between gap-2">
+        <p v-if="meta" class="text-xs tabular-nums text-neutral-500">
             {{ meta.from ?? 0 }}–{{ meta.to ?? 0 }} / {{ meta.total }}
         </p>
-        <div class="flex flex-wrap gap-1">
+        <nav class="flex flex-wrap gap-1" aria-label="Pagination">
             <template v-for="(link, i) in links" :key="i">
                 <span
                     v-if="!link.url"
-                    class="px-3 py-1.5 text-sm text-gray-300 select-none"
+                    class="select-none rounded-md px-3 py-1.5 text-sm text-neutral-300"
                     v-html="link.label"
                 />
                 <Link
                     v-else
                     :href="link.url"
-                    class="px-3 py-1.5 text-sm rounded-md border transition"
+                    class="rounded-md border px-3 py-1.5 text-sm tabular-nums transition"
                     :class="link.active
-                        ? 'bg-brand-600 border-brand-600 text-white'
-                        : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'"
+                        ? 'border-brand-700 bg-brand-700 font-medium text-white'
+                        : 'border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900'"
                     v-html="link.label"
                 />
             </template>
-        </div>
+        </nav>
     </div>
 </template>

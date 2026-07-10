@@ -10,15 +10,22 @@ const width = computed(() => `${Math.max(0, Math.min(100, props.percent))}%`);
 
 const barClass = computed(() => ({
     brand: 'bg-brand-600',
-    emerald: 'bg-emerald-600',
-    amber: 'bg-amber-500',
-    red: 'bg-red-600',
-    blue: 'bg-blue-600',
+    emerald: 'bg-success-500',
+    amber: 'bg-warning-500',
+    red: 'bg-danger-500',
+    blue: 'bg-info-500',
+    clay: 'bg-clay-500',
 }[props.color] || 'bg-brand-600'));
 </script>
 
 <template>
-    <div class="w-full bg-gray-100 rounded-full h-2 overflow-hidden">
-        <div class="h-2 rounded-full transition-all" :class="barClass" :style="{ width }" />
+    <div
+        class="h-1.5 w-full overflow-hidden rounded-full bg-neutral-200"
+        role="progressbar"
+        :aria-valuenow="Math.round(percent)"
+        aria-valuemin="0"
+        aria-valuemax="100"
+    >
+        <div class="h-full rounded-full transition-all" :class="barClass" :style="{ width }" />
     </div>
 </template>

@@ -101,7 +101,7 @@ const totalsMatch = (a, b) => a !== null && b !== null && Math.abs(Number(a) - N
                 </h3>
                 <select
                     v-model="status"
-                    class="rounded-md border-neutral-300 focus:border-brand-500 focus:ring-brand-500 text-sm"
+                    class="rounded-lg border-neutral-200 focus:border-brand-600 focus:shadow-ring focus:outline-none focus:ring-0 text-sm"
                     @change="apply"
                 >
                     <option value="">{{ t('common.labels.status') }}</option>
@@ -109,9 +109,9 @@ const totalsMatch = (a, b) => a !== null && b !== null && Math.abs(Number(a) - N
                 </select>
             </div>
 
-            <div class="mt-3 rounded-lg border border-neutral-200 bg-white shadow-card overflow-x-auto">
-                <table class="min-w-full divide-y divide-neutral-200">
-                    <thead class="bg-neutral-50">
+            <div class="mt-3 rounded-[10px] border border-neutral-150 bg-white shadow-card overflow-x-auto">
+                <table class="min-w-full divide-y divide-neutral-150">
+                    <thead class="bg-neutral-25">
                         <tr class="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
                             <th class="sticky top-16 z-10 bg-neutral-50 px-3 py-3">{{ t('bank.lines.row') }}</th>
                             <th class="sticky top-16 z-10 bg-neutral-50 px-3 py-3">{{ t('bank.lines.date') }}</th>

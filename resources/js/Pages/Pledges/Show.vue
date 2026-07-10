@@ -107,7 +107,7 @@ const submitWriteOff = () => {
                     <!-- Schedule -->
                     <Card :title="t('pledges.schedule.title')">
                         <EmptyState v-if="pledge.schedules.length === 0" :title="t('pledges.schedule.empty')" />
-                        <table v-else class="min-w-full divide-y divide-neutral-200">
+                        <table v-else class="min-w-full divide-y divide-neutral-150">
                             <thead>
                                 <tr class="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
                                     <th class="py-2 pr-4">{{ t('pledges.schedule.installment_no') }}</th>
@@ -132,7 +132,7 @@ const submitWriteOff = () => {
                     <!-- Payments -->
                     <Card :title="t('donations.ledger.title')">
                         <EmptyState v-if="pledge.donations.length === 0" :title="t('donations.ledger.empty')" />
-                        <table v-else class="min-w-full divide-y divide-neutral-200">
+                        <table v-else class="min-w-full divide-y divide-neutral-150">
                             <thead>
                                 <tr class="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
                                     <th class="py-2 pr-4">{{ t('donations.ledger.fields.donation_code') }}</th>

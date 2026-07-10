@@ -35,7 +35,7 @@ const apply = () => {
 };
 watch(search, debounce(apply, 350));
 
-const selectClass = 'rounded-md border-neutral-300 focus:border-brand-500 focus:ring-brand-500 text-sm';
+const selectClass = 'rounded-lg border-neutral-200 focus:border-brand-600 focus:shadow-ring focus:outline-none focus:ring-0 text-sm';
 const money = (v, c) => `${c ?? 'TZS'} ` + Number(v ?? 0).toLocaleString();
 </script>
 
@@ -62,7 +62,7 @@ const money = (v, c) => `${c ?? 'TZS'} ` + Number(v ?? 0).toLocaleString();
                     v-model="search"
                     type="search"
                     :placeholder="t('common.actions.search') + '…'"
-                    class="w-64 rounded-md border-neutral-300 focus:border-brand-500 focus:ring-brand-500 text-sm"
+                    class="w-64 rounded-lg border-neutral-200 focus:border-brand-600 focus:shadow-ring focus:outline-none focus:ring-0 text-sm"
                 />
                 <select v-model="status" :class="selectClass" @change="apply">
                     <option value="">{{ t('common.labels.status') }}</option>
@@ -78,7 +78,7 @@ const money = (v, c) => `${c ?? 'TZS'} ` + Number(v ?? 0).toLocaleString();
                 <div
                     v-for="c in campaigns.data"
                     :key="c.id"
-                    class="rounded-lg border border-neutral-200 bg-white shadow-card p-5 hover:shadow-raised transition-shadow cursor-pointer"
+                    class="rounded-[10px] border border-neutral-150 bg-white shadow-card p-5 hover:shadow-raised transition-shadow cursor-pointer"
                     @click="router.visit(route('campaigns.show', c.id))"
                 >
                     <div class="flex items-start justify-between gap-2">

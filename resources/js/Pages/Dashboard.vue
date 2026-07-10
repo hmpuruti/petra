@@ -51,17 +51,17 @@ const opsStats = computed(() => [
 
 const chartOptions = computed(() => ({
     chart: { toolbar: { show: false }, fontFamily: 'inherit', animations: { speed: 200 } },
-    colors: ['#346a53'],
+    colors: ['#2153CC'],
     plotOptions: { bar: { borderRadius: 3, columnWidth: '55%' } },
     dataLabels: { enabled: false },
-    xaxis: { categories: props.trend.categories, labels: { style: { colors: '#7b766d' } }, axisBorder: { show: false }, axisTicks: { show: false } },
+    xaxis: { categories: props.trend.categories, labels: { style: { colors: '#7C8AA0' } }, axisBorder: { show: false }, axisTicks: { show: false } },
     yaxis: {
         labels: {
-            style: { colors: '#7b766d' },
+            style: { colors: '#7C8AA0' },
             formatter: (v) => (v >= 1_000_000 ? (v / 1_000_000).toFixed(1) + 'M' : v >= 1_000 ? (v / 1_000).toFixed(0) + 'k' : v),
         },
     },
-    grid: { borderColor: '#f3f1ee' },
+    grid: { borderColor: '#E7ECF2' },
     tooltip: { y: { formatter: (v) => 'TZS ' + Number(v).toLocaleString() } },
 }));
 
@@ -73,7 +73,7 @@ const chartSeries = computed(() => [{ name: 'TZS', data: props.trend.totals }]);
         <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
             <div class="sm:flex sm:items-end sm:justify-between">
                 <div>
-                    <h1 class="font-display text-display font-semibold text-neutral-900">
+                    <h1 class="text-title font-bold text-neutral-900">
                         {{ t('reports.dashboard.welcome', { name: firstName }) }}
                     </h1>
                     <p v-if="role" class="mt-1 text-sm text-neutral-500">{{ role.label }} · Petra Elderly Centre</p>
@@ -89,23 +89,27 @@ const chartSeries = computed(() => [{ name: 'TZS', data: props.trend.totals }]);
             <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
                 <!-- Hero: the one figure that matters -->
                 <div class="lg:col-span-2">
-                    <div class="rounded-lg border border-neutral-200 bg-white shadow-card">
-                        <div class="px-6 pt-6">
-                            <p class="text-sm text-neutral-500">{{ t('reports.dashboard.received_this_year') }}</p>
-                            <p class="mt-1 font-display text-4xl font-semibold tabular-nums tracking-tight text-brand-800">
-                                {{ money(stats.received_this_year) }}
-                            </p>
+                    <div class="relative overflow-hidden rounded-[10px] border border-brand-700 bg-gradient-to-b from-[#2A5BD2] to-[#1E4CBE] px-6 py-6 text-white shadow-raised">
+                        <div
+                            class="pointer-events-none absolute inset-0 [background-image:radial-gradient(rgb(255_255_255/0.16)_1px,transparent_1.3px)] [background-size:14px_14px] [mask-image:linear-gradient(100deg,transparent_52%,#000_92%)]"
+                            aria-hidden="true"
+                        />
+                        <p class="text-sm font-medium text-brand-200">{{ t('reports.dashboard.received_this_year') }}</p>
+                        <p class="mt-1 text-4xl font-bold tabular-nums tracking-tight">
+                            {{ money(stats.received_this_year) }}
+                        </p>
 
-                            <!-- Supporting giving figures: inline, quiet, divided -->
-                            <dl class="mt-5 flex flex-wrap divide-x divide-neutral-200 border-t border-neutral-100 pt-4">
-                                <div v-for="(s, i) in givingStats" :key="s.key" :class="i === 0 ? 'pr-6' : 'px-6'">
-                                    <dt class="text-xs text-neutral-500">{{ t(`reports.dashboard.${s.key}`) }}</dt>
-                                    <dd class="mt-0.5 text-base font-semibold tabular-nums text-neutral-800">{{ s.value }}</dd>
-                                </div>
-                            </dl>
-                        </div>
+                        <!-- Supporting giving figures: inline, quiet, divided -->
+                        <dl class="mt-5 flex flex-wrap divide-x divide-white/15 border-t border-white/15 pt-4">
+                            <div v-for="(s, i) in givingStats" :key="s.key" :class="i === 0 ? 'pr-6' : 'px-6'">
+                                <dt class="text-xs text-brand-200">{{ t(`reports.dashboard.${s.key}`) }}</dt>
+                                <dd class="mt-0.5 text-base font-semibold tabular-nums text-white">{{ s.value }}</dd>
+                            </div>
+                        </dl>
+                    </div>
 
-                        <div class="px-3 pb-2 pt-1">
+                    <div class="mt-6 rounded-[10px] border border-neutral-150 bg-white shadow-card">
+                        <div class="px-3 pb-2 pt-3">
                             <VueApexCharts v-if="chartReady" type="bar" height="230" :options="chartOptions" :series="chartSeries" />
                             <div v-else class="px-4 py-8" style="height: 230px">
                                 <Skeleton :lines="5" />

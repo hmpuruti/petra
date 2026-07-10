@@ -32,7 +32,7 @@ const form = useForm({
     consent: false,
 });
 
-const selectClass = 'mt-1 block w-full rounded-md border-neutral-300 focus:border-brand-500 focus:ring-brand-500 text-sm';
+const selectClass = 'mt-1 block w-full rounded-lg border-neutral-200 focus:border-brand-600 focus:shadow-ring focus:outline-none focus:ring-0 text-sm';
 const submit = () => form.post(route('donation-forms.store'));
 </script>
 

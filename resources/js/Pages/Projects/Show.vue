@@ -80,7 +80,7 @@ const updateMilestone = () => {
                             <div class="flex-1">
                                 <select
                                     v-model.number="milestoneForm.milestone"
-                                    class="block w-full rounded-md border-neutral-300 focus:border-brand-500 focus:ring-brand-500 text-sm"
+                                    class="block w-full rounded-lg border-neutral-200 focus:border-brand-600 focus:shadow-ring focus:outline-none focus:ring-0 text-sm"
                                 >
                                     <option v-for="o in milestones" :key="o.value" :value="o.value">{{ o.label }}</option>
                                 </select>
@@ -94,7 +94,7 @@ const updateMilestone = () => {
                     <!-- Donations -->
                     <Card :title="t('projects.sections.recent_donations')">
                         <EmptyState v-if="project.donations.length === 0" :title="t('donations.ledger.empty')" />
-                        <table v-else class="min-w-full divide-y divide-neutral-200">
+                        <table v-else class="min-w-full divide-y divide-neutral-150">
                             <tbody class="divide-y divide-neutral-100">
                                 <tr
                                     v-for="d in project.donations"

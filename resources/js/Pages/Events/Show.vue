@@ -23,7 +23,7 @@ const { t } = useI18n();
 const { can } = usePermissions();
 
 const money = (v) => `${props.event.currency} ` + Number(v ?? 0).toLocaleString();
-const selectClass = 'mt-1 block w-full rounded-md border-neutral-300 focus:border-brand-500 focus:ring-brand-500 text-sm';
+const selectClass = 'mt-1 block w-full rounded-lg border-neutral-200 focus:border-brand-600 focus:shadow-ring focus:outline-none focus:ring-0 text-sm';
 
 const showAddGuest = ref(false);
 const guestForm = useForm({ name: '', phone: '', email: '', party_size: 1 });
@@ -139,7 +139,7 @@ const submitExpense = () => {
                                         <Badge :color="g.status.color" :label="g.status.label" />
                                         <template v-if="can('manage_tasks')">
                                             <select
-                                                class="rounded-md border-neutral-300 text-xs py-1 focus:border-brand-500 focus:ring-brand-500"
+                                                class="rounded-md border-neutral-300 text-xs py-1 focus:border-brand-600 focus:shadow-ring focus:outline-none focus:ring-0"
                                                 :value="g.status.value"
                                                 @change="setGuestStatus(g, Number($event.target.value))"
                                             >

@@ -21,7 +21,7 @@ const props = defineProps({
 const { t } = useI18n();
 const { can } = usePermissions();
 
-const selectClass = 'mt-1 block w-full rounded-md border-neutral-300 focus:border-brand-500 focus:ring-brand-500 text-sm';
+const selectClass = 'mt-1 block w-full rounded-lg border-neutral-200 focus:border-brand-600 focus:shadow-ring focus:outline-none focus:ring-0 text-sm';
 
 const editing = ref(null); // null = closed, 0 = creating, id = editing
 const form = useForm({
@@ -74,7 +74,7 @@ const submit = () => {
             </PageHeader>
 
             <!-- Inline create/edit form -->
-            <div v-if="editing !== null" class="mt-6 rounded-lg border border-neutral-200 bg-white shadow-card p-5">
+            <div v-if="editing !== null" class="mt-6 rounded-[10px] border border-neutral-150 bg-white shadow-card p-5">
                 <h3 class="text-sm font-semibold text-neutral-900 mb-4">
                     {{ editing === 0 ? t('funds.create_title') : t('funds.edit_title') }}
                 </h3>
@@ -113,15 +113,15 @@ const submit = () => {
                 </div>
             </div>
 
-            <div class="mt-4 rounded-lg border border-neutral-200 bg-white shadow-card overflow-hidden">
-                <table class="min-w-full divide-y divide-neutral-200">
-                    <thead class="bg-neutral-50">
+            <div class="mt-4 rounded-[10px] border border-neutral-150 bg-white shadow-card overflow-hidden">
+                <table class="min-w-full divide-y divide-neutral-150">
+                    <thead class="bg-neutral-25">
                         <tr class="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
-                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3">{{ t('funds.fields.code') }}</th>
-                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3">{{ t('funds.fields.name') }}</th>
-                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3">{{ t('funds.fields.type') }}</th>
-                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3 text-right">{{ t('funds.fields.campaigns_count') }}</th>
-                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3">{{ t('funds.fields.is_active') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-25 px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-400">{{ t('funds.fields.code') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-25 px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-400">{{ t('funds.fields.name') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-25 px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-400">{{ t('funds.fields.type') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-25 px-4 py-2.5 text-right text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-400">{{ t('funds.fields.campaigns_count') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-25 px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-400">{{ t('funds.fields.is_active') }}</th>
                             <th v-if="can('manage_campaigns')" class="px-4 py-3"></th>
                         </tr>
                     </thead>

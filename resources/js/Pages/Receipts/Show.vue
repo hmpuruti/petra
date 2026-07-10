@@ -74,7 +74,7 @@ const submitVoid = () => {
             </div>
 
             <!-- Printable receipt -->
-            <div class="mt-6 relative rounded-lg border border-neutral-200 bg-white shadow-card p-8 print:shadow-none print:ring-0 print:mt-0">
+            <div class="mt-6 relative rounded-[10px] border border-neutral-150 bg-white shadow-card p-8 print:shadow-none print:ring-0 print:mt-0">
                 <!-- VOIDED stamp -->
                 <div
                     v-if="isVoided"

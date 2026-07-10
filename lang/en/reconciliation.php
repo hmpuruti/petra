@@ -40,6 +40,13 @@ return [
         'note' => 'Note (optional)',
     ],
 
+    'stepper' => [
+        'confirm' => 'You confirm',
+        'proposed' => 'Proposed',
+        'second_officer' => 'Second officer approves',
+        'posts' => 'Posts to ledger',
+    ],
+
     'targets' => [
         'form' => 'Donation form',
         'pledge' => 'Pledge',

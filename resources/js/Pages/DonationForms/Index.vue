@@ -32,7 +32,7 @@ const apply = () => {
 watch(search, debounce(apply, 350));
 
 const money = (v, c) => `${c} ` + Number(v ?? 0).toLocaleString();
-const selectClass = 'rounded-md border-neutral-300 focus:border-brand-500 focus:ring-brand-500 text-sm';
+const selectClass = 'rounded-lg border-neutral-200 focus:border-brand-600 focus:shadow-ring focus:outline-none focus:ring-0 text-sm';
 </script>
 
 <template>
@@ -51,22 +51,22 @@ const selectClass = 'rounded-md border-neutral-300 focus:border-brand-500 focus:
             </PageHeader>
 
             <div class="mt-6 flex flex-wrap items-center gap-3">
-                <input v-model="search" type="search" placeholder="PETRA-…" class="w-64 rounded-md border-neutral-300 focus:border-brand-500 focus:ring-brand-500 text-sm" />
+                <input v-model="search" type="search" placeholder="PETRA-…" class="w-64 rounded-lg border-neutral-200 focus:border-brand-600 focus:shadow-ring focus:outline-none focus:ring-0 text-sm" />
                 <select v-model="status" :class="selectClass" @change="apply">
                     <option value="">{{ t('common.labels.status') }}</option>
                     <option v-for="o in filterOptions.statuses" :key="o.value" :value="o.value">{{ o.label }}</option>
                 </select>
             </div>
 
-            <div class="mt-4 rounded-lg border border-neutral-200 bg-white shadow-card overflow-hidden">
-                <table class="min-w-full divide-y divide-neutral-200">
-                    <thead class="bg-neutral-50">
+            <div class="mt-4 rounded-[10px] border border-neutral-150 bg-white shadow-card overflow-hidden">
+                <table class="min-w-full divide-y divide-neutral-150">
+                    <thead class="bg-neutral-25">
                         <tr class="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
-                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3">Reference</th>
-                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3">{{ t('donations.fields.donor_name') }}</th>
-                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3">{{ t('donations.fields.purpose') }}</th>
-                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3 text-right">{{ t('donations.fields.amount') }}</th>
-                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3">{{ t('common.labels.status') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-25 px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-400">Reference</th>
+                            <th class="sticky top-16 z-10 bg-neutral-25 px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-400">{{ t('donations.fields.donor_name') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-25 px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-400">{{ t('donations.fields.purpose') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-25 px-4 py-2.5 text-right text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-400">{{ t('donations.fields.amount') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-25 px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-400">{{ t('common.labels.status') }}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-neutral-100">

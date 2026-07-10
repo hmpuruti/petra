@@ -50,7 +50,7 @@ const sortBy = (field, direction) => {
 
 watch(search, debounce(apply, 350));
 
-const selectClass = 'rounded-md border-neutral-300 focus:border-brand-500 focus:ring-brand-500 text-sm';
+const selectClass = 'rounded-lg border-neutral-200 focus:border-brand-600 focus:shadow-ring focus:outline-none focus:ring-0 text-sm';
 const money = (v) => 'TZS ' + Number(v ?? 0).toLocaleString();
 </script>
 
@@ -78,7 +78,7 @@ const money = (v) => 'TZS ' + Number(v ?? 0).toLocaleString();
                     v-model="search"
                     type="search"
                     :placeholder="t('donors.search.placeholder')"
-                    class="w-72 max-w-full rounded-md border-neutral-300 focus:border-brand-500 focus:ring-brand-500 text-sm"
+                    class="w-72 max-w-full rounded-lg border-neutral-200 focus:border-brand-600 focus:shadow-ring focus:outline-none focus:ring-0 text-sm"
                 />
                 <select v-model="type" :class="selectClass" @change="apply">
                     <option value="">{{ t('donors.filters.type') }}</option>
@@ -99,15 +99,15 @@ const money = (v) => 'TZS ' + Number(v ?? 0).toLocaleString();
             </div>
 
             <!-- Table -->
-            <div class="mt-4 rounded-lg border border-neutral-200 bg-white shadow-card overflow-x-auto xl:overflow-visible">
-                <table class="min-w-full divide-y divide-neutral-200">
-                    <thead class="bg-neutral-50">
+            <div class="mt-4 rounded-[10px] border border-neutral-150 bg-white shadow-card overflow-x-auto xl:overflow-visible">
+                <table class="min-w-full divide-y divide-neutral-150">
+                    <thead class="bg-neutral-25">
                         <tr>
                             <SortableTh :label="t('donors.fields.donor_code')" field="code" :sort="sort" :dir="dir" @sort="sortBy" />
                             <SortableTh :label="t('donors.fields.name')" field="name" :sort="sort" :dir="dir" @sort="sortBy" />
-                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-neutral-500">{{ t('common.labels.type') }}</th>
-                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-neutral-500">{{ t('common.labels.status') }}</th>
-                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-neutral-500">{{ t('donors.fields.primary_phone') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-25 px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-400">{{ t('common.labels.type') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-25 px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-400">{{ t('common.labels.status') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-25 px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-400">{{ t('donors.fields.primary_phone') }}</th>
                             <SortableTh :label="t('donors.fields.total_received')" field="received" :sort="sort" :dir="dir" align="right" @sort="sortBy" />
                         </tr>
                     </thead>

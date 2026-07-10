@@ -74,22 +74,41 @@ const reject = (line) => router.post(route('reconciliation.reject', line.match.i
 const ignore = (line) => router.post(route('reconciliation.ignore', line.id), {}, { preserveScroll: true });
 const markAnonymous = (line) => router.post(route('reconciliation.anonymous', line.id), {}, { preserveScroll: true });
 
-const selectClass = 'mt-1 block w-full rounded-md border-neutral-300 focus:border-brand-500 focus:ring-brand-500 text-sm';
+const selectClass = 'mt-1 block w-full rounded-lg border-neutral-200 focus:border-brand-600 focus:shadow-ring focus:outline-none focus:ring-0 text-sm';
 
 // Literal classes so Tailwind keeps them in the build.
 const statCards = [
-    ['unmatched', 'text-warning-700'],
-    ['suggested', 'text-info-700'],
-    ['proposed', 'text-warning-700'],
-    ['matched', 'text-success-700'],
+    ['unmatched', 'text-neutral-900', 'bg-danger-500'],
+    ['suggested', 'text-neutral-900', 'bg-info-500'],
+    ['proposed', 'text-neutral-900', 'bg-warning-500'],
+    ['matched', 'text-neutral-900', 'bg-success-500'],
 ];
 
 // Confidence tiers: high (>=85) reads safe, medium (65-84) needs a look,
 // low (<65) is a hint at best.
 const tier = (confidence) => {
-    if (confidence >= 85) return { label: 'High', text: 'text-success-700', bar: 'bg-success-500', ring: 'ring-success-500/25', bg: 'bg-success-50' };
-    if (confidence >= 65) return { label: 'Medium', text: 'text-warning-700', bar: 'bg-warning-500', ring: 'ring-warning-500/30', bg: 'bg-warning-50' };
-    return { label: 'Low', text: 'text-neutral-600', bar: 'bg-neutral-400', ring: 'ring-neutral-400/25', bg: 'bg-neutral-100' };
+    if (confidence >= 85) return { label: 'High', text: 'text-success-600', bg: 'bg-success-50' };
+    if (confidence >= 65) return { label: 'Medium', text: 'text-warning-600', bg: 'bg-warning-50' };
+    return { label: 'Low', text: 'text-danger-600', bg: 'bg-danger-50' };
+};
+
+// Maker-checker stepper states for a line's card footer.
+const lineStep = (line) => {
+    if (line.status.name === 'Suggested') {
+        return [
+            { label: t('reconciliation.stepper.confirm'), state: 'current' },
+            { label: t('reconciliation.stepper.second_officer'), state: 'idle' },
+            { label: t('reconciliation.stepper.posts'), state: 'idle' },
+        ];
+    }
+    if (line.match && line.match.state_name === 'Proposed') {
+        return [
+            { label: line.match.proposed_by ?? t('reconciliation.stepper.proposed'), state: 'done' },
+            { label: t('reconciliation.stepper.second_officer'), state: 'current' },
+            { label: t('reconciliation.stepper.posts'), state: 'idle' },
+        ];
+    }
+    return null;
 };
 
 // Evidence as labeled key -> value rows.
@@ -125,16 +144,21 @@ const evidence = (line) => {
 
             <!-- Stats -->
             <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-4">
-                <Card v-for="[key, colorClass] in statCards" :key="key">
-                    <div class="text-xs text-neutral-500">{{ t(`reconciliation.stats.${key}`) }}</div>
-                    <div class="mt-1 text-2xl font-semibold" :class="colorClass">{{ stats[key] }}</div>
+                <Card v-for="[key, colorClass, dotClass] in statCards" :key="key">
+                    <div class="flex items-center gap-2.5">
+                        <span class="h-2 w-2 shrink-0 rounded-full" :class="dotClass" aria-hidden="true" />
+                        <div>
+                            <div class="text-xl font-bold leading-6 tabular-nums" :class="colorClass">{{ stats[key] }}</div>
+                            <div class="text-xs text-neutral-500">{{ t(`reconciliation.stats.${key}`) }}</div>
+                        </div>
+                    </div>
                 </Card>
             </div>
 
             <div class="mt-6 flex items-center justify-between">
                 <select
                     v-model="status"
-                    class="rounded-md border-neutral-300 focus:border-brand-500 focus:ring-brand-500 text-sm"
+                    class="rounded-lg border-neutral-200 focus:border-brand-600 focus:shadow-ring focus:outline-none focus:ring-0 text-sm"
                     @change="apply"
                 >
                     <option value="">{{ t('common.labels.all') }} ({{ t('reconciliation.stats.unmatched') }} + {{ t('reconciliation.stats.suggested') }} + {{ t('reconciliation.stats.proposed') }})</option>
@@ -164,27 +188,22 @@ const evidence = (line) => {
                         </div>
 
                         <!-- Confidence tier -->
-                        <div v-if="line.match" class="w-40 shrink-0">
-                            <div class="flex items-baseline justify-between text-xs">
-                                <span class="font-medium" :class="tier(line.match.confidence).text">
-                                    {{ tier(line.match.confidence).label }} {{ t('reconciliation.line.confidence') }}
-                                </span>
-                                <span class="tabular-nums text-neutral-500">{{ line.match.confidence }}%</span>
-                            </div>
-                            <div class="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-neutral-200">
-                                <div
-                                    class="h-full rounded-full"
-                                    :class="tier(line.match.confidence).bar"
-                                    :style="{ width: line.match.confidence + '%' }"
-                                />
-                            </div>
-                        </div>
+                        <span
+                            v-if="line.match"
+                            class="inline-flex shrink-0 items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold"
+                            :class="[tier(line.match.confidence).bg, tier(line.match.confidence).text]"
+                        >
+                            {{ tier(line.match.confidence).label }} · <span class="tabular-nums">{{ line.match.confidence }}%</span>
+                            <span class="h-1 w-12 overflow-hidden rounded-full bg-neutral-900/10" aria-hidden="true">
+                                <span class="block h-full rounded-full bg-current" :style="{ width: line.match.confidence + '%' }" />
+                            </span>
+                        </span>
                     </div>
 
-                    <p class="mt-2 line-clamp-2 text-sm text-neutral-600">{{ line.narration }}</p>
+                    <p class="mt-2.5 line-clamp-2 rounded-lg border border-neutral-100 bg-neutral-25 px-3.5 py-2.5 font-mono text-[12.5px] leading-relaxed text-neutral-600">{{ line.narration }}</p>
 
                     <!-- Match evidence: labeled key -> value -->
-                    <div v-if="line.match" class="mt-3 rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-3">
+                    <div v-if="line.match" class="mt-3 rounded-lg border border-neutral-100 bg-neutral-25 px-4 py-3">
                         <div class="flex flex-wrap items-center gap-2">
                             <Badge :color="line.match.type.color" :label="line.match.type.label" />
                             <Badge :color="line.match.state.color" :label="line.match.state.label" />
@@ -247,6 +266,33 @@ const evidence = (line) => {
                                 {{ t('reconciliation.actions.ignore') }}
                             </TertiaryButton>
                         </template>
+                        <!-- Maker-checker stepper: where this line stands -->
+                        <span
+                            v-if="(line.status.name === 'Suggested' || (line.match && line.match.state_name === 'Proposed')) && lineStep(line)"
+                            class="ml-auto hidden items-center gap-2 lg:inline-flex"
+                            aria-hidden="true"
+                        >
+                            <template v-for="(st, i) in lineStep(line)" :key="i">
+                                <span v-if="i > 0" class="h-px w-5 bg-neutral-150" />
+                                <span class="inline-flex items-center gap-1.5">
+                                    <span
+                                        class="flex h-[18px] w-[18px] items-center justify-center rounded-full border text-[9.5px] font-semibold"
+                                        :class="st.state === 'done'
+                                            ? 'border-success-600 bg-success-600 text-white'
+                                            : st.state === 'current'
+                                                ? 'border-brand-600 text-brand-700 shadow-[0_0_0_3px_rgb(33_83_204/0.13)]'
+                                                : 'border-neutral-200 text-neutral-400'"
+                                    >
+                                        <svg v-if="st.state === 'done'" class="h-2.5 w-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                                        <template v-else>{{ i + 1 }}</template>
+                                    </span>
+                                    <span
+                                        class="text-[11.5px]"
+                                        :class="st.state === 'current' ? 'font-semibold text-neutral-800' : 'font-medium text-neutral-400'"
+                                    >{{ st.label }}</span>
+                                </span>
+                            </template>
+                        </span>
                     </div>
 
                     <!-- Manual match panel -->

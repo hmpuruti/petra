@@ -56,11 +56,11 @@ watch(search, debounce(apply, 350));
                     v-model="search"
                     type="search"
                     :placeholder="t('common.actions.search') + '…'"
-                    class="w-64 rounded-md border-neutral-300 focus:border-brand-500 focus:ring-brand-500 text-sm"
+                    class="w-64 rounded-lg border-neutral-200 focus:border-brand-600 focus:shadow-ring focus:outline-none focus:ring-0 text-sm"
                 />
                 <select
                     v-model="status"
-                    class="rounded-md border-neutral-300 focus:border-brand-500 focus:ring-brand-500 text-sm"
+                    class="rounded-lg border-neutral-200 focus:border-brand-600 focus:shadow-ring focus:outline-none focus:ring-0 text-sm"
                     @change="apply"
                 >
                     <option value="">{{ t('common.labels.status') }}</option>
@@ -68,15 +68,15 @@ watch(search, debounce(apply, 350));
                 </select>
             </div>
 
-            <div class="mt-4 rounded-lg border border-neutral-200 bg-white shadow-card overflow-hidden">
-                <table class="min-w-full divide-y divide-neutral-200">
-                    <thead class="bg-neutral-50">
+            <div class="mt-4 rounded-[10px] border border-neutral-150 bg-white shadow-card overflow-hidden">
+                <table class="min-w-full divide-y divide-neutral-150">
+                    <thead class="bg-neutral-25">
                         <tr class="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
-                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3">{{ t('volunteers.fields.code') }}</th>
-                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3">{{ t('volunteers.fields.name') }}</th>
-                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3">{{ t('volunteers.fields.skills') }}</th>
-                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3">{{ t('common.labels.status') }}</th>
-                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3 text-right">{{ t('volunteers.fields.total_hours') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-25 px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-400">{{ t('volunteers.fields.code') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-25 px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-400">{{ t('volunteers.fields.name') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-25 px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-400">{{ t('volunteers.fields.skills') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-25 px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-400">{{ t('common.labels.status') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-25 px-4 py-2.5 text-right text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-400">{{ t('volunteers.fields.total_hours') }}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-neutral-100">

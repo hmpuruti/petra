@@ -22,7 +22,7 @@ const props = defineProps({
 const { t } = useI18n();
 const { can } = usePermissions();
 
-const selectClass = 'mt-1 block w-full rounded-md border-neutral-300 focus:border-brand-500 focus:ring-brand-500 text-sm';
+const selectClass = 'mt-1 block w-full rounded-lg border-neutral-200 focus:border-brand-600 focus:shadow-ring focus:outline-none focus:ring-0 text-sm';
 
 const showAddAssignment = ref(false);
 const assignmentForm = useForm({
@@ -139,7 +139,7 @@ const convert = () => router.post(route('volunteers.convert', props.volunteer.id
                         </div>
 
                         <EmptyState v-if="volunteer.assignments.length === 0" :title="t('volunteers.assignments.empty')" />
-                        <table v-else class="min-w-full divide-y divide-neutral-200 text-sm">
+                        <table v-else class="min-w-full divide-y divide-neutral-150 text-sm">
                             <thead>
                                 <tr class="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
                                     <th class="py-2 pr-4">{{ t('volunteers.assignments.date') }}</th>

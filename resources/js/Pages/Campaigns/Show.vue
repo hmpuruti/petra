@@ -48,7 +48,7 @@ const money = (v) => `${props.campaign.currency} ` + Number(v ?? 0).toLocaleStri
             </div>
 
             <!-- Progress -->
-            <div class="mt-6 rounded-lg border border-neutral-200 bg-white shadow-card p-5">
+            <div class="mt-6 rounded-[10px] border border-neutral-150 bg-white shadow-card p-5">
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
                     <div>
                         <div class="text-xs text-neutral-500">{{ t('campaigns.fields.total_received') }}</div>
@@ -96,7 +96,7 @@ const money = (v) => `${props.campaign.currency} ` + Number(v ?? 0).toLocaleStri
                     <!-- Recent donations -->
                     <Card :title="t('campaigns.sections.recent_donations')">
                         <EmptyState v-if="campaign.donations.length === 0" :title="t('donations.ledger.empty')" />
-                        <table v-else class="min-w-full divide-y divide-neutral-200">
+                        <table v-else class="min-w-full divide-y divide-neutral-150">
                             <tbody class="divide-y divide-neutral-100">
                                 <tr
                                     v-for="d in campaign.donations"

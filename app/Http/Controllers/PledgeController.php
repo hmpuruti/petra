@@ -61,6 +61,9 @@ class PledgeController extends Controller
         $data = $this->validatePledge($request);
 
         $pledge = DB::transaction(function () use ($data, $request, $references, $service) {
+            $data['donor_id'] = $service->resolveDonorId($data, $request->user());
+            unset($data['donor_name']);
+
             $pledge = Pledge::create([
                 ...collect($data)->except(['installments', 'frequency', 'first_due_date'])->all(),
                 'pledge_ref' => $references->pledgeReference(),
@@ -113,7 +116,7 @@ class PledgeController extends Controller
     {
         $data = $this->validatePledge($request, updating: true);
 
-        $pledge->update(collect($data)->except(['installments', 'frequency', 'first_due_date'])->all());
+        $pledge->update(collect($data)->except(['installments', 'frequency', 'first_due_date', 'donor_name'])->all());
         $pledge->recalculate();
 
         if ($pledge->campaign_id) {
@@ -203,7 +206,8 @@ class PledgeController extends Controller
     protected function validatePledge(Request $request, bool $updating = false): array
     {
         $rules = [
-            'donor_id' => ['required', 'exists:donors,id'],
+            'donor_id' => ['nullable', 'exists:donors,id'],
+            'donor_name' => ['nullable', 'string', 'max:255', 'required_without:donor_id'],
             'campaign_id' => ['nullable', 'exists:campaigns,id'],
             'fund_id' => ['nullable', 'exists:funds,id'],
             'type' => ['required', Rule::in(PledgeType::values())],
@@ -236,7 +240,7 @@ class PledgeController extends Controller
     protected function formOptions(): array
     {
         return [
-            'donors' => Donor::orderBy('name')->limit(500)->get(['id', 'name', 'donor_code']),
+            'donors' => Donor::orderBy('name')->limit(500)->get(['id', 'name', 'donor_code', 'primary_phone']),
             'types' => Enums::options(PledgeType::class),
             'statuses' => Enums::options(PledgeStatus::class),
             'channels' => Enums::options(DonationChannel::class),

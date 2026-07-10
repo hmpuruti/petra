@@ -58,10 +58,12 @@ return [
         'fields' => [
             'donation_code' => 'Donation code',
             'donor' => 'Donor',
+            'donor_search_placeholder' => 'Search by name, phone or donor code…',
             'pledge' => 'Pledge',
             'amount' => 'Amount',
             'channel' => 'Channel',
-            'reference' => 'Payment reference',
+            'reference' => 'Donor-quoted reference (optional)',
+            'reference_help' => 'Leave blank to auto-generate a payment reference.',
             'external_txn_id' => 'M-Pesa / bank transaction ID',
             'paid_at' => 'Date paid',
             'recorded_at' => 'Recorded',

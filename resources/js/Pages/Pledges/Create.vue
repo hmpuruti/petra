@@ -36,10 +36,17 @@ const form = useForm({
 });
 
 const submit = () => {
-    form.transform((data) => ({
-        ...data,
-        expected_date: data.expected_date || null,
-    })).post(route('pledges.store'), { preserveScroll: true });
+    form.transform((data) => {
+        // The donor picker holds either an existing id (number) or a typed name
+        // (string) for a not-yet-registered donor — split accordingly.
+        const isNewDonor = typeof data.donor_id === 'string';
+        return {
+            ...data,
+            expected_date: data.expected_date || null,
+            donor_id: isNewDonor ? null : data.donor_id,
+            donor_name: isNewDonor ? data.donor_id : null,
+        };
+    }).post(route('pledges.store'), { preserveScroll: true });
 };
 </script>
 

@@ -12,9 +12,10 @@ const props = defineProps({
     disabled: { type: Boolean, default: false },
     size: { type: String, default: 'md' }, // 'sm' | 'md'
     searchKeys: { type: Array, default: () => [] },
+    allowCreate: { type: Boolean, default: false },
 });
 
-const emit = defineEmits(['update:modelValue', 'change']);
+const emit = defineEmits(['update:modelValue', 'change', 'create']);
 
 const { t } = useI18n();
 
@@ -33,9 +34,23 @@ const isSelected = (o) => valueOf(o) == props.modelValue;
 
 const selectedOption = computed(() => props.options.find((o) => isSelected(o)) ?? null);
 
-const displayLabel = computed(() => (selectedOption.value ? labelOf(selectedOption.value) : ''));
+// A created value is a raw non-empty string that matches no option (existing
+// values are numeric ids). Show it as the selection so the trigger isn't blank.
+const isCreatedValue = computed(() =>
+    props.allowCreate
+    && selectedOption.value === null
+    && typeof props.modelValue === 'string'
+    && props.modelValue.trim() !== ''
+);
 
-const hasSelection = computed(() => selectedOption.value !== null);
+const displayLabel = computed(() => {
+    if (selectedOption.value) {
+        return labelOf(selectedOption.value);
+    }
+    return isCreatedValue.value ? props.modelValue : '';
+});
+
+const hasSelection = computed(() => selectedOption.value !== null || isCreatedValue.value);
 
 const filteredOptions = computed(() => {
     const q = query.value.trim().toLowerCase();
@@ -52,11 +67,32 @@ const filteredOptions = computed(() => {
     });
 });
 
+// Offer a "create" row when the query is non-empty and doesn't exactly match
+// an existing option's label (case-insensitive).
+const canCreate = computed(() => {
+    const q = query.value.trim();
+    if (!props.allowCreate || !q) {
+        return false;
+    }
+    return !props.options.some((o) => String(labelOf(o)).toLowerCase() === q.toLowerCase());
+});
+
 const sizeClasses = computed(() =>
     props.size === 'sm'
         ? 'h-8 px-2.5 text-[12.5px]'
         : 'h-10 px-3 text-sm'
 );
+
+function createFromQuery() {
+    const value = query.value.trim();
+    if (!value) {
+        return;
+    }
+    emit('update:modelValue', value);
+    emit('change', value);
+    emit('create', value);
+    closeMenu();
+}
 
 function openMenu() {
     if (props.disabled) {
@@ -87,7 +123,8 @@ function selectOption(option) {
 }
 
 function moveActive(delta) {
-    const count = filteredOptions.value.length;
+    // The create row (when shown) is a virtual option at index === length.
+    const count = filteredOptions.value.length + (canCreate.value ? 1 : 0);
     if (!count) {
         return;
     }
@@ -160,6 +197,8 @@ function onSearchKeydown(e) {
             e.preventDefault();
             if (activeIndex.value >= 0 && filteredOptions.value[activeIndex.value] !== undefined) {
                 selectOption(filteredOptions.value[activeIndex.value]);
+            } else if (canCreate.value) {
+                createFromQuery();
             }
             break;
         case 'Escape':
@@ -175,7 +214,12 @@ function onSearchKeydown(e) {
 }
 
 watch(query, () => {
-    activeIndex.value = filteredOptions.value.length ? 0 : -1;
+    if (filteredOptions.value.length) {
+        activeIndex.value = 0;
+    } else {
+        // No matches: land on the create row if one is offered.
+        activeIndex.value = canCreate.value ? 0 : -1;
+    }
 });
 
 const onClickOutside = (e) => {
@@ -258,8 +302,22 @@ watch(
                 <span class="truncate">{{ labelOf(option) }}</span>
             </button>
 
+            <button
+                v-if="canCreate"
+                type="button"
+                :data-index="filteredOptions.length"
+                role="option"
+                class="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-sm text-brand-700 transition"
+                :class="activeIndex === filteredOptions.length ? 'bg-brand-50' : ''"
+                @mouseenter="activeIndex = filteredOptions.length"
+                @click="createFromQuery"
+            >
+                <Icon name="plus" size="sm" class="shrink-0 text-brand-600" />
+                <span class="truncate">{{ t('common.labels.create_named', { name: query.trim() }) }}</span>
+            </button>
+
             <div
-                v-if="!filteredOptions.length"
+                v-if="!filteredOptions.length && !canCreate"
                 class="px-2.5 py-1.5 text-sm text-neutral-400"
             >
                 {{ t('common.labels.no_results') }}

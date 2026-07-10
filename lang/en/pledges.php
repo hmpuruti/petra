@@ -18,6 +18,7 @@ return [
     'fields' => [
         'pledge_ref' => 'Pledge reference',
         'donor' => 'Donor',
+        'donor_search_placeholder' => 'Search by name, phone or donor code…',
         'type' => 'Pledge type',
         'status' => 'Status',
         'amount' => 'Pledged amount',

@@ -38,6 +38,19 @@ class ReferenceGenerator
     }
 
     /**
+     * Auto-generated payment reference for a recorded donation when the officer
+     * did not capture a donor-quoted one: PETRA-PAY-{year}-{NNNNNN} (year-scoped,
+     * on its own sequence so it never collides with the donation-form scheme).
+     */
+    public function paymentReference(?int $year = null): string
+    {
+        $year ??= (int) now()->year;
+        $n = $this->nextNumber($this->prefix.'-PAY', $year);
+
+        return sprintf('%s-PAY-%d-%0'.$this->pad.'d', $this->prefix, $year, $n);
+    }
+
+    /**
      * Donor code: PETRA-D-{NNNNNN} (not year-scoped).
      */
     public function donorCode(): string

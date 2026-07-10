@@ -2,8 +2,12 @@
 
 namespace App\Services;
 
+use App\Enum\DonorStatus;
+use App\Enum\DonorType;
 use App\Enum\PledgeScheduleStatus;
+use App\Models\Donor;
 use App\Models\Pledge;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 
 /**
@@ -12,6 +16,43 @@ use Carbon\CarbonImmutable;
  */
 class PledgeService
 {
+    public function __construct(
+        protected ReferenceGenerator $references,
+    ) {}
+
+    /**
+     * Resolve the donor for a pledge. Prefers an explicit donor_id; otherwise
+     * takes the typed donor_name — reusing an exact-name match if one exists,
+     * else creating a minimal Individual donor (name only, with a generated
+     * donor code). Returns null when neither is supplied.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function resolveDonorId(array $data, User $recorder): ?int
+    {
+        if (! empty($data['donor_id'])) {
+            return (int) $data['donor_id'];
+        }
+
+        $name = trim((string) ($data['donor_name'] ?? ''));
+        if ($name === '') {
+            return null;
+        }
+
+        $existing = Donor::where('name', $name)->first();
+        if ($existing) {
+            return $existing->id;
+        }
+
+        return Donor::create([
+            'donor_code' => $this->references->donorCode(),
+            'type' => DonorType::Individual->value,
+            'status' => DonorStatus::NewLead->value,
+            'name' => $name,
+            'created_by' => $recorder->id,
+        ])->id;
+    }
+
     /**
      * Generate an evenly split installment schedule for a pledge. Any rounding
      * remainder is folded into the final installment so the rows sum to the

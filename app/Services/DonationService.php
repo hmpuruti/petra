@@ -3,7 +3,10 @@
 namespace App\Services;
 
 use App\Enum\DonationStatus;
+use App\Enum\DonorStatus;
+use App\Enum\DonorType;
 use App\Models\Donation;
+use App\Models\Donor;
 use App\Models\Pledge;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -43,6 +46,18 @@ class DonationService
     {
         return DB::transaction(function () use ($data, $recorder) {
             $needsApproval = $this->requiresApproval((float) $data['amount']);
+
+            // Resolve the donor: an existing id, or a free-text name the officer
+            // typed for a not-yet-registered donor (reused if the name already
+            // matches, otherwise created as a minimal record).
+            $data['donor_id'] = $this->resolveDonorId($data, $recorder);
+            unset($data['donor_name']);
+
+            // No donor-quoted reference captured -> mint a unique, gap-free one
+            // so every donation is still matchable against the bank statement.
+            if (blank($data['reference'] ?? null)) {
+                $data['reference'] = $this->references->paymentReference();
+            }
 
             // A campaign allocation inherits the campaign's fund and
             // restriction unless explicitly set.
@@ -127,6 +142,39 @@ class DonationService
 
             return $donation;
         });
+    }
+
+    /**
+     * Resolve the donor for a recorded donation. Prefers an explicit donor_id;
+     * otherwise takes the typed donor_name — reusing an exact-name match if one
+     * exists, else creating a minimal Individual donor (name only, with a
+     * generated donor code). Returns null when neither is supplied.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    protected function resolveDonorId(array $data, User $recorder): ?int
+    {
+        if (! empty($data['donor_id'])) {
+            return (int) $data['donor_id'];
+        }
+
+        $name = trim((string) ($data['donor_name'] ?? ''));
+        if ($name === '') {
+            return null;
+        }
+
+        $existing = Donor::where('name', $name)->first();
+        if ($existing) {
+            return $existing->id;
+        }
+
+        return Donor::create([
+            'donor_code' => $this->references->donorCode(),
+            'type' => DonorType::Individual->value,
+            'status' => DonorStatus::NewLead->value,
+            'name' => $name,
+            'created_by' => $recorder->id,
+        ])->id;
     }
 
     /**

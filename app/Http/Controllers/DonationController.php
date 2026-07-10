@@ -59,7 +59,7 @@ class DonationController extends Controller
 
         return Inertia::render('Donations/Create', [
             'options' => [
-                'donors' => Donor::orderBy('name')->limit(500)->get(['id', 'name', 'donor_code']),
+                'donors' => Donor::orderBy('name')->limit(500)->get(['id', 'name', 'donor_code', 'primary_phone']),
                 'channels' => Enums::options(DonationChannel::class),
                 'campaigns' => \App\Models\Campaign::active()->orderBy('title')->get(['id', 'title', 'fund_id']),
                 'funds' => \App\Models\Fund::where('is_active', true)->orderBy('name')->get(['id', 'name']),
@@ -80,6 +80,9 @@ class DonationController extends Controller
     {
         $data = $request->validate([
             'donor_id' => ['nullable', 'exists:donors,id'],
+            // A typed name for a not-yet-registered donor. Donor overall stays
+            // optional so anonymous gifts still post (see maker-checker flow).
+            'donor_name' => ['nullable', 'string', 'max:255'],
             'pledge_id' => ['nullable', 'exists:pledges,id'],
             'pledge_schedule_id' => ['nullable', 'exists:pledge_schedules,id'],
             'amount' => ['required', 'numeric', 'min:1'],

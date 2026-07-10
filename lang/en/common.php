@@ -70,6 +70,7 @@ return [
         'details' => 'Details',
         'notes' => 'Notes',
         'no_results' => 'No matches.',
+        'create_named' => 'Create “:name”',
     ],
 
     'pagination' => [

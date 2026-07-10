@@ -10,6 +10,7 @@ import InputError from '@/Components/InputError.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
 import Select from '@/Components/UI/Select.vue';
+import SearchableSelect from '@/Components/UI/SearchableSelect.vue';
 import { useI18n } from '@/composables/useI18n';
 
 const props = defineProps({
@@ -42,15 +43,29 @@ const form = useForm({
 const availableProjects = computed(() =>
     props.options.projects.filter((p) => !form.campaign_id || !p.campaign_id || p.campaign_id === form.campaign_id));
 
-const donorOptions = computed(() => [
-    { id: null, name: '—' },
-    ...props.options.donors.map((d) => ({ id: d.id, name: `${d.name} (${d.donor_code})` })),
-]);
+const donorOptions = computed(() =>
+    props.options.donors.map((d) => ({
+        id: d.id,
+        name: `${d.name} (${d.donor_code})`,
+        primary_phone: d.primary_phone,
+        donor_code: d.donor_code,
+    })));
 
 const needsApproval = computed(() => Number(form.amount || 0) >= props.approvalThreshold);
 const thresholdLabel = computed(() => `${props.currency} ` + Number(props.approvalThreshold).toLocaleString());
 
-const submit = () => form.post(route('donations.store'), { preserveScroll: true });
+// The donor picker holds either an existing donor id (number) or a typed name
+// (string) for a not-yet-registered donor — split into donor_id/donor_name.
+const submit = () => {
+    form.transform((data) => {
+        const isNewDonor = typeof data.donor_id === 'string';
+        return {
+            ...data,
+            donor_id: isNewDonor ? null : data.donor_id,
+            donor_name: isNewDonor ? data.donor_id : null,
+        };
+    }).post(route('donations.store'), { preserveScroll: true });
+};
 </script>
 
 <template>
@@ -75,14 +90,18 @@ const submit = () => form.post(route('donations.store'), { preserveScroll: true 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div class="sm:col-span-2">
                             <InputLabel :value="t('donations.ledger.fields.donor')" />
-                            <Select
+                            <SearchableSelect
                                 v-model="form.donor_id"
                                 class="mt-1"
                                 option-value="id"
                                 option-label="name"
                                 :options="donorOptions"
+                                :search-keys="['donor_code', 'primary_phone']"
+                                :placeholder="t('donations.ledger.fields.donor_search_placeholder')"
+                                allow-create
                             />
                             <InputError :message="form.errors.donor_id" class="mt-1" />
+                            <InputError :message="form.errors.donor_name" class="mt-1" />
                         </div>
                         <div>
                             <InputLabel :value="t('donations.ledger.fields.amount')" />
@@ -100,6 +119,7 @@ const submit = () => form.post(route('donations.store'), { preserveScroll: true 
                         <div>
                             <InputLabel :value="t('donations.ledger.fields.reference')" />
                             <TextInput v-model="form.reference" type="text" class="mt-1 block w-full" placeholder="PETRA-2026-000123" />
+                            <p class="mt-1 text-xs text-neutral-500">{{ t('donations.ledger.fields.reference_help') }}</p>
                             <InputError :message="form.errors.reference" class="mt-1" />
                         </div>
                         <div>

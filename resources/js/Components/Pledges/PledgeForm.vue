@@ -4,6 +4,7 @@ import InputLabel from '@/Components/InputLabel.vue';
 import TextInput from '@/Components/TextInput.vue';
 import InputError from '@/Components/InputError.vue';
 import Select from '@/Components/UI/Select.vue';
+import SearchableSelect from '@/Components/UI/SearchableSelect.vue';
 import { useI18n } from '@/composables/useI18n';
 
 const props = defineProps({
@@ -25,6 +26,14 @@ const isScheduled = computed(() => {
 const creatableStatuses = computed(() =>
     props.options.statuses.filter((o) => ['Draft', 'Confirmed'].includes(o.name)));
 
+const donorOptions = computed(() =>
+    props.options.donors.map((d) => ({
+        id: d.id,
+        name: `${d.name} (${d.donor_code})`,
+        primary_phone: d.primary_phone,
+        donor_code: d.donor_code,
+    })));
+
 defineExpose({ isScheduled });
 </script>
 
@@ -35,15 +44,18 @@ defineExpose({ isScheduled });
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div class="sm:col-span-2">
                     <InputLabel :value="t('pledges.fields.donor')" />
-                    <Select
+                    <SearchableSelect
                         v-model="form.donor_id"
                         class="mt-1"
-                        placeholder="—"
                         option-value="id"
                         option-label="name"
-                        :options="options.donors.map((d) => ({ id: d.id, name: `${d.name} (${d.donor_code})` }))"
+                        :options="donorOptions"
+                        :search-keys="['donor_code', 'primary_phone']"
+                        :placeholder="t('pledges.fields.donor_search_placeholder')"
+                        :allow-create="creating"
                     />
                     <InputError :message="form.errors.donor_id" class="mt-1" />
+                    <InputError :message="form.errors.donor_name" class="mt-1" />
                 </div>
                 <div>
                     <InputLabel :value="t('pledges.fields.type')" />

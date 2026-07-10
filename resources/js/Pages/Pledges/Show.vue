@@ -111,8 +111,8 @@ const submitWriteOff = () => {
                                 <tr class="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
                                     <th class="py-2 pr-4">{{ t('pledges.schedule.installment_no') }}</th>
                                     <th class="py-2 pr-4">{{ t('pledges.schedule.due_date') }}</th>
-                                    <th class="py-2 pr-4 text-right tabular-nums">{{ t('pledges.schedule.amount') }}</th>
-                                    <th class="py-2 pr-4 text-right tabular-nums">{{ t('pledges.schedule.amount_paid') }}</th>
+                                    <th class="py-2 pr-4 text-right tabular-nums whitespace-nowrap">{{ t('pledges.schedule.amount') }}</th>
+                                    <th class="py-2 pr-4 text-right tabular-nums whitespace-nowrap">{{ t('pledges.schedule.amount_paid') }}</th>
                                     <th class="py-2">{{ t('common.labels.status') }}</th>
                                 </tr>
                             </thead>
@@ -120,8 +120,8 @@ const submitWriteOff = () => {
                                 <tr v-for="s in pledge.schedules" :key="s.id" class="text-sm">
                                     <td class="py-2 pr-4 text-neutral-500">{{ s.installment_no }}</td>
                                     <td class="py-2 pr-4 text-neutral-900">{{ $fd(s.due_date) }}</td>
-                                    <td class="py-2 pr-4 text-right tabular-nums text-neutral-900">{{ money(s.amount) }}</td>
-                                    <td class="py-2 pr-4 text-right tabular-nums text-neutral-600">{{ money(s.amount_paid) }}</td>
+                                    <td class="py-2 pr-4 text-right tabular-nums whitespace-nowrap text-neutral-900">{{ money(s.amount) }}</td>
+                                    <td class="py-2 pr-4 text-right tabular-nums whitespace-nowrap text-neutral-600">{{ money(s.amount_paid) }}</td>
                                     <td class="py-2"><Badge :color="s.status.color" :label="s.status.label" /></td>
                                 </tr>
                             </tbody>
@@ -135,7 +135,7 @@ const submitWriteOff = () => {
                             <thead>
                                 <tr class="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
                                     <th class="py-2 pr-4">{{ t('donations.ledger.fields.donation_code') }}</th>
-                                    <th class="py-2 pr-4 text-right tabular-nums">{{ t('donations.ledger.fields.amount') }}</th>
+                                    <th class="py-2 pr-4 text-right tabular-nums whitespace-nowrap">{{ t('donations.ledger.fields.amount') }}</th>
                                     <th class="py-2 pr-4">{{ t('donations.ledger.fields.channel') }}</th>
                                     <th class="py-2 pr-4">{{ t('common.labels.status') }}</th>
                                     <th class="py-2">{{ t('donations.ledger.fields.paid_at') }}</th>
@@ -149,7 +149,7 @@ const submitWriteOff = () => {
                                     @click="router.visit(route('donations.show', d.id))"
                                 >
                                     <td class="py-2 pr-4 font-mono text-neutral-500">{{ d.donation_code }}</td>
-                                    <td class="py-2 pr-4 text-right tabular-nums text-neutral-900">{{ money(d.amount) }}</td>
+                                    <td class="py-2 pr-4 text-right tabular-nums whitespace-nowrap text-neutral-900">{{ money(d.amount) }}</td>
                                     <td class="py-2 pr-4"><Badge :color="d.channel.color" :label="d.channel.label" /></td>
                                     <td class="py-2 pr-4"><Badge :color="d.status.color" :label="d.status.label" /></td>
                                     <td class="py-2 text-neutral-600">{{ $fd(d.paid_at) }}</td>

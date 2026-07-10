@@ -133,7 +133,7 @@ const submit = () => {
                                 <div v-if="f.description" class="text-xs text-neutral-400">{{ f.description }}</div>
                             </td>
                             <td class="px-4 py-3"><Badge :color="f.type.color" :label="f.type.label" /></td>
-                            <td class="px-4 py-3 text-right tabular-nums text-neutral-600">{{ f.campaigns_count }}</td>
+                            <td class="px-4 py-3 text-right tabular-nums whitespace-nowrap text-neutral-600">{{ f.campaigns_count }}</td>
                             <td class="px-4 py-3">
                                 <Badge :color="f.is_active ? 'emerald' : 'gray'" :label="f.is_active ? t('common.labels.yes') : t('common.labels.no')" />
                             </td>

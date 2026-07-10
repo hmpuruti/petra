@@ -93,8 +93,8 @@ const money = (v, c) => `${c ?? 'TZS'} ` + Number(v ?? 0).toLocaleString();
                             </td>
                             <td class="px-4 py-3 text-sm text-neutral-600">{{ g.funder_name }}</td>
                             <td class="px-4 py-3"><Badge :color="g.status.color" :label="g.status.label" /></td>
-                            <td class="px-4 py-3 text-sm text-right tabular-nums text-neutral-600">{{ money(g.amount_requested, g.currency) }}</td>
-                            <td class="px-4 py-3 text-sm text-right tabular-nums font-medium" :class="Number(g.amount_awarded) > 0 ? 'text-success-700' : 'text-neutral-400'">
+                            <td class="px-4 py-3 text-sm text-right tabular-nums whitespace-nowrap text-neutral-600">{{ money(g.amount_requested, g.currency) }}</td>
+                            <td class="px-4 py-3 text-sm text-right tabular-nums whitespace-nowrap font-medium" :class="Number(g.amount_awarded) > 0 ? 'text-success-700' : 'text-neutral-400'">
                                 {{ money(g.amount_awarded, g.currency) }}
                             </td>
                             <td class="px-4 py-3 text-sm text-neutral-600">{{ g.manager ?? '—' }}</td>

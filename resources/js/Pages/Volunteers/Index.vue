@@ -98,7 +98,7 @@ watch(search, debounce(apply, 350));
                                     <Badge v-if="v.is_donor" color="violet" :label="t('volunteers.fields.linked_donor')" />
                                 </div>
                             </td>
-                            <td class="px-4 py-3 text-sm text-right tabular-nums text-neutral-900">{{ Number(v.hours).toLocaleString() }}</td>
+                            <td class="px-4 py-3 text-sm text-right tabular-nums whitespace-nowrap text-neutral-900">{{ Number(v.hours).toLocaleString() }}</td>
                         </tr>
                         <tr v-if="volunteers.data.length === 0">
                             <td colspan="5"><EmptyState :title="t('volunteers.empty')" /></td>

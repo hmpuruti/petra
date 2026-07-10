@@ -80,7 +80,7 @@ const money = (v, c) => `${c ?? 'TZS'} ` + Number(v ?? 0).toLocaleString();
                 </select>
             </div>
 
-            <div class="mt-4 rounded-lg border border-neutral-200 bg-white shadow-card">
+            <div class="mt-4 rounded-lg border border-neutral-200 bg-white shadow-card overflow-x-auto xl:overflow-visible">
                 <table class="min-w-full divide-y divide-neutral-200">
                     <thead class="bg-neutral-50">
                         <tr>
@@ -106,7 +106,7 @@ const money = (v, c) => `${c ?? 'TZS'} ` + Number(v ?? 0).toLocaleString();
                                 <div class="text-xs text-neutral-400">{{ d.donor_code }}</div>
                             </td>
                             <td class="px-4 py-3 text-sm font-mono text-neutral-500 whitespace-nowrap">{{ d.pledge_ref ?? '—' }}</td>
-                            <td class="px-4 py-3 text-sm text-neutral-900 text-right tabular-nums">{{ money(d.amount, d.currency) }}</td>
+                            <td class="px-4 py-3 text-sm text-neutral-900 text-right tabular-nums whitespace-nowrap">{{ money(d.amount, d.currency) }}</td>
                             <td class="px-4 py-3"><Badge :color="d.channel.color" :label="d.channel.label" /></td>
                             <td class="px-4 py-3"><Badge :color="d.status.color" :label="d.status.label" /></td>
                             <td class="px-4 py-3 text-sm text-neutral-600 whitespace-nowrap">{{ $fd(d.paid_at) }}</td>

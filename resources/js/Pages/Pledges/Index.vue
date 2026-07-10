@@ -106,8 +106,8 @@ const money = (v) => 'TZS ' + Number(v ?? 0).toLocaleString();
                             </td>
                             <td class="px-4 py-3"><Badge :color="p.type.color" :label="p.type.label" /></td>
                             <td class="px-4 py-3"><Badge :color="p.status.color" :label="p.status.label" /></td>
-                            <td class="px-4 py-3 text-sm text-neutral-900 text-right tabular-nums">{{ money(p.amount) }}</td>
-                            <td class="px-4 py-3 text-sm text-right tabular-nums" :class="Number(p.balance) > 0 ? 'text-warning-700 font-medium' : 'text-neutral-400'">
+                            <td class="px-4 py-3 text-sm text-neutral-900 text-right tabular-nums whitespace-nowrap">{{ money(p.amount) }}</td>
+                            <td class="px-4 py-3 text-sm text-right tabular-nums whitespace-nowrap" :class="Number(p.balance) > 0 ? 'text-warning-700 font-medium' : 'text-neutral-400'">
                                 {{ money(p.balance) }}
                             </td>
                             <td class="px-4 py-3 text-sm text-neutral-600 whitespace-nowrap">{{ $fd(p.expected_date) }}</td>

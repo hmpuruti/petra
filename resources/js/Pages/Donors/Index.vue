@@ -99,7 +99,7 @@ const money = (v) => 'TZS ' + Number(v ?? 0).toLocaleString();
             </div>
 
             <!-- Table -->
-            <div class="mt-4 rounded-lg border border-neutral-200 bg-white shadow-card">
+            <div class="mt-4 rounded-lg border border-neutral-200 bg-white shadow-card overflow-x-auto xl:overflow-visible">
                 <table class="min-w-full divide-y divide-neutral-200">
                     <thead class="bg-neutral-50">
                         <tr>
@@ -126,7 +126,7 @@ const money = (v) => 'TZS ' + Number(v ?? 0).toLocaleString();
                             <td class="px-4 py-3"><Badge :color="d.type.color" :label="d.type.label" /></td>
                             <td class="px-4 py-3"><Badge :color="d.status.color" :label="d.status.label" /></td>
                             <td class="px-4 py-3 text-sm text-neutral-600">{{ d.primary_phone }}</td>
-                            <td class="px-4 py-3 text-sm text-neutral-900 text-right tabular-nums">{{ money(d.total_received) }}</td>
+                            <td class="px-4 py-3 text-sm text-neutral-900 text-right tabular-nums whitespace-nowrap">{{ money(d.total_received) }}</td>
                         </tr>
                         <tr v-if="donors.data.length === 0">
                             <td colspan="6"><EmptyState :title="t('donors.empty')" /></td>

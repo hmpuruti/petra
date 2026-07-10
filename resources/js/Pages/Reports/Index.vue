@@ -105,15 +105,15 @@ const agingBuckets = computed(() => [
                         <thead>
                             <tr class="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
                                 <th class="py-2 pr-4"></th>
-                                <th class="py-2 pr-4 text-right tabular-nums">{{ t('reports.labels.count') }}</th>
-                                <th class="py-2 text-right tabular-nums">{{ t('reports.labels.total') }}</th>
+                                <th class="py-2 pr-4 text-right tabular-nums whitespace-nowrap">{{ t('reports.labels.count') }}</th>
+                                <th class="py-2 text-right tabular-nums whitespace-nowrap">{{ t('reports.labels.total') }}</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-neutral-100">
                             <tr v-for="(row, i) in section.rows" :key="i">
                                 <td class="py-2 pr-4 text-neutral-900">{{ row.label }}</td>
-                                <td class="py-2 pr-4 text-right tabular-nums text-neutral-500">{{ row.count }}</td>
-                                <td class="py-2 text-right tabular-nums font-medium text-neutral-900">{{ money(row.total) }}</td>
+                                <td class="py-2 pr-4 text-right tabular-nums whitespace-nowrap text-neutral-500">{{ row.count }}</td>
+                                <td class="py-2 text-right tabular-nums whitespace-nowrap font-medium text-neutral-900">{{ money(row.total) }}</td>
                             </tr>
                         </tbody>
                     </table>

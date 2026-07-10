@@ -96,10 +96,10 @@ const money = (v, c) => `${c ?? 'TZS'} ` + Number(v ?? 0).toLocaleString();
                             </td>
                             <td class="px-4 py-3 text-sm text-neutral-600">{{ g.donor ?? '—' }}</td>
                             <td class="px-4 py-3"><Badge :color="g.category.color" :label="g.category.label" /></td>
-                            <td class="px-4 py-3 text-sm text-right tabular-nums text-neutral-600">
+                            <td class="px-4 py-3 text-sm text-right tabular-nums whitespace-nowrap text-neutral-600">
                                 {{ Number(g.quantity).toLocaleString() }} {{ g.unit ?? '' }}
                             </td>
-                            <td class="px-4 py-3 text-sm text-right tabular-nums text-neutral-900">{{ money(g.estimated_value, g.currency) }}</td>
+                            <td class="px-4 py-3 text-sm text-right tabular-nums whitespace-nowrap text-neutral-900">{{ money(g.estimated_value, g.currency) }}</td>
                             <td class="px-4 py-3"><Badge :color="g.status.color" :label="g.status.label" /></td>
                         </tr>
                         <tr v-if="gifts.data.length === 0">

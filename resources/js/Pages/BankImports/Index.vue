@@ -62,8 +62,8 @@ const { can } = usePermissions();
                             <td class="px-4 py-3 text-sm text-neutral-600">
                                 {{ $fd(i.period_start) }} → {{ $fd(i.period_end) }}
                             </td>
-                            <td class="px-4 py-3 text-sm text-right tabular-nums text-neutral-900">{{ i.lines_count }}</td>
-                            <td class="px-4 py-3 text-sm text-right tabular-nums" :class="i.duplicates_count > 0 ? 'text-danger-700 font-medium' : 'text-neutral-400'">
+                            <td class="px-4 py-3 text-sm text-right tabular-nums whitespace-nowrap text-neutral-900">{{ i.lines_count }}</td>
+                            <td class="px-4 py-3 text-sm text-right tabular-nums whitespace-nowrap" :class="i.duplicates_count > 0 ? 'text-danger-700 font-medium' : 'text-neutral-400'">
                                 {{ i.duplicates_count }}
                             </td>
                             <td class="px-4 py-3"><Badge :color="i.status.color" :label="i.status.label" /></td>

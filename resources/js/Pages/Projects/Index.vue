@@ -91,9 +91,9 @@ const money = (v) => 'TZS ' + Number(v ?? 0).toLocaleString();
                                 <div v-if="p.campaign" class="text-xs text-neutral-400">{{ p.campaign }}</div>
                             </td>
                             <td class="px-4 py-3"><Badge :color="p.milestone.color" :label="p.milestone.label" /></td>
-                            <td class="px-4 py-3 text-sm text-right tabular-nums text-neutral-900">{{ money(p.budget) }}</td>
-                            <td class="px-4 py-3 text-sm text-right tabular-nums text-success-700">{{ money(p.funded) }}</td>
-                            <td class="px-4 py-3 text-sm text-right tabular-nums" :class="Number(p.gap) > 0 ? 'text-warning-700 font-medium' : 'text-neutral-400'">
+                            <td class="px-4 py-3 text-sm text-right tabular-nums whitespace-nowrap text-neutral-900">{{ money(p.budget) }}</td>
+                            <td class="px-4 py-3 text-sm text-right tabular-nums whitespace-nowrap text-success-700">{{ money(p.funded) }}</td>
+                            <td class="px-4 py-3 text-sm text-right tabular-nums whitespace-nowrap" :class="Number(p.gap) > 0 ? 'text-warning-700 font-medium' : 'text-neutral-400'">
                                 {{ money(p.gap) }}
                             </td>
                             <td class="px-4 py-3"><ProgressBar :percent="p.milestone_progress" color="blue" /></td>

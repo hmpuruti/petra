@@ -96,8 +96,8 @@ const money = (v, c) => `${c ?? 'TZS'} ` + Number(v ?? 0).toLocaleString();
                             </td>
                             <td class="px-4 py-3 text-sm text-neutral-600 whitespace-nowrap">{{ $fd(e.event_date) }}</td>
                             <td class="px-4 py-3"><Badge :color="e.status.color" :label="e.status.label" /></td>
-                            <td class="px-4 py-3 text-sm text-right tabular-nums text-neutral-600">{{ e.guests_count }}</td>
-                            <td class="px-4 py-3 text-sm text-right tabular-nums text-neutral-900">{{ money(e.target_amount, e.currency) }}</td>
+                            <td class="px-4 py-3 text-sm text-right tabular-nums whitespace-nowrap text-neutral-600">{{ e.guests_count }}</td>
+                            <td class="px-4 py-3 text-sm text-right tabular-nums whitespace-nowrap text-neutral-900">{{ money(e.target_amount, e.currency) }}</td>
                         </tr>
                         <tr v-if="events.data.length === 0">
                             <td colspan="6"><EmptyState :title="t('events.empty')" /></td>

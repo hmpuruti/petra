@@ -76,9 +76,9 @@ const sortedRows = computed(() => [...props.rows].sort((a, b) => b.days_overdue 
                                 <div class="text-sm font-medium text-neutral-900">{{ r.donor }}</div>
                                 <div class="text-xs text-neutral-400">{{ r.donor_code }}</div>
                             </td>
-                            <td class="px-4 py-3 text-sm text-right tabular-nums font-medium text-warning-700">{{ money(r.balance) }}</td>
+                            <td class="px-4 py-3 text-sm text-right tabular-nums whitespace-nowrap font-medium text-warning-700">{{ money(r.balance) }}</td>
                             <td class="px-4 py-3 text-sm text-neutral-600 whitespace-nowrap">{{ $fd(r.expected_date) }}</td>
-                            <td class="px-4 py-3 text-sm text-right tabular-nums" :class="r.days_overdue > 0 ? 'text-danger-700 font-medium' : 'text-neutral-400'">
+                            <td class="px-4 py-3 text-sm text-right tabular-nums whitespace-nowrap" :class="r.days_overdue > 0 ? 'text-danger-700 font-medium' : 'text-neutral-400'">
                                 {{ r.days_overdue > 0 ? r.days_overdue : t('pledges.aging.current') }}
                             </td>
                             <td class="px-4 py-3"><Badge :color="r.status.color" :label="r.status.label" /></td>

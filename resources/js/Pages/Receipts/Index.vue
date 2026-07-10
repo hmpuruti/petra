@@ -82,7 +82,7 @@ const money = (v, c) => `${c ?? 'TZS'} ` + Number(v ?? 0).toLocaleString();
                                 <div class="text-xs text-neutral-400">{{ r.donor_code }}</div>
                             </td>
                             <td class="px-4 py-3 text-sm font-mono text-neutral-500 whitespace-nowrap">{{ r.donation_code }}</td>
-                            <td class="px-4 py-3 text-sm text-neutral-900 text-right tabular-nums">{{ money(r.amount, r.currency) }}</td>
+                            <td class="px-4 py-3 text-sm text-neutral-900 text-right tabular-nums whitespace-nowrap">{{ money(r.amount, r.currency) }}</td>
                             <td class="px-4 py-3"><Badge :color="r.status.color" :label="r.status.label" /></td>
                             <td class="px-4 py-3 text-sm text-neutral-600 whitespace-nowrap">{{ $fd(r.issued_at) }}</td>
                         </tr>

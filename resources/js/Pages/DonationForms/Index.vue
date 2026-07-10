@@ -74,7 +74,7 @@ const selectClass = 'rounded-md border-neutral-300 focus:border-brand-500 focus:
                             <td class="px-4 py-3 text-sm font-mono text-neutral-700 whitespace-nowrap">{{ f.reference }}</td>
                             <td class="px-4 py-3 text-sm text-neutral-900">{{ f.donor_name }}</td>
                             <td class="px-4 py-3"><Badge :color="f.purpose.color" :label="f.purpose.label" /></td>
-                            <td class="px-4 py-3 text-sm text-neutral-900 text-right tabular-nums">{{ money(f.amount, f.currency) }}</td>
+                            <td class="px-4 py-3 text-sm text-neutral-900 text-right tabular-nums whitespace-nowrap">{{ money(f.amount, f.currency) }}</td>
                             <td class="px-4 py-3"><Badge :color="f.status.color" :label="f.status.label" /></td>
                         </tr>
                         <tr v-if="forms.data.length === 0">

@@ -144,7 +144,7 @@ const convert = () => router.post(route('volunteers.convert', props.volunteer.id
                                     <th class="py-2 pr-4">{{ t('volunteers.assignments.date') }}</th>
                                     <th class="py-2 pr-4">{{ t('volunteers.assignments.event') }}</th>
                                     <th class="py-2 pr-4">{{ t('volunteers.assignments.role') }}</th>
-                                    <th class="py-2 text-right tabular-nums">{{ t('volunteers.assignments.hours') }}</th>
+                                    <th class="py-2 text-right tabular-nums whitespace-nowrap">{{ t('volunteers.assignments.hours') }}</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-neutral-100">
@@ -157,7 +157,7 @@ const convert = () => router.post(route('volunteers.convert', props.volunteer.id
                                         <span v-else class="text-neutral-400">—</span>
                                     </td>
                                     <td class="py-2 pr-4 text-neutral-900">{{ a.role_label }}</td>
-                                    <td class="py-2 text-right tabular-nums text-neutral-900">{{ Number(a.hours).toLocaleString() }}</td>
+                                    <td class="py-2 text-right tabular-nums whitespace-nowrap text-neutral-900">{{ Number(a.hours).toLocaleString() }}</td>
                                 </tr>
                             </tbody>
                         </table>

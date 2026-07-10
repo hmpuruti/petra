@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enum\BankLineStatus;
 use App\Enum\DonationChannel;
 use App\Enum\DonationStatus;
+use App\Enum\GrantStatus;
 use App\Enum\ReceiptStatus;
 use App\Models\BankStatementImport;
 use App\Models\BankStatementLine;
@@ -12,6 +13,8 @@ use App\Models\Campaign;
 use App\Models\Donation;
 use App\Models\Donor;
 use App\Models\Fund;
+use App\Models\Grant;
+use App\Models\InKindDonation;
 use App\Models\Pledge;
 use App\Models\Project;
 use App\Models\Receipt;
@@ -32,34 +35,88 @@ class ReportService
     }
 
     /**
+     * Start of the current financial year. Tanzania's fiscal year runs July → June,
+     * so anything from 1 July of the current-or-prior calendar year forward counts
+     * as "this year" on the dashboard.
+     */
+    protected function financialYearStart(?Carbon $on = null): Carbon
+    {
+        $on = ($on ?? Carbon::now())->copy();
+        $year = $on->month >= 7 ? $on->year : $on->year - 1;
+
+        return Carbon::create($year, 7, 1)->startOfDay();
+    }
+
+    /**
+     * Effective donations received within a date window (inclusive of both ends).
+     */
+    protected function receivedBetween(Carbon $start, Carbon $end): float
+    {
+        return (float) $this->effectiveDonations()
+            ->whereBetween('paid_at', [$start->toDateString(), $end->toDateString()])
+            ->sum('amount');
+    }
+
+    /**
+     * Percentage change of $current over $previous, rounded to one decimal.
+     * Returns null when there is no baseline to compare against.
+     */
+    protected function deltaPercent(float $current, float $previous): ?float
+    {
+        if ($previous <= 0.0) {
+            return null;
+        }
+
+        return round((($current - $previous) / $previous) * 100, 1);
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function dashboardStats(): array
     {
         $now = Carbon::now();
 
-        $receivedThisMonth = (float) $this->effectiveDonations()
-            ->whereBetween('paid_at', [$now->copy()->startOfMonth()->toDateString(), $now->copy()->endOfMonth()->toDateString()])
-            ->sum('amount');
+        $monthStart = $now->copy()->startOfMonth();
+        $prevMonthStart = $now->copy()->subMonthNoOverflow()->startOfMonth();
+        $prevMonthEnd = $now->copy()->subMonthNoOverflow()->endOfMonth();
 
-        $receivedThisYear = (float) $this->effectiveDonations()
-            ->whereBetween('paid_at', [$now->copy()->startOfYear()->toDateString(), $now->copy()->endOfYear()->toDateString()])
-            ->sum('amount');
+        $receivedThisMonth = $this->receivedBetween($monthStart, $now->copy()->endOfMonth());
+        $receivedPrevMonth = $this->receivedBetween($prevMonthStart, $prevMonthEnd);
+
+        $fyStart = $this->financialYearStart($now);
+        $prevFyStart = $this->financialYearStart($fyStart->copy()->subDay());
+
+        $receivedThisYear = $this->receivedBetween($fyStart, $now);
+        // Same elapsed window one financial year earlier — a like-for-like baseline.
+        $receivedPrevYear = $this->receivedBetween($prevFyStart, $now->copy()->subYearNoOverflow());
+
+        $donationsThisMonth = $this->effectiveDonations()
+            ->whereBetween('paid_at', [$monthStart->toDateString(), $now->copy()->endOfMonth()->toDateString()])
+            ->count();
 
         $outstandingPledges = (float) Pledge::outstanding()->sum('balance');
+        $openPledges = Pledge::outstanding()->get(['id', 'donor_id', 'expected_date', 'balance']);
 
-        $overduePledges = Pledge::outstanding()
-            ->whereDate('expected_date', '<', $now->toDateString())
-            ->count();
+        $overdue = $openPledges->filter(fn (Pledge $p) => $p->expected_date && $p->expected_date->isBefore($now->copy()->startOfDay()));
+        $oldestOverdueDays = $overdue
+            ->map(fn (Pledge $p) => (int) $p->expected_date->startOfDay()->diffInDays($now->copy()->startOfDay()))
+            ->max() ?? 0;
 
         $restricted = (float) $this->effectiveDonations()->where('is_restricted', true)->sum('amount');
         $unrestricted = (float) $this->effectiveDonations()->where('is_restricted', false)->sum('amount');
 
         return [
             'received_this_month' => $receivedThisMonth,
+            'received_this_month_delta' => $this->deltaPercent($receivedThisMonth, $receivedPrevMonth),
+            'gifts_this_month' => $donationsThisMonth,
             'received_this_year' => $receivedThisYear,
+            'received_this_year_delta' => $this->deltaPercent($receivedThisYear, $receivedPrevYear),
             'pledged_outstanding' => $outstandingPledges,
-            'overdue_pledges' => $overduePledges,
+            'open_pledges' => $openPledges->count(),
+            'pledge_donors' => $openPledges->pluck('donor_id')->filter()->unique()->count(),
+            'overdue_pledges' => $overdue->count(),
+            'oldest_overdue_days' => (int) $oldestOverdueDays,
             'restricted_total' => $restricted,
             'unrestricted_total' => $unrestricted,
             'donors' => Donor::count(),
@@ -69,7 +126,48 @@ class ReportService
             'receipts_issued' => Receipt::where('status', ReceiptStatus::Issued->value)->count(),
             'receiptable' => Donation::whereIn('status', [DonationStatus::Posted->value, DonationStatus::Reconciled->value])
                 ->whereNull('receipt_id')->count(),
+            'in_kind_this_year' => InKindDonation::whereBetween('created_at', [$fyStart, $now])->count(),
+            'grants_in_progress' => Grant::whereNotIn('status', [GrantStatus::Rejected->value, GrantStatus::Closed->value])->count(),
         ];
+    }
+
+    /**
+     * The 7 most recent donations for the dashboard ledger preview.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function latestLedgerEntries(int $limit = 7): array
+    {
+        return Donation::with(['donor:id,donor_code,name', 'pledge:id,pledge_ref', 'campaign:id,title', 'fund:id,name'])
+            ->latest()
+            ->limit($limit)
+            ->get()
+            ->map(fn (Donation $d) => [
+                'id' => $d->id,
+                'donation_code' => $d->donation_code,
+                'donor' => $d->donor?->name,
+                'context' => $this->ledgerContextLine($d),
+                'amount' => $d->amount,
+                'currency' => $d->currency,
+                'channel' => Enums::present($d->channel),
+                'status' => Enums::present($d->status),
+            ])
+            ->all();
+    }
+
+    /**
+     * A short human line describing where a donation came from — pledge, campaign,
+     * fund or channel — mirroring the "context" copy in the mockup.
+     */
+    protected function ledgerContextLine(Donation $d): ?string
+    {
+        return match (true) {
+            $d->pledge !== null => __('reports.dashboard.ledger_context.pledge', ['ref' => $d->pledge->pledge_ref]),
+            $d->campaign !== null => __('reports.dashboard.ledger_context.campaign', ['title' => $d->campaign->title]),
+            $d->fund !== null => $d->fund->name,
+            $d->reference !== null && $d->reference !== '' => $d->reference,
+            default => $d->channel?->label(),
+        };
     }
 
     /**
@@ -94,6 +192,67 @@ class ReportService
             $key = $month->format('Y-m');
             $categories[] = $month->format('M y');
             $totals[] = round((float) ($rows->get($key)?->sum('amount') ?? 0), 2);
+        }
+
+        return ['categories' => $categories, 'totals' => $totals];
+    }
+
+    /**
+     * Income trend for the dashboard chart, keyed by the selected range:
+     *   fy  — financial year to date (default), one bar per month since 1 July
+     *   12m — trailing 12 months
+     *   all — every month from the first effective donation to now
+     *
+     * @return array{categories: array<int, string>, totals: array<int, float>}
+     */
+    public function trend(string $range = 'fy'): array
+    {
+        $now = Carbon::now();
+
+        $start = match ($range) {
+            '12m' => $now->copy()->startOfMonth()->subMonths(11),
+            'all' => $this->firstEffectiveMonth(),
+            default => $this->financialYearStart($now),
+        };
+
+        return $this->monthlyBuckets($start->copy()->startOfMonth(), $now->copy()->startOfMonth());
+    }
+
+    /**
+     * First month that carries an effective donation, defaulting to the current
+     * month when the ledger is empty so "all time" always renders at least one bar.
+     */
+    protected function firstEffectiveMonth(): Carbon
+    {
+        $earliest = $this->effectiveDonations()
+            ->whereNotNull('paid_at')
+            ->min('paid_at');
+
+        return $earliest ? Carbon::parse($earliest)->startOfMonth() : Carbon::now()->startOfMonth();
+    }
+
+    /**
+     * Sum effective donations into one bucket per calendar month across the
+     * inclusive [$start, $end] range.
+     *
+     * @return array{categories: array<int, string>, totals: array<int, float>}
+     */
+    protected function monthlyBuckets(Carbon $start, Carbon $end): array
+    {
+        $rows = $this->effectiveDonations()
+            ->whereNotNull('paid_at')
+            ->whereDate('paid_at', '>=', $start->toDateString())
+            ->get(['paid_at', 'amount'])
+            ->groupBy(fn (Donation $d) => $d->paid_at->format('Y-m'));
+
+        $categories = [];
+        $totals = [];
+        $cursor = $start->copy();
+        while ($cursor->lessThanOrEqualTo($end)) {
+            $key = $cursor->format('Y-m');
+            $categories[] = $cursor->format('M y');
+            $totals[] = round((float) ($rows->get($key)?->sum('amount') ?? 0), 2);
+            $cursor->addMonth();
         }
 
         return ['categories' => $categories, 'totals' => $totals];

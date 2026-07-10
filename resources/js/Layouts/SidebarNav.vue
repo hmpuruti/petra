@@ -30,7 +30,10 @@ const groups = computed(() => [
     {
         label: `${t('common.nav.donations')} & ${t('common.nav.pledges')}`,
         items: [
-            { route: 'donations.index', match: 'donations.*', icon: 'banknotes', label: t('common.nav.donations') },
+            // 'donations.ledger' also matches 'donations.*'; exclude it so the two
+            // items never highlight together.
+            { route: 'donations.index', match: 'donations.*', notMatch: 'donations.ledger', icon: 'banknotes', label: t('common.nav.donations') },
+            { route: 'donations.ledger', match: 'donations.ledger', icon: 'document-text', label: t('ledger.title') },
             { route: 'pledges.index', match: 'pledges.*', icon: 'scale', label: t('common.nav.pledges') },
             { route: 'receipts.index', match: 'receipts.*', icon: 'receipt-percent', label: t('common.nav.receipts') },
             { route: 'in-kind.index', match: 'in-kind.*', icon: 'gift', label: t('common.nav.in_kind') },
@@ -65,7 +68,8 @@ const groups = computed(() => [
     items: group.items.filter((item) => !item.cap || can(item.cap)),
 })).filter((group) => group.items.length > 0));
 
-const isActive = (match) => route().current(match);
+const isActive = (item) =>
+    route().current(item.match) && !(item.notMatch && route().current(item.notMatch));
 </script>
 
 <template>
@@ -82,20 +86,20 @@ const isActive = (match) => route().current(match);
                     <Link
                         :href="route(item.route)"
                         class="group relative flex items-center gap-2.5 rounded-[7px] px-3 py-1.5 text-[13.5px] transition-colors"
-                        :class="isActive(item.match)
+                        :class="isActive(item)
                             ? 'bg-brand-50 font-semibold text-brand-700'
                             : 'font-medium text-neutral-600 hover:bg-neutral-25 hover:text-neutral-800'"
-                        :aria-current="isActive(item.match) ? 'page' : undefined"
+                        :aria-current="isActive(item) ? 'page' : undefined"
                     >
                         <span
-                            v-if="isActive(item.match)"
+                            v-if="isActive(item)"
                             class="absolute -left-3 bottom-[7px] top-[7px] w-[3px] rounded-r-[3px] bg-brand-600"
                             aria-hidden="true"
                         />
                         <Icon
                             :name="item.icon"
                             size="md"
-                            :class="isActive(item.match) ? 'text-brand-600' : 'text-neutral-300 group-hover:text-neutral-500'"
+                            :class="isActive(item) ? 'text-brand-600' : 'text-neutral-300 group-hover:text-neutral-500'"
                         />
                         {{ item.label }}
                     </Link>

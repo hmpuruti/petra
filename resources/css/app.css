@@ -9,13 +9,17 @@
 @layer base {
     /* Money and counts always read in tabular figures. */
     html {
-        font-feature-settings: 'cv02', 'cv03', 'cv04';
+        font-feature-settings: 'tnum', 'cv05', 'cv02', 'cv03', 'cv04';
+        -webkit-font-smoothing: antialiased;
     }
 
-    /* Visible, consistent focus for keyboard users. */
+    /* Meridian two-layer focus ring: 1px brand border + 4px halo.
+       Never the browser default. */
     :focus-visible {
-        outline: 2px solid theme('colors.brand.500');
-        outline-offset: 2px;
+        outline: none;
+        box-shadow:
+            0 0 0 1px theme('colors.brand.600'),
+            0 0 0 4px rgb(33 83 204 / 0.16);
     }
 
     /* Respect reduced-motion preferences globally. */

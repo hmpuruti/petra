@@ -33,6 +33,6 @@ createInertiaApp({
             .mount(el);
     },
     progress: {
-        color: '#68a287',
+        color: '#2153CC',
     },
 });

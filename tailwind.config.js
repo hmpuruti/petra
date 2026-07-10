@@ -3,14 +3,15 @@ import forms from '@tailwindcss/forms';
 import typography from '@tailwindcss/typography';
 
 /**
- * Petra design tokens.
+ * Petra design tokens — Meridian v1.0.
  *
- * A dignified, warm palette for an elder-care NGO: deep pine green as the
- * single brand colour, a clay accent used sparingly, and warm stone-based
- * neutrals. Semantic colours are reserved for status meaning only.
- * Type: Fraunces (display serif, warmth + dignity) over Inter (UI, tabular
- * figures for money). Spacing rides Tailwind's 4px base on an 8px rhythm;
- * radii and shadows stay restrained — borders do the structural work.
+ * The classic enterprise console, done properly: one corporate blue
+ * (Meridian Blue, anchored at 600), cool ink-based neutrals, semantic
+ * colour reserved for status meaning, and a restrained elevation scale.
+ * Type: Inter with tabular figures for all data; IBM Plex Mono for
+ * references and bank narrations. Motion: 120ms controls on a single
+ * easing. The full system is documented in
+ * design-directions/meridian-components.html.
  */
 
 /** @type {import('tailwindcss').Config} */
@@ -28,94 +29,101 @@ export default {
         extend: {
             fontFamily: {
                 sans: ['Inter', ...defaultTheme.fontFamily.sans],
-                display: ['Fraunces', 'Georgia', ...defaultTheme.fontFamily.serif],
+                // Display type is Inter too — hierarchy comes from weight and
+                // tracking, not a second family. Kept as an alias so existing
+                // `font-display` usage stays valid.
+                display: ['Inter', ...defaultTheme.fontFamily.sans],
+                mono: ['"IBM Plex Mono"', ...defaultTheme.fontFamily.mono],
             },
             colors: {
-                // Brand — deep pine. Muted and serious; never neon.
+                // Brand — Meridian Blue. 600 is the anchor.
                 brand: {
-                    50: '#f3f8f5',
-                    100: '#dfeee6',
-                    200: '#c1dccd',
-                    300: '#96c2ac',
-                    400: '#68a287',
-                    500: '#468568',
-                    600: '#346a53',
-                    700: '#2a5544',
-                    800: '#244438',
-                    900: '#1e392f',
-                    950: '#0f201a',
+                    25: '#F8FAFF',
+                    50: '#EFF4FF',
+                    100: '#DBE6FE',
+                    200: '#BFD3FC',
+                    300: '#94B2F7',
+                    400: '#6189EC',
+                    500: '#3B69DE',
+                    600: '#2153CC',
+                    700: '#1B44AC',
+                    800: '#183A8C',
+                    900: '#152F6E',
+                    950: '#0E2050',
                 },
-                // Clay accent — Tanzanian earth. Highlights only, never walls of it.
-                clay: {
-                    50: '#fbf6f1',
-                    100: '#f5e9dd',
-                    200: '#ead0b9',
-                    300: '#dcb28e',
-                    400: '#cd8f61',
-                    500: '#c17643',
-                    600: '#b26237',
-                    700: '#944e2f',
-                    800: '#78402b',
-                    900: '#623626',
-                    950: '#341a12',
-                },
-                // Warm neutrals (stone-leaning) for surfaces, borders and text.
+                // Ink neutrals — cool, blue-leaning. Surfaces, borders, text.
                 neutral: {
-                    50: '#faf9f7',
-                    100: '#f3f1ee',
-                    200: '#e6e3dd',
-                    300: '#d3cfc7',
-                    400: '#a9a49b',
-                    500: '#7b766d',
-                    600: '#585349',
-                    700: '#454138',
-                    800: '#2f2c26',
-                    900: '#211f1b',
-                    950: '#161512',
+                    25: '#F8FAFC',
+                    50: '#F1F4F8',
+                    100: '#E7ECF2',
+                    150: '#DDE3EC',
+                    200: '#CDD5E0',
+                    300: '#A4AFC0',
+                    400: '#7C8AA0',
+                    500: '#5A6880',
+                    600: '#3D4A61',
+                    700: '#2A3549',
+                    800: '#1B2537',
+                    900: '#0D1526',
+                    950: '#080D18',
                 },
                 // Semantic — status meaning only.
                 success: {
-                    50: '#f0faf3',
-                    100: '#dcf3e3',
-                    500: '#22a35c',
-                    600: '#178a4c',
-                    700: '#146e3f',
+                    50: '#ECFDF3',
+                    100: '#D3F3DF',
+                    500: '#17945B',
+                    600: '#067647',
+                    700: '#05603A',
                 },
                 warning: {
-                    50: '#fdf8ec',
-                    100: '#faedcc',
-                    500: '#d9930d',
-                    600: '#b97708',
-                    700: '#94590b',
+                    50: '#FFFAEB',
+                    100: '#FEF0C7',
+                    500: '#DC6803',
+                    600: '#B54708',
+                    700: '#93370D',
                 },
                 danger: {
-                    50: '#fdf3f2',
-                    100: '#fbe2e0',
-                    500: '#d64545',
-                    600: '#bb3535',
-                    700: '#9c2c2c',
+                    50: '#FEF3F2',
+                    100: '#FEE4E2',
+                    500: '#D92D20',
+                    600: '#B42318',
+                    700: '#912018',
                 },
                 info: {
-                    50: '#f0f7fb',
-                    100: '#dcecf5',
-                    500: '#3186b2',
-                    600: '#276e95',
-                    700: '#225877',
+                    50: '#EFF4FF',
+                    100: '#DBE6FE',
+                    500: '#3B69DE',
+                    600: '#2153CC',
+                    700: '#1B44AC',
                 },
             },
             boxShadow: {
-                // Restrained elevation: cards sit, they don't float.
-                card: '0 1px 2px 0 rgb(22 21 18 / 0.04), 0 1px 3px 0 rgb(22 21 18 / 0.06)',
-                raised: '0 2px 4px -1px rgb(22 21 18 / 0.05), 0 4px 10px -2px rgb(22 21 18 / 0.08)',
-                overlay: '0 10px 32px -8px rgb(22 21 18 / 0.18), 0 2px 8px -2px rgb(22 21 18 / 0.08)',
+                // Elevation scale: e1 resting, e2 raised, e3 overlay.
+                card: '0 1px 2px rgb(13 21 38 / 0.05)',
+                raised: '0 1px 2px rgb(13 21 38 / 0.04), 0 4px 10px -2px rgb(13 21 38 / 0.08)',
+                overlay: '0 2px 4px -1px rgb(13 21 38 / 0.06), 0 14px 28px -6px rgb(13 21 38 / 0.16)',
+                // Two-layer focus ring; pair with focus:outline-none.
+                ring: '0 0 0 1px #2153CC, 0 0 0 4px rgb(33 83 204 / 0.16)',
+                'ring-danger': '0 0 0 1px #D92D20, 0 0 0 4px rgb(217 45 32 / 0.14)',
+                // Gradient-milled primary button inset highlight.
+                'btn-pri': 'inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 2px rgb(13 21 38 / 0.18)',
+            },
+            backgroundImage: {
+                // Primary button and brand-mark milling.
+                'btn-pri': 'linear-gradient(180deg, #2E60D6, #2153CC)',
+                'btn-pri-hover': 'linear-gradient(180deg, #2957C7, #1D4BBB)',
+                'btn-danger': 'linear-gradient(180deg, #D93025, #C0281C)',
+                'btn-danger-hover': 'linear-gradient(180deg, #C82A1E, #B12318)',
             },
             fontSize: {
-                // Considered scale (major second-ish, tuned line-heights).
-                'display': ['1.75rem', { lineHeight: '2.25rem', letterSpacing: '-0.015em' }],
-                'title': ['1.25rem', { lineHeight: '1.75rem', letterSpacing: '-0.01em' }],
+                display: ['1.75rem', { lineHeight: '2.125rem', letterSpacing: '-0.02em' }],
+                title: ['1.375rem', { lineHeight: '1.75rem', letterSpacing: '-0.02em' }],
             },
             transitionDuration: {
-                DEFAULT: '150ms',
+                DEFAULT: '120ms',
+            },
+            transitionTimingFunction: {
+                DEFAULT: 'cubic-bezier(0.2, 0.6, 0.2, 1)',
             },
         },
     },

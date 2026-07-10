@@ -85,11 +85,11 @@ const money = (v, c) => `${c ?? 'TZS'} ` + Number(v ?? 0).toLocaleString();
                     <thead class="bg-neutral-25">
                         <tr>
                             <SortableTh :label="t('donations.ledger.fields.donation_code')" field="code" :sort="sort" :dir="dir" @sort="sortBy" />
-                            <th class="sticky top-16 z-10 bg-neutral-25 px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-400">{{ t('donations.ledger.fields.donor') }}</th>
-                            <th class="sticky top-16 z-10 bg-neutral-25 px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-400">{{ t('donations.ledger.fields.pledge') }}</th>
+                            <th class="xl:sticky xl:top-16 z-10 bg-neutral-25 px-4 py-2.5 shadow-[inset_0_-1px_0_#DDE3EC] first:rounded-tl-[9px] last:rounded-tr-[9px] text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-400">{{ t('donations.ledger.fields.donor') }}</th>
+                            <th class="xl:sticky xl:top-16 z-10 bg-neutral-25 px-4 py-2.5 shadow-[inset_0_-1px_0_#DDE3EC] first:rounded-tl-[9px] last:rounded-tr-[9px] text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-400">{{ t('donations.ledger.fields.pledge') }}</th>
                             <SortableTh :label="t('donations.ledger.fields.amount')" field="amount" :sort="sort" :dir="dir" align="right" @sort="sortBy" />
-                            <th class="sticky top-16 z-10 bg-neutral-25 px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-400">{{ t('donations.ledger.fields.channel') }}</th>
-                            <th class="sticky top-16 z-10 bg-neutral-25 px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-400">{{ t('common.labels.status') }}</th>
+                            <th class="xl:sticky xl:top-16 z-10 bg-neutral-25 px-4 py-2.5 shadow-[inset_0_-1px_0_#DDE3EC] first:rounded-tl-[9px] last:rounded-tr-[9px] text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-400">{{ t('donations.ledger.fields.channel') }}</th>
+                            <th class="xl:sticky xl:top-16 z-10 bg-neutral-25 px-4 py-2.5 shadow-[inset_0_-1px_0_#DDE3EC] first:rounded-tl-[9px] last:rounded-tr-[9px] text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-400">{{ t('common.labels.status') }}</th>
                             <SortableTh :label="t('donations.ledger.fields.paid_at')" field="paid" :sort="sort" :dir="dir" @sort="sortBy" />
                         </tr>
                     </thead>

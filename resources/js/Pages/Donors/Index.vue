@@ -105,9 +105,9 @@ const money = (v) => 'TZS ' + Number(v ?? 0).toLocaleString();
                         <tr>
                             <SortableTh :label="t('donors.fields.donor_code')" field="code" :sort="sort" :dir="dir" @sort="sortBy" />
                             <SortableTh :label="t('donors.fields.name')" field="name" :sort="sort" :dir="dir" @sort="sortBy" />
-                            <th class="sticky top-16 z-10 bg-neutral-25 px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-400">{{ t('common.labels.type') }}</th>
-                            <th class="sticky top-16 z-10 bg-neutral-25 px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-400">{{ t('common.labels.status') }}</th>
-                            <th class="sticky top-16 z-10 bg-neutral-25 px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-400">{{ t('donors.fields.primary_phone') }}</th>
+                            <th class="xl:sticky xl:top-16 z-10 bg-neutral-25 px-4 py-2.5 shadow-[inset_0_-1px_0_#DDE3EC] first:rounded-tl-[9px] last:rounded-tr-[9px] text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-400">{{ t('common.labels.type') }}</th>
+                            <th class="xl:sticky xl:top-16 z-10 bg-neutral-25 px-4 py-2.5 shadow-[inset_0_-1px_0_#DDE3EC] first:rounded-tl-[9px] last:rounded-tr-[9px] text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-400">{{ t('common.labels.status') }}</th>
+                            <th class="xl:sticky xl:top-16 z-10 bg-neutral-25 px-4 py-2.5 shadow-[inset_0_-1px_0_#DDE3EC] first:rounded-tl-[9px] last:rounded-tr-[9px] text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-400">{{ t('donors.fields.primary_phone') }}</th>
                             <SortableTh :label="t('donors.fields.total_received')" field="received" :sort="sort" :dir="dir" align="right" @sort="sortBy" />
                         </tr>
                     </thead>

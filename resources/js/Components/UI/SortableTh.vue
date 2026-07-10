@@ -23,7 +23,7 @@ const ariaSort = computed(() => (active.value ? (props.dir === 'asc' ? 'ascendin
 
 <template>
     <th
-        class="sticky top-16 z-10 bg-neutral-25 px-4 py-2.5"
+        class="xl:sticky xl:top-16 z-10 bg-neutral-25 px-4 py-2.5 shadow-[inset_0_-1px_0_#DDE3EC] first:rounded-tl-[9px] last:rounded-tr-[9px]"
         :class="align === 'right' ? 'text-right' : 'text-left'"
         :aria-sort="ariaSort"
     >

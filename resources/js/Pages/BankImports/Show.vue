@@ -53,7 +53,7 @@ const totalsMatch = (a, b) => a !== null && b !== null && Math.abs(Number(a) - N
 
             <!-- Validation panel -->
             <div
-                class="mt-4 rounded-xl border p-4"
+                class="mt-4 rounded-lg border p-4"
                 :class="props.import.validation_issues.length
                     ? 'border-warning-500/40 bg-warning-50'
                     : 'border-success-500/30 bg-success-50'"
@@ -113,12 +113,12 @@ const totalsMatch = (a, b) => a !== null && b !== null && Math.abs(Number(a) - N
                 <table class="min-w-full divide-y divide-neutral-200">
                     <thead class="bg-neutral-50">
                         <tr class="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
-                            <th class="px-3 py-3">{{ t('bank.lines.row') }}</th>
-                            <th class="px-3 py-3">{{ t('bank.lines.date') }}</th>
-                            <th class="px-3 py-3">{{ t('bank.lines.reference') }}</th>
-                            <th class="px-3 py-3 max-w-md">{{ t('bank.lines.narration') }}</th>
-                            <th class="px-3 py-3 text-right">{{ t('bank.lines.amount') }}</th>
-                            <th class="px-3 py-3">{{ t('common.labels.status') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-3 py-3">{{ t('bank.lines.row') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-3 py-3">{{ t('bank.lines.date') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-3 py-3">{{ t('bank.lines.reference') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-3 py-3 max-w-md">{{ t('bank.lines.narration') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-3 py-3 text-right">{{ t('bank.lines.amount') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-3 py-3">{{ t('common.labels.status') }}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-neutral-100">

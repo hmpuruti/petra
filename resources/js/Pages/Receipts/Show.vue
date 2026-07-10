@@ -4,6 +4,7 @@ import { Link, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/UI/PageHeader.vue';
 import Card from '@/Components/UI/Card.vue';
+import EmptyState from '@/Components/UI/EmptyState.vue';
 import Badge from '@/Components/UI/Badge.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
@@ -54,7 +55,7 @@ const submitVoid = () => {
                 </PageHeader>
 
                 <!-- Void panel -->
-                <div v-if="showVoid" class="mt-4 rounded-xl border border-danger-500/30 bg-danger-50 p-4">
+                <div v-if="showVoid" class="mt-4 rounded-lg border border-danger-500/30 bg-danger-50 p-4">
                     <p class="text-sm text-danger-700 mb-2">{{ t('receipts.void.help') }}</p>
                     <InputLabel :value="t('receipts.actions.void_reason')" class="text-danger-700" />
                     <textarea
@@ -146,14 +147,14 @@ const submitVoid = () => {
 
             <!-- Voided info / send history (screen only) -->
             <div class="print:hidden">
-                <div v-if="isVoided" class="mt-4 rounded-xl border border-neutral-300 bg-neutral-100 p-4 text-sm text-neutral-700">
+                <div v-if="isVoided" class="mt-4 rounded-lg border border-neutral-300 bg-neutral-100 p-4 text-sm text-neutral-700">
                     <span class="font-semibold">{{ t('receipts.void.voided_by') }}:</span>
                     {{ receipt.voided_by }} · {{ $fd(receipt.voided_at) }}
                     <span v-if="receipt.void_reason" class="block mt-1 italic">"{{ receipt.void_reason }}"</span>
                 </div>
 
                 <Card class="mt-6" :title="t('receipts.send_history.title')">
-                    <p v-if="receipt.sent_log.length === 0" class="text-sm text-neutral-400">{{ t('receipts.send_history.empty') }}</p>
+                    <EmptyState v-if="receipt.sent_log.length === 0" :title="t('receipts.send_history.empty')" />
                     <ul v-else class="divide-y divide-neutral-100 text-sm">
                         <li v-for="(s, i) in receipt.sent_log" :key="i" class="py-2 flex justify-between">
                             <span class="text-neutral-900 capitalize">{{ s.channel }}</span>

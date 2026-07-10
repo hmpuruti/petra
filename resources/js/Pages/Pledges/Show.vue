@@ -4,6 +4,7 @@ import { Link, router, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/UI/PageHeader.vue';
 import Card from '@/Components/UI/Card.vue';
+import EmptyState from '@/Components/UI/EmptyState.vue';
 import Badge from '@/Components/UI/Badge.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
@@ -68,7 +69,7 @@ const submitWriteOff = () => {
             </div>
 
             <!-- Write-off reason -->
-            <div v-if="showWriteOff" class="mt-4 rounded-xl border border-danger-500/30 bg-danger-50 p-4">
+            <div v-if="showWriteOff" class="mt-4 rounded-lg border border-danger-500/30 bg-danger-50 p-4">
                 <InputLabel :value="t('pledges.actions.write_off_reason')" class="text-danger-700" />
                 <textarea
                     v-model="writeOffForm.reason"
@@ -105,7 +106,7 @@ const submitWriteOff = () => {
                 <div class="lg:col-span-2 space-y-6">
                     <!-- Schedule -->
                     <Card :title="t('pledges.schedule.title')">
-                        <p v-if="pledge.schedules.length === 0" class="text-sm text-neutral-400">{{ t('pledges.schedule.empty') }}</p>
+                        <EmptyState v-if="pledge.schedules.length === 0" :title="t('pledges.schedule.empty')" />
                         <table v-else class="min-w-full divide-y divide-neutral-200">
                             <thead>
                                 <tr class="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
@@ -130,7 +131,7 @@ const submitWriteOff = () => {
 
                     <!-- Payments -->
                     <Card :title="t('donations.ledger.title')">
-                        <p v-if="pledge.donations.length === 0" class="text-sm text-neutral-400">{{ t('donations.ledger.empty') }}</p>
+                        <EmptyState v-if="pledge.donations.length === 0" :title="t('donations.ledger.empty')" />
                         <table v-else class="min-w-full divide-y divide-neutral-200">
                             <thead>
                                 <tr class="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">

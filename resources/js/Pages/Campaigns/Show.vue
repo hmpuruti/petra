@@ -3,6 +3,7 @@ import { Link, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/UI/PageHeader.vue';
 import Card from '@/Components/UI/Card.vue';
+import EmptyState from '@/Components/UI/EmptyState.vue';
 import Badge from '@/Components/UI/Badge.vue';
 import ProgressBar from '@/Components/UI/ProgressBar.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
@@ -70,7 +71,7 @@ const money = (v) => `${props.campaign.currency} ` + Number(v ?? 0).toLocaleStri
                 <div class="lg:col-span-2 space-y-6">
                     <!-- Projects -->
                     <Card :title="t('campaigns.sections.projects')">
-                        <p v-if="campaign.projects.length === 0" class="text-sm text-neutral-400">{{ t('projects.empty') }}</p>
+                        <EmptyState v-if="campaign.projects.length === 0" :title="t('projects.empty')" />
                         <ul class="divide-y divide-neutral-100">
                             <li
                                 v-for="p in campaign.projects"
@@ -94,7 +95,7 @@ const money = (v) => `${props.campaign.currency} ` + Number(v ?? 0).toLocaleStri
 
                     <!-- Recent donations -->
                     <Card :title="t('campaigns.sections.recent_donations')">
-                        <p v-if="campaign.donations.length === 0" class="text-sm text-neutral-400">{{ t('donations.ledger.empty') }}</p>
+                        <EmptyState v-if="campaign.donations.length === 0" :title="t('donations.ledger.empty')" />
                         <table v-else class="min-w-full divide-y divide-neutral-200">
                             <tbody class="divide-y divide-neutral-100">
                                 <tr

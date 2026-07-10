@@ -67,7 +67,7 @@ const submitVoid = () => {
             </div>
 
             <!-- Maker-checker: pending approval -->
-            <div v-if="isPending" class="mt-4 rounded-xl border border-warning-500/40 bg-warning-50 p-4">
+            <div v-if="isPending" class="mt-4 rounded-lg border border-warning-500/40 bg-warning-50 p-4">
                 <p class="text-sm font-semibold text-warning-700">{{ t('donations.ledger.approval.pending_notice') }}</p>
                 <p v-if="makerChecker.isOwnEntry" class="mt-1 text-sm text-warning-700">
                     {{ t('donations.ledger.approval.own_entry_notice') }}
@@ -78,7 +78,7 @@ const submitVoid = () => {
             </div>
 
             <!-- Void panel -->
-            <div v-if="showVoid" class="mt-4 rounded-xl border border-danger-500/30 bg-danger-50 p-4">
+            <div v-if="showVoid" class="mt-4 rounded-lg border border-danger-500/30 bg-danger-50 p-4">
                 <p class="text-sm text-danger-700 mb-2">{{ t('donations.ledger.void.help') }}</p>
                 <InputLabel :value="t('donations.ledger.void.reason')" class="text-danger-700" />
                 <textarea
@@ -96,7 +96,7 @@ const submitVoid = () => {
             </div>
 
             <!-- Voided banner -->
-            <div v-if="isVoided" class="mt-4 rounded-xl border border-neutral-300 bg-neutral-100 p-4 text-sm text-neutral-700">
+            <div v-if="isVoided" class="mt-4 rounded-lg border border-neutral-300 bg-neutral-100 p-4 text-sm text-neutral-700">
                 <span class="font-semibold">{{ t('donations.ledger.void.voided_by') }}:</span>
                 {{ donation.voided_by }} · {{ $fd(donation.voided_at) }}
                 <span v-if="donation.void_reason" class="block mt-1 italic">"{{ donation.void_reason }}"</span>

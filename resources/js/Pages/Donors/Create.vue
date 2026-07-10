@@ -64,7 +64,7 @@ const submit = (force = false) => {
             </PageHeader>
 
             <!-- Duplicate warning -->
-            <div v-if="duplicates.length" class="mt-6 rounded-xl border border-warning-500/40 bg-warning-50 p-4">
+            <div v-if="duplicates.length" class="mt-6 rounded-lg border border-warning-500/40 bg-warning-50 p-4">
                 <p class="text-sm font-semibold text-warning-700">{{ t('donors.duplicates.warning') }}</p>
                 <ul class="mt-2 space-y-1">
                     <li v-for="d in duplicates" :key="d.donor.id" class="flex items-center gap-2 text-sm text-warning-700">

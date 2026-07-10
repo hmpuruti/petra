@@ -62,11 +62,11 @@ const selectClass = 'rounded-md border-neutral-300 focus:border-brand-500 focus:
                 <table class="min-w-full divide-y divide-neutral-200">
                     <thead class="bg-neutral-50">
                         <tr class="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
-                            <th class="px-4 py-3">Reference</th>
-                            <th class="px-4 py-3">{{ t('donations.fields.donor_name') }}</th>
-                            <th class="px-4 py-3">{{ t('donations.fields.purpose') }}</th>
-                            <th class="px-4 py-3 text-right">{{ t('donations.fields.amount') }}</th>
-                            <th class="px-4 py-3">{{ t('common.labels.status') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3">Reference</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3">{{ t('donations.fields.donor_name') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3">{{ t('donations.fields.purpose') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3 text-right">{{ t('donations.fields.amount') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3">{{ t('common.labels.status') }}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-neutral-100">

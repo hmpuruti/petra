@@ -73,13 +73,13 @@ const money = (v, c) => `${c ?? 'TZS'} ` + Number(v ?? 0).toLocaleString();
                 <table class="min-w-full divide-y divide-neutral-200">
                     <thead class="bg-neutral-50">
                         <tr class="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
-                            <th class="px-4 py-3">{{ t('inkind.fields.code') }}</th>
-                            <th class="px-4 py-3">{{ t('inkind.fields.item_name') }}</th>
-                            <th class="px-4 py-3">{{ t('inkind.fields.donor') }}</th>
-                            <th class="px-4 py-3">{{ t('inkind.fields.category') }}</th>
-                            <th class="px-4 py-3 text-right">{{ t('inkind.fields.quantity') }}</th>
-                            <th class="px-4 py-3 text-right">{{ t('inkind.fields.estimated_value') }}</th>
-                            <th class="px-4 py-3">{{ t('common.labels.status') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3">{{ t('inkind.fields.code') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3">{{ t('inkind.fields.item_name') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3">{{ t('inkind.fields.donor') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3">{{ t('inkind.fields.category') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3 text-right">{{ t('inkind.fields.quantity') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3 text-right">{{ t('inkind.fields.estimated_value') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3">{{ t('common.labels.status') }}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-neutral-100">

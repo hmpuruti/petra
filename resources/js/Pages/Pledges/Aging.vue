@@ -56,12 +56,12 @@ const sortedRows = computed(() => [...props.rows].sort((a, b) => b.days_overdue 
                 <table class="min-w-full divide-y divide-neutral-200">
                     <thead class="bg-neutral-50">
                         <tr class="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
-                            <th class="px-4 py-3">{{ t('pledges.fields.pledge_ref') }}</th>
-                            <th class="px-4 py-3">{{ t('pledges.fields.donor') }}</th>
-                            <th class="px-4 py-3 text-right">{{ t('pledges.fields.balance') }}</th>
-                            <th class="px-4 py-3">{{ t('pledges.fields.expected_date') }}</th>
-                            <th class="px-4 py-3 text-right">{{ t('pledges.aging.days_overdue') }}</th>
-                            <th class="px-4 py-3">{{ t('common.labels.status') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3">{{ t('pledges.fields.pledge_ref') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3">{{ t('pledges.fields.donor') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3 text-right">{{ t('pledges.fields.balance') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3">{{ t('pledges.fields.expected_date') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3 text-right">{{ t('pledges.aging.days_overdue') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3">{{ t('common.labels.status') }}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-neutral-100">

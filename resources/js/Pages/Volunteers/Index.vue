@@ -72,11 +72,11 @@ watch(search, debounce(apply, 350));
                 <table class="min-w-full divide-y divide-neutral-200">
                     <thead class="bg-neutral-50">
                         <tr class="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
-                            <th class="px-4 py-3">{{ t('volunteers.fields.code') }}</th>
-                            <th class="px-4 py-3">{{ t('volunteers.fields.name') }}</th>
-                            <th class="px-4 py-3">{{ t('volunteers.fields.skills') }}</th>
-                            <th class="px-4 py-3">{{ t('common.labels.status') }}</th>
-                            <th class="px-4 py-3 text-right">{{ t('volunteers.fields.total_hours') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3">{{ t('volunteers.fields.code') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3">{{ t('volunteers.fields.name') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3">{{ t('volunteers.fields.skills') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3">{{ t('common.labels.status') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3 text-right">{{ t('volunteers.fields.total_hours') }}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-neutral-100">

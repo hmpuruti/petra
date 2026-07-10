@@ -62,7 +62,7 @@ const submit = () => form.post(route('donations.store'), { preserveScroll: true 
                 </template>
             </PageHeader>
 
-            <div v-if="prefill?.pledge_ref" class="mt-4 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-900">
+            <div v-if="prefill?.pledge_ref" class="mt-4 rounded-lg border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-900">
                 {{ t('donations.ledger.fields.pledge') }}: <span class="font-mono font-medium">{{ prefill.pledge_ref }}</span>
             </div>
 

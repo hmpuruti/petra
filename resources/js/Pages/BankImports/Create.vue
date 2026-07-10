@@ -48,7 +48,7 @@ const submit = () => form.post(route('bank-imports.store'));
 
                     <InputLabel :value="t('bank.fields.file')" />
                     <label
-                        class="mt-2 flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-neutral-300 px-6 py-10 cursor-pointer hover:border-brand-400 hover:bg-brand-50/30 transition"
+                        class="mt-2 flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-neutral-300 px-6 py-10 cursor-pointer hover:border-brand-400 hover:bg-brand-50/30 transition"
                     >
                         <svg class="h-8 w-8 text-neutral-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />

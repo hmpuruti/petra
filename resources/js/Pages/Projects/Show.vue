@@ -4,6 +4,7 @@ import { Link, router, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/UI/PageHeader.vue';
 import Card from '@/Components/UI/Card.vue';
+import EmptyState from '@/Components/UI/EmptyState.vue';
 import Badge from '@/Components/UI/Badge.vue';
 import ProgressBar from '@/Components/UI/ProgressBar.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
@@ -92,7 +93,7 @@ const updateMilestone = () => {
 
                     <!-- Donations -->
                     <Card :title="t('projects.sections.recent_donations')">
-                        <p v-if="project.donations.length === 0" class="text-sm text-neutral-400">{{ t('donations.ledger.empty') }}</p>
+                        <EmptyState v-if="project.donations.length === 0" :title="t('donations.ledger.empty')" />
                         <table v-else class="min-w-full divide-y divide-neutral-200">
                             <tbody class="divide-y divide-neutral-100">
                                 <tr

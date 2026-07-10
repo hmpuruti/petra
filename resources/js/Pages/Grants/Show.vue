@@ -4,6 +4,7 @@ import { Link, router, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/UI/PageHeader.vue';
 import Card from '@/Components/UI/Card.vue';
+import EmptyState from '@/Components/UI/EmptyState.vue';
 import Badge from '@/Components/UI/Badge.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
@@ -77,7 +78,7 @@ const completeMilestone = (m) =>
             </div>
 
             <!-- Pipeline mover -->
-            <div v-if="transitions.length && can('manage_campaigns')" class="mt-4 rounded-xl border border-neutral-200 bg-white p-4">
+            <div v-if="transitions.length && can('manage_campaigns')" class="mt-4 rounded-lg border border-neutral-200 bg-white p-4">
                 <p class="text-xs text-neutral-500 mb-2">{{ t('grants.status_action.help') }}</p>
                 <div class="flex flex-wrap gap-2">
                     <SecondaryButton v-for="next in transitions" :key="next.value" @click="moveTo(next.value)">
@@ -152,7 +153,7 @@ const completeMilestone = (m) =>
                             </div>
                         </div>
 
-                        <p v-if="grant.milestones.length === 0" class="text-sm text-neutral-400">{{ t('grants.milestones.empty') }}</p>
+                        <EmptyState v-if="grant.milestones.length === 0" :title="t('grants.milestones.empty')" />
                         <ul v-else class="divide-y divide-neutral-100">
                             <li v-for="m in grant.milestones" :key="m.id" class="py-3 flex items-start justify-between gap-3">
                                 <div class="min-w-0">

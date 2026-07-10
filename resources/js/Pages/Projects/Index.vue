@@ -71,12 +71,12 @@ const money = (v) => 'TZS ' + Number(v ?? 0).toLocaleString();
                 <table class="min-w-full divide-y divide-neutral-200">
                     <thead class="bg-neutral-50">
                         <tr class="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
-                            <th class="px-4 py-3">{{ t('projects.fields.name') }}</th>
-                            <th class="px-4 py-3">{{ t('projects.fields.milestone') }}</th>
-                            <th class="px-4 py-3 text-right">{{ t('projects.fields.budget') }}</th>
-                            <th class="px-4 py-3 text-right">{{ t('projects.fields.funded') }}</th>
-                            <th class="px-4 py-3 text-right">{{ t('projects.fields.gap') }}</th>
-                            <th class="px-4 py-3 w-40">{{ t('common.labels.status') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3">{{ t('projects.fields.name') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3">{{ t('projects.fields.milestone') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3 text-right">{{ t('projects.fields.budget') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3 text-right">{{ t('projects.fields.funded') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3 text-right">{{ t('projects.fields.gap') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3 w-40">{{ t('common.labels.status') }}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-neutral-100">

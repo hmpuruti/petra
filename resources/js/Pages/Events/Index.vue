@@ -74,12 +74,12 @@ const money = (v, c) => `${c ?? 'TZS'} ` + Number(v ?? 0).toLocaleString();
                 <table class="min-w-full divide-y divide-neutral-200">
                     <thead class="bg-neutral-50">
                         <tr class="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
-                            <th class="px-4 py-3">{{ t('events.fields.code') }}</th>
-                            <th class="px-4 py-3">{{ t('events.fields.name') }}</th>
-                            <th class="px-4 py-3">{{ t('events.fields.event_date') }}</th>
-                            <th class="px-4 py-3">{{ t('common.labels.status') }}</th>
-                            <th class="px-4 py-3 text-right">{{ t('events.fields.guests') }}</th>
-                            <th class="px-4 py-3 text-right">{{ t('events.fields.target_amount') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3">{{ t('events.fields.code') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3">{{ t('events.fields.name') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3">{{ t('events.fields.event_date') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3">{{ t('common.labels.status') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3 text-right">{{ t('events.fields.guests') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3 text-right">{{ t('events.fields.target_amount') }}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-neutral-100">

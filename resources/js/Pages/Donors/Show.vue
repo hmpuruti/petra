@@ -3,6 +3,7 @@ import { Head, Link, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/UI/PageHeader.vue';
 import Card from '@/Components/UI/Card.vue';
+import EmptyState from '@/Components/UI/EmptyState.vue';
 import Badge from '@/Components/UI/Badge.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
@@ -89,7 +90,7 @@ const consent = [
                     </Card>
 
                     <Card :title="t('donors.sections.contacts')">
-                        <p v-if="donor.contacts.length === 0" class="text-sm text-neutral-400">{{ t('donors.contacts.empty') }}</p>
+                        <EmptyState v-if="donor.contacts.length === 0" :title="t('donors.contacts.empty')" />
                         <ul class="divide-y divide-neutral-100">
                             <li v-for="c in donor.contacts" :key="c.id" class="py-2 flex items-center justify-between text-sm">
                                 <div>
@@ -117,7 +118,7 @@ const consent = [
                     </Card>
 
                     <Card :title="t('donors.sections.documents')">
-                        <p v-if="donor.documents.length === 0" class="text-sm text-neutral-400">{{ t('common.labels.none') }}</p>
+                        <EmptyState v-if="donor.documents.length === 0" :title="t('common.labels.none')" />
                         <ul class="divide-y divide-neutral-100">
                             <li v-for="doc in donor.documents" :key="doc.id" class="py-2 text-sm text-neutral-700">{{ doc.name }}</li>
                         </ul>

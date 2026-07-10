@@ -5,6 +5,7 @@ import VueApexCharts from 'vue3-apexcharts';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/UI/PageHeader.vue';
 import Card from '@/Components/UI/Card.vue';
+import EmptyState from '@/Components/UI/EmptyState.vue';
 import Skeleton from '@/Components/UI/Skeleton.vue';
 import Badge from '@/Components/UI/Badge.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
@@ -100,7 +101,7 @@ const agingBuckets = computed(() => [
                             {{ t('reports.labels.export_csv') }}
                         </button>
                     </template>
-                    <p v-if="section.rows.length === 0" class="text-sm text-neutral-400">{{ t('common.pagination.no_results') }}</p>
+                    <EmptyState v-if="section.rows.length === 0" :title="t('common.pagination.no_results')" />
                     <table v-else class="min-w-full text-sm">
                         <thead>
                             <tr class="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">

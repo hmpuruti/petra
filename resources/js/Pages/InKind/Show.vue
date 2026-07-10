@@ -82,7 +82,7 @@ const selectClass = 'mt-1 block w-full rounded-md border-neutral-300 focus:borde
             </div>
 
             <!-- Valuation maker-checker -->
-            <div v-if="statusName === 'Received'" class="mt-4 rounded-xl border border-warning-500/40 bg-warning-50 p-4">
+            <div v-if="statusName === 'Received'" class="mt-4 rounded-lg border border-warning-500/40 bg-warning-50 p-4">
                 <p class="text-sm font-semibold text-warning-700">{{ t('inkind.valuation.pending_notice') }}</p>
                 <p v-if="isOwnEntry" class="mt-1 text-sm text-warning-700">{{ t('inkind.valuation.own_entry_notice') }}</p>
                 <div v-else-if="can('approve_donations')" class="mt-3">
@@ -91,7 +91,7 @@ const selectClass = 'mt-1 block w-full rounded-md border-neutral-300 focus:borde
             </div>
 
             <!-- Receive panel -->
-            <div v-if="showReceive" class="mt-4 rounded-xl border border-brand-200 bg-brand-50/40 p-4">
+            <div v-if="showReceive" class="mt-4 rounded-lg border border-brand-200 bg-brand-50/40 p-4">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <InputLabel :value="t('inkind.fields.date_received')" />
@@ -121,7 +121,7 @@ const selectClass = 'mt-1 block w-full rounded-md border-neutral-300 focus:borde
             </div>
 
             <!-- Dispose panel -->
-            <div v-if="showDispose" class="mt-4 rounded-xl border border-danger-500/30 bg-danger-50 p-4">
+            <div v-if="showDispose" class="mt-4 rounded-lg border border-danger-500/30 bg-danger-50 p-4">
                 <InputLabel :value="t('inkind.actions.disposal_note')" class="text-danger-700" />
                 <textarea
                     v-model="disposeForm.note"
@@ -139,7 +139,7 @@ const selectClass = 'mt-1 block w-full rounded-md border-neutral-300 focus:borde
             </div>
 
             <!-- Disposed banner -->
-            <div v-if="statusName === 'Disposed'" class="mt-4 rounded-xl border border-neutral-300 bg-neutral-100 p-4 text-sm text-neutral-700">
+            <div v-if="statusName === 'Disposed'" class="mt-4 rounded-lg border border-neutral-300 bg-neutral-100 p-4 text-sm text-neutral-700">
                 <span class="font-semibold">{{ t('inkind.disposal.disposed_at') }}:</span> {{ $fd(gift.disposed_at) }}
                 <span v-if="gift.disposal_note" class="block mt-1 italic">"{{ gift.disposal_note }}"</span>
             </div>

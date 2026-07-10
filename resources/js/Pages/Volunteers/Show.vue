@@ -4,6 +4,7 @@ import { Link, router, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/UI/PageHeader.vue';
 import Card from '@/Components/UI/Card.vue';
+import EmptyState from '@/Components/UI/EmptyState.vue';
 import Badge from '@/Components/UI/Badge.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
@@ -137,7 +138,7 @@ const convert = () => router.post(route('volunteers.convert', props.volunteer.id
                             </div>
                         </div>
 
-                        <p v-if="volunteer.assignments.length === 0" class="text-sm text-neutral-400">{{ t('volunteers.assignments.empty') }}</p>
+                        <EmptyState v-if="volunteer.assignments.length === 0" :title="t('volunteers.assignments.empty')" />
                         <table v-else class="min-w-full divide-y divide-neutral-200 text-sm">
                             <thead>
                                 <tr class="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">

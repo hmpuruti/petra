@@ -117,11 +117,11 @@ const submit = () => {
                 <table class="min-w-full divide-y divide-neutral-200">
                     <thead class="bg-neutral-50">
                         <tr class="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
-                            <th class="px-4 py-3">{{ t('funds.fields.code') }}</th>
-                            <th class="px-4 py-3">{{ t('funds.fields.name') }}</th>
-                            <th class="px-4 py-3">{{ t('funds.fields.type') }}</th>
-                            <th class="px-4 py-3 text-right">{{ t('funds.fields.campaigns_count') }}</th>
-                            <th class="px-4 py-3">{{ t('funds.fields.is_active') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3">{{ t('funds.fields.code') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3">{{ t('funds.fields.name') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3">{{ t('funds.fields.type') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3 text-right">{{ t('funds.fields.campaigns_count') }}</th>
+                            <th class="sticky top-16 z-10 bg-neutral-50 px-4 py-3">{{ t('funds.fields.is_active') }}</th>
                             <th v-if="can('manage_campaigns')" class="px-4 py-3"></th>
                         </tr>
                     </thead>

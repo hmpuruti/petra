@@ -4,6 +4,7 @@ import { Link, router, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/UI/PageHeader.vue';
 import Card from '@/Components/UI/Card.vue';
+import EmptyState from '@/Components/UI/EmptyState.vue';
 import Badge from '@/Components/UI/Badge.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
@@ -55,7 +56,7 @@ const submitExpense = () => {
         </template>
 
         <div class="py-8 max-w-6xl mx-auto sm:px-6 lg:px-8">
-            <PageHeader :title="event.name" :subtitle="`${event.code} · ${event.event_date}${event.venue ? ' · ' + event.venue : ''}`">
+            <PageHeader :title="event.name" :subtitle="`${event.code} · ${$fd(event.event_date)}${event.venue ? ' · ' + event.venue : ''}`">
                 <template #actions>
                     <Link :href="route('events.index')"><SecondaryButton>{{ t('common.actions.back') }}</SecondaryButton></Link>
                     <Link v-if="can('manage_tasks')" :href="route('events.edit', event.id)">
@@ -124,7 +125,7 @@ const submitExpense = () => {
                             </div>
                         </div>
 
-                        <p v-if="event.guests.length === 0" class="text-sm text-neutral-400">{{ t('events.guests.empty') }}</p>
+                        <EmptyState v-if="event.guests.length === 0" :title="t('events.guests.empty')" />
                         <ul v-else class="divide-y divide-neutral-100">
                             <li v-for="g in event.guests" :key="g.id" class="py-2.5 flex items-center justify-between gap-3">
                                 <div class="min-w-0">
@@ -187,7 +188,7 @@ const submitExpense = () => {
                             </div>
                         </div>
 
-                        <p v-if="event.expense_rows.length === 0" class="text-sm text-neutral-400">{{ t('events.expenses.empty') }}</p>
+                        <EmptyState v-if="event.expense_rows.length === 0" :title="t('events.expenses.empty')" />
                         <ul v-else class="divide-y divide-neutral-100 text-sm">
                             <li v-for="x in event.expense_rows" :key="x.id" class="py-2 flex justify-between">
                                 <span class="text-neutral-900">{{ x.description }}</span>
@@ -200,7 +201,7 @@ const submitExpense = () => {
                 <div class="space-y-6">
                     <!-- Donations -->
                     <Card :title="t('events.donations.title')">
-                        <p v-if="event.donation_rows.length === 0" class="text-sm text-neutral-400">{{ t('events.donations.empty') }}</p>
+                        <EmptyState v-if="event.donation_rows.length === 0" :title="t('events.donations.empty')" />
                         <ul v-else class="divide-y divide-neutral-100 text-sm">
                             <li
                                 v-for="d in event.donation_rows"
@@ -216,7 +217,7 @@ const submitExpense = () => {
 
                     <!-- Volunteers -->
                     <Card :title="t('events.volunteers.title')">
-                        <p v-if="event.volunteers.length === 0" class="text-sm text-neutral-400">{{ t('events.volunteers.empty') }}</p>
+                        <EmptyState v-if="event.volunteers.length === 0" :title="t('events.volunteers.empty')" />
                         <ul v-else class="divide-y divide-neutral-100 text-sm">
                             <li v-for="a in event.volunteers" :key="a.id" class="py-2 flex justify-between">
                                 <Link :href="route('volunteers.show', a.volunteer_id)" class="text-brand-700 underline">

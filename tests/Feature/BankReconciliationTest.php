@@ -21,6 +21,7 @@ use App\Services\Bank\CrdbStatementParser;
 use App\Services\Bank\ReconciliationMatcher;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class BankReconciliationTest extends TestCase
@@ -364,5 +365,82 @@ class BankReconciliationTest extends TestCase
         $this->actingAs($this->user(Role::BoardAuditor))
             ->post(route('reconciliation.ignore', $line3))
             ->assertForbidden();
+    }
+
+    // ── Index filters (search / amount band / sort) ─────────────────────────
+
+    public function test_index_filters_by_search_amount_band_and_sort(): void
+    {
+        $finance = $this->user(Role::FinanceOfficer);
+
+        $small = $this->makeImportWithLine([
+            'amount' => 50_000,
+            'txn_date' => '2026-01-01',
+            'narration' => 'DEPOSIT FROM AMINA HASSAN',
+            'bank_ref' => 'FT26001AAA\\K',
+        ]);
+        $mid = $this->makeImportWithLine([
+            'amount' => 500_000,
+            'txn_date' => '2026-02-01',
+            'narration' => 'FUNDS TRANSFER FROM KIRK MOEN',
+            'bank_ref' => 'FT26002BBB\\K',
+        ]);
+        $big = $this->makeImportWithLine([
+            'amount' => 2_000_000,
+            'txn_date' => '2026-03-01',
+            'narration' => 'AGENCY FT FROM AMINA COMPANY',
+            'bank_ref' => 'FT26003CCC\\K',
+        ]);
+
+        // Unfiltered: all three open lines come back.
+        $this->actingAs($finance)
+            ->get(route('reconciliation.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Reconciliation/Index')
+                ->has('lines.data', 3));
+
+        // Search matches narration/bank ref — "AMINA" hits the small + big lines.
+        $this->actingAs($finance)
+            ->get(route('reconciliation.index', ['search' => 'AMINA']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('lines.data', 2)
+                ->where('filters.search', 'AMINA'));
+
+        // Amount band filters to a single line.
+        $this->actingAs($finance)
+            ->get(route('reconciliation.index', ['amount_band' => 'over_1m']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('lines.data', 1)
+                ->where('lines.data.0.id', $big->id)
+                ->where('filters.amount_band', 'over_1m'));
+
+        // Sort by amount → biggest first.
+        $this->actingAs($finance)
+            ->get(route('reconciliation.index', ['sort' => 'amount']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('lines.data.0.id', $big->id)
+                ->where('lines.data.2.id', $small->id)
+                ->where('filters.sort', 'amount'));
+
+        // Sort by newest → most recent txn_date first.
+        $this->actingAs($finance)
+            ->get(route('reconciliation.index', ['sort' => 'newest']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('lines.data.0.id', $big->id)
+                ->where('filters.sort', 'newest'));
+
+        // Unknown params are ignored (whitelist), not echoed back.
+        $this->actingAs($finance)
+            ->get(route('reconciliation.index', ['sort' => 'bogus', 'amount_band' => 'nope']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('lines.data', 3)
+                ->where('filters.sort', null)
+                ->where('filters.amount_band', null));
     }
 }

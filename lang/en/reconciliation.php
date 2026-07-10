@@ -19,10 +19,42 @@ return [
         'matched' => 'Matched',
     ],
 
+    'tabs' => [
+        'all' => 'All',
+        'suggested' => 'Suggested',
+        'unmatched' => 'Unmatched',
+        'proposed' => 'Awaiting approval',
+        'matched' => 'Matched',
+    ],
+
+    'toolbar' => [
+        'search_placeholder' => 'Search within this statement…',
+        'sort_label' => 'Sort',
+        'amount' => [
+            'any' => 'Any amount',
+            'under_100k' => 'Under 100k',
+            '100k_1m' => '100k – 1M',
+            'over_1m' => 'Over 1M',
+        ],
+        'sort' => [
+            'confidence' => 'Confidence',
+            'newest' => 'Newest',
+            'amount' => 'Amount',
+        ],
+    ],
+
+    'match' => [
+        'heading' => 'Proposed match',
+        'none_title' => 'No donor matched this line',
+        'none_body' => 'No phone number, reference or donor name on record matches. It stays off the ledger until it is matched or ignored.',
+    ],
+
     'line' => [
         'from_import' => 'From',
+        'bank_narration' => 'Bank narration',
         'detected_reference' => 'Detected reference',
         'detected_phone' => 'Detected phone',
+        'matching_rule' => 'Matching rule',
         'suggestion' => 'Suggestion',
         'confidence' => 'confidence',
         'why' => 'Why this match',

@@ -1,11 +1,13 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import { router, useForm, usePage } from '@inertiajs/vue3';
+import debounce from 'lodash/debounce';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/UI/PageHeader.vue';
 import EmptyState from '@/Components/UI/EmptyState.vue';
 import Card from '@/Components/UI/Card.vue';
 import Badge from '@/Components/UI/Badge.vue';
+import Icon from '@/Components/UI/Icon.vue';
 import Pagination from '@/Components/UI/Pagination.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
@@ -29,13 +31,52 @@ const { can, user } = usePermissions();
 const page = usePage();
 
 const status = ref(props.filters.status ?? '');
+const search = ref(props.filters.search ?? '');
+const amountBand = ref(props.filters.amount_band ?? '');
+const sort = ref(props.filters.sort ?? '');
+
 const apply = () => {
     router.get(route('reconciliation.index'), {
         status: status.value || undefined,
+        search: search.value || undefined,
+        amount_band: amountBand.value || undefined,
+        sort: sort.value || undefined,
     }, { preserveState: true, replace: true });
 };
 
+// Search is server-side; debounce like Donors/Index so we don't fire a
+// request on every keystroke.
+watch(search, debounce(apply, 350));
+
+const selectTab = (value) => {
+    status.value = value;
+    apply();
+};
+
 const money = (v, c) => `${c ?? 'TZS'} ` + Number(v ?? 0).toLocaleString();
+
+// Status tabs mirror the stat cards + an "All" tab. Each carries its BankLineStatus
+// integer value so the tab drives the same `status` query param, and its count pill.
+const tabs = [
+    { value: '', key: 'all', count: null },
+    { value: 2, key: 'suggested', count: 'suggested' },
+    { value: 1, key: 'unmatched', count: 'unmatched' },
+    { value: 3, key: 'proposed', count: 'proposed' },
+    { value: 4, key: 'matched', count: 'matched' },
+];
+
+const amountOptions = [
+    { value: '', label: t('reconciliation.toolbar.amount.any') },
+    { value: 'under_100k', label: t('reconciliation.toolbar.amount.under_100k') },
+    { value: '100k_1m', label: t('reconciliation.toolbar.amount.100k_1m') },
+    { value: 'over_1m', label: t('reconciliation.toolbar.amount.over_1m') },
+];
+
+const sortOptions = [
+    { value: '', label: t('reconciliation.toolbar.sort.confidence') },
+    { value: 'newest', label: t('reconciliation.toolbar.sort.newest') },
+    { value: 'amount', label: t('reconciliation.toolbar.sort.amount') },
+];
 
 // Manual-match panel state (one open at a time).
 const manualFor = ref(null);
@@ -156,14 +197,61 @@ const evidence = (line) => {
                 </Card>
             </div>
 
-            <div class="mt-6 flex items-center justify-between">
+            <!-- Status tabs: underline the active status, each with its count pill -->
+            <div class="mt-6 flex gap-0.5 overflow-x-auto border-b border-neutral-150">
+                <button
+                    v-for="tab in tabs"
+                    :key="tab.key"
+                    type="button"
+                    class="-mb-px flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3.5 py-2 text-[13.5px] font-semibold transition"
+                    :class="String(status) === String(tab.value)
+                        ? 'border-brand-600 text-brand-700'
+                        : 'border-transparent text-neutral-500 hover:border-neutral-200 hover:text-neutral-800'"
+                    @click="selectTab(tab.value)"
+                >
+                    {{ t(`reconciliation.tabs.${tab.key}`) }}
+                    <span
+                        v-if="tab.count"
+                        class="rounded-full px-1.5 py-px text-[11px] font-semibold tabular-nums"
+                        :class="String(status) === String(tab.value)
+                            ? 'bg-brand-50 text-brand-700'
+                            : 'bg-neutral-50 text-neutral-500'"
+                    >{{ stats[tab.count] }}</span>
+                </button>
+            </div>
+
+            <!-- Toolbar: search within statement, amount band, sort -->
+            <div class="mt-4 flex flex-wrap items-center gap-2.5">
+                <div class="relative w-64 max-w-full">
+                    <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400">
+                        <Icon name="magnifying-glass" size="sm" />
+                    </span>
+                    <input
+                        v-model="search"
+                        type="search"
+                        :placeholder="t('reconciliation.toolbar.search_placeholder')"
+                        class="h-8 w-full rounded-lg border-neutral-200 pl-9 text-[12.5px] focus:border-brand-600 focus:shadow-ring focus:outline-none focus:ring-0"
+                    />
+                </div>
                 <Select
-                    v-model="status"
+                    v-model="amountBand"
                     size="sm"
-                    :placeholder="`${t('common.labels.all')} (${t('reconciliation.stats.unmatched')} + ${t('reconciliation.stats.suggested')} + ${t('reconciliation.stats.proposed')})`"
-                    :options="[{ value: '', label: `${t('common.labels.all')} (${t('reconciliation.stats.unmatched')} + ${t('reconciliation.stats.suggested')} + ${t('reconciliation.stats.proposed')})` }, ...filterOptions.statuses]"
+                    class="w-40"
+                    :placeholder="t('reconciliation.toolbar.amount.any')"
+                    :options="amountOptions"
                     @change="apply"
                 />
+                <div class="ml-auto flex items-center gap-2 text-[12.5px] text-neutral-400">
+                    <span>{{ t('reconciliation.toolbar.sort_label') }}</span>
+                    <Select
+                        v-model="sort"
+                        size="sm"
+                        class="w-36"
+                        :placeholder="t('reconciliation.toolbar.sort.confidence')"
+                        :options="sortOptions"
+                        @change="apply"
+                    />
+                </div>
             </div>
 
             <!-- Queue -->
@@ -200,35 +288,62 @@ const evidence = (line) => {
                         </span>
                     </div>
 
-                    <p class="mt-2.5 line-clamp-2 rounded-lg border border-neutral-100 bg-neutral-25 px-3.5 py-2.5 font-mono text-[12.5px] leading-relaxed text-neutral-600">{{ line.narration }}</p>
-
-                    <!-- Match evidence: labeled key -> value -->
-                    <div v-if="line.match" class="mt-3 rounded-lg border border-neutral-100 bg-neutral-25 px-4 py-3">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <Badge :color="line.match.type.color" :label="line.match.type.label" />
-                            <Badge :color="line.match.state.color" :label="line.match.state.label" />
-                            <span
-                                v-if="line.match.state_name === 'Proposed' && line.match.proposed_by"
-                                class="text-xs text-neutral-500"
+                    <!-- Body: narration + evidence on the left, proposed match on the right -->
+                    <div class="mt-3 grid grid-cols-1 gap-x-6 gap-y-4 lg:grid-cols-[1.35fr_1fr]">
+                        <!-- Left: bank narration + the "why" evidence line -->
+                        <div class="min-w-0 lg:border-r lg:border-neutral-100 lg:pr-6">
+                            <div class="mb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-neutral-300">{{ t('reconciliation.line.bank_narration') }}</div>
+                            <p class="rounded-lg border border-neutral-100 bg-neutral-25 px-3.5 py-2.5 font-mono text-[12px] leading-relaxed text-neutral-600">{{ line.narration }}</p>
+                            <div
+                                v-if="line.match && line.match.reasons.length"
+                                class="mt-2.5 flex gap-2 text-[12.5px] leading-5 text-neutral-600"
                             >
-                                {{ t('reconciliation.stats.proposed') }} · {{ line.match.proposed_by }}
-                            </span>
+                                <Icon
+                                    :name="line.match.confidence >= 65 ? 'information-circle' : 'exclamation-triangle'"
+                                    size="sm"
+                                    class="mt-0.5 shrink-0"
+                                    :class="line.match.confidence >= 65 ? 'text-brand-600' : 'text-warning-600'"
+                                />
+                                <span>
+                                    <span v-for="(reason, i) in line.match.reasons" :key="i" class="block">{{ reason }}</span>
+                                </span>
+                            </div>
                         </div>
 
-                        <dl class="mt-2.5 space-y-1.5">
-                            <div v-for="(row, i) in evidence(line)" :key="i" class="flex gap-3 text-sm">
-                                <dt class="w-36 shrink-0 text-xs leading-5 text-neutral-500">{{ row.label }}</dt>
-                                <dd class="min-w-0 truncate font-medium text-neutral-900" :class="row.mono ? 'font-mono text-[13px]' : ''">
-                                    {{ row.value }}
-                                </dd>
+                        <!-- Right: the proposed match, key -> value -->
+                        <div class="min-w-0">
+                            <template v-if="line.match">
+                                <div class="mb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-neutral-300">{{ t('reconciliation.match.heading') }}</div>
+                                <dl class="text-sm">
+                                    <div v-for="(row, i) in evidence(line)" :key="i" class="flex items-baseline justify-between gap-3 border-b border-neutral-50 py-1.5 last:border-b-0">
+                                        <dt class="shrink-0 text-xs text-neutral-500">{{ row.label }}</dt>
+                                        <dd class="min-w-0 truncate text-right font-medium text-neutral-900" :class="row.mono ? 'font-mono text-[13px]' : ''">
+                                            {{ row.value }}
+                                        </dd>
+                                    </div>
+                                    <div class="flex items-baseline justify-between gap-3 border-b border-neutral-50 py-1.5 last:border-b-0">
+                                        <dt class="shrink-0 text-xs text-neutral-500">{{ t('reconciliation.line.matching_rule') }}</dt>
+                                        <dd class="min-w-0 truncate text-right font-medium text-neutral-900">{{ line.match.type.label }}</dd>
+                                    </div>
+                                </dl>
+                                <div class="mt-2.5 flex flex-wrap items-center gap-2">
+                                    <Badge :color="line.match.state.color" :label="line.match.state.label" />
+                                    <span
+                                        v-if="line.match.state_name === 'Proposed' && line.match.proposed_by"
+                                        class="text-xs text-neutral-500"
+                                    >
+                                        {{ t('reconciliation.stats.proposed') }} · {{ line.match.proposed_by }}
+                                    </span>
+                                </div>
+                            </template>
+                            <!-- No suggestion: mirror the mockup's empty match panel -->
+                            <div v-else class="flex h-full items-center justify-center rounded-lg border border-dashed border-neutral-100 bg-neutral-25 px-4 py-6 text-center">
+                                <div class="max-w-xs">
+                                    <div class="text-[13px] font-semibold text-neutral-700">{{ t('reconciliation.match.none_title') }}</div>
+                                    <div class="mt-1 text-xs leading-5 text-neutral-400">{{ t('reconciliation.match.none_body') }}</div>
+                                </div>
                             </div>
-                            <div class="flex gap-3 text-sm">
-                                <dt class="w-36 shrink-0 text-xs leading-5 text-neutral-500">{{ t('reconciliation.line.why') }}</dt>
-                                <dd class="min-w-0 text-xs leading-5 text-neutral-600">
-                                    <p v-for="(reason, i) in line.match.reasons" :key="i">{{ reason }}</p>
-                                </dd>
-                            </div>
-                        </dl>
+                        </div>
                     </div>
 
                     <!-- Actions -->

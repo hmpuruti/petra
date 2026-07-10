@@ -21,9 +21,31 @@ use InvalidArgumentException;
 
 class ReconciliationController extends Controller
 {
+    /** Amount bands (in the statement currency) selectable from the toolbar. */
+    protected const AMOUNT_BANDS = ['under_100k', '100k_1m', 'over_1m'];
+
+    /** Sort orders selectable from the toolbar. */
+    protected const SORTS = ['confidence', 'newest', 'amount'];
+
     public function index(Request $request): Response
     {
-        $filters = $request->only(['status']);
+        $status = $request->string('status')->toString() ?: null;
+        $search = $request->string('search')->trim()->toString() ?: null;
+
+        $amountBand = in_array($request->input('amount_band'), self::AMOUNT_BANDS, true)
+            ? $request->input('amount_band')
+            : null;
+
+        $sort = in_array($request->input('sort'), self::SORTS, true)
+            ? $request->input('sort')
+            : null;
+
+        $filters = [
+            'status' => $status,
+            'search' => $search,
+            'amount_band' => $amountBand,
+            'sort' => $sort,
+        ];
 
         $lines = BankStatementLine::query()
             ->credits()
@@ -33,11 +55,34 @@ class ReconciliationController extends Controller
                     ->with(['donation:id,donation_code,amount', 'donationForm:id,reference,donor_name,amount', 'pledge:id,pledge_ref,balance', 'proposer:id,name']),
             ])
             ->when(
-                $filters['status'] ?? null,
+                $status,
                 fn ($q, $v) => $q->where('status', $v),
                 fn ($q) => $q->open(),
             )
-            ->orderBy('txn_date')
+            ->when(
+                $search,
+                fn ($q, $v) => $q->where(
+                    fn ($w) => $w->where('narration', 'like', '%'.$v.'%')
+                        ->orWhere('bank_ref', 'like', '%'.$v.'%')
+                        ->orWhere('extracted_reference', 'like', '%'.$v.'%')
+                        ->orWhere('extracted_phone', 'like', '%'.$v.'%'),
+                ),
+            )
+            ->when($amountBand === 'under_100k', fn ($q) => $q->where('amount', '<', 100_000))
+            ->when($amountBand === '100k_1m', fn ($q) => $q->whereBetween('amount', [100_000, 1_000_000]))
+            ->when($amountBand === 'over_1m', fn ($q) => $q->where('amount', '>', 1_000_000))
+            ->when($sort === 'amount', fn ($q) => $q->orderByDesc('amount'))
+            ->when($sort === 'newest', fn ($q) => $q->orderByDesc('txn_date')->orderByDesc('id'))
+            ->when(
+                $sort === null || $sort === 'confidence',
+                // Confidence is the default: highest-confidence active suggestion first,
+                // lines without a suggestion fall to the bottom, then oldest-first.
+                fn ($q) => $q
+                    ->orderByRaw('(select max(confidence) from reconciliation_matches
+                        where reconciliation_matches.bank_statement_line_id = bank_statement_lines.id
+                        and reconciliation_matches.state in (?, ?)) desc', [MatchState::Suggested->value, MatchState::Proposed->value])
+                    ->orderBy('txn_date'),
+            )
             ->paginate(15)
             ->withQueryString()
             ->through(fn (BankStatementLine $l) => $this->presentLine($l));

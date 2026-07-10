@@ -6,104 +6,169 @@
 <link rel="preconnect" href="https://fonts.bunny.net">
 <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700|ibm-plex-mono:400,500&display=swap" rel="stylesheet">
 <style>
+/* MERIDIAN v1.0 — applied. Tokens & components per meridian-components.html */
 *{ margin:0; padding:0; box-sizing:border-box; }
 :root{
-  --canvas:#F8FAFC; --card:#FFFFFF; --border:#E2E8F0; --border-2:#CBD5E1;
-  --ink:#0F172A; --body:#334155; --muted:#64748B; --faint:#94A3B8;
-  --blue:#2153CC; --blue-700:#1A3FA0; --blue-50:#EFF4FF; --blue-100:#DBE6FE;
-  --green:#067647; --green-50:#ECFDF3; --red:#B42318; --red-50:#FEF3F2;
-  --amber:#B54708; --amber-50:#FFFAEB;
+  --blue-25:#F8FAFF; --blue-50:#EFF4FF; --blue-100:#DBE6FE; --blue-200:#BFD3FC; --blue-300:#94B2F7;
+  --blue-400:#6189EC; --blue-500:#3B69DE; --blue-600:#2153CC; --blue-700:#1B44AC; --blue-800:#183A8C;
+  --ink-900:#0D1526; --ink-800:#1B2537; --ink-700:#2A3549; --ink-600:#3D4A61; --ink-500:#5A6880;
+  --ink-400:#7C8AA0; --ink-300:#A4AFC0; --ink-200:#CDD5E0; --ink-150:#DDE3EC; --ink-100:#E7ECF2;
+  --ink-50:#F1F4F8; --ink-25:#F8FAFC;
+  --green-600:#067647; --green-50:#ECFDF3; --red-600:#B42318; --red-500:#D92D20; --red-50:#FEF3F2;
+  --amber-600:#B54708; --amber-50:#FFFAEB;
+  --ring:0 0 0 1px var(--blue-600), 0 0 0 4px rgba(33,83,204,.16);
+  --e1:0 1px 2px rgba(13,21,38,.05);
+  --e2:0 1px 2px rgba(13,21,38,.04), 0 4px 10px -2px rgba(13,21,38,.08);
+  --ease:cubic-bezier(.2,.6,.2,1); --fast:120ms;
 }
-html,body{ background:var(--canvas); color:var(--ink); font-family:'Inter',sans-serif; font-size:14px; line-height:1.5;
-  font-feature-settings:'tnum' 1, 'cv05' 1; -webkit-font-smoothing:antialiased; }
+html,body{ background:var(--ink-25); color:var(--ink-900); font-family:'Inter',sans-serif; font-size:14px; line-height:1.5;
+  font-feature-settings:'tnum' 1,'cv05' 1; -webkit-font-smoothing:antialiased; }
+.mono{ font-family:'IBM Plex Mono',monospace; }
+.num{ font-variant-numeric:tabular-nums; }
 .canvas{ width:1440px; height:1560px; margin:0 auto; overflow:hidden; display:flex; }
 
-/* Sidebar (compressed) */
-.side{ width:248px; background:var(--card); border-right:1px solid var(--border); display:flex; flex-direction:column; }
-.brand{ display:flex; align-items:center; gap:10px; padding:20px 20px 18px; }
-.brand .bmark{ width:32px; height:32px; border-radius:8px; background:var(--blue); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:15px; }
-.brand .bt{ font-weight:600; font-size:15px; letter-spacing:-.01em; }
-.brand .bs{ font-size:11px; color:var(--muted); margin-top:1px; }
-.nav{ padding:6px 12px; flex:1; }
-.ngroup{ font-size:11px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--faint); padding:16px 10px 6px; }
-.nitem{ display:flex; align-items:center; gap:10px; padding:7px 10px; border-radius:6px; color:var(--body); font-size:13.5px; font-weight:500; text-decoration:none; margin-bottom:1px; }
-.nitem svg{ width:17px; height:17px; color:var(--faint); }
-.nitem.on{ background:var(--blue-50); color:var(--blue-700); }
-.nitem.on svg{ color:var(--blue); }
-.nitem .count{ margin-left:auto; font-size:11.5px; font-weight:600; background:var(--red-50); color:var(--red); border-radius:99px; padding:1px 8px; }
-.suser{ border-top:1px solid var(--border); padding:14px 20px; display:flex; align-items:center; gap:10px; }
-.av{ width:32px; height:32px; border-radius:99px; background:var(--blue-100); color:var(--blue-700); font-weight:600; font-size:13px; display:flex; align-items:center; justify-content:center; }
+/* Sidebar */
+.side{ width:248px; background:#fff; border-right:1px solid var(--ink-150); display:flex; flex-direction:column; }
+.brand{ display:flex; align-items:center; gap:10px; padding:18px 20px 16px; }
+.bmark{ width:34px; height:34px; border-radius:9px; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:15px;
+  background:linear-gradient(180deg,#2E60D6,#2153CC); border:1px solid var(--blue-700);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18), var(--e1); }
+.brand .bt{ font-weight:700; font-size:15px; letter-spacing:-.01em; }
+.brand .bs{ font-size:10.5px; color:var(--ink-400); margin-top:1px; }
+.nav{ padding:4px 12px; flex:1; }
+.ngroup{ font-size:10.5px; font-weight:600; letter-spacing:.07em; text-transform:uppercase; color:var(--ink-300); padding:16px 10px 6px; }
+.nitem{ position:relative; display:flex; align-items:center; gap:10px; padding:7px 10px; border-radius:7px; color:var(--ink-600);
+  font-size:13.5px; font-weight:500; text-decoration:none; margin-bottom:1px; transition:all var(--fast) var(--ease); }
+.nitem svg{ width:17px; height:17px; color:var(--ink-300); }
+.nitem:hover{ background:var(--ink-25); color:var(--ink-800); }
+.nitem.on{ background:var(--blue-50); color:var(--blue-700); font-weight:600; }
+.nitem.on svg{ color:var(--blue-600); }
+.nitem.on::before{ content:""; position:absolute; left:-12px; top:7px; bottom:7px; width:3px; border-radius:0 3px 3px 0; background:var(--blue-600); }
+.nitem .count{ margin-left:auto; font-size:11px; font-weight:600; background:var(--red-50); color:var(--red-600); border-radius:99px; padding:1px 8px; }
+.suser{ border-top:1px solid var(--ink-100); padding:14px 20px; display:flex; align-items:center; gap:10px; }
+.av{ width:32px; height:32px; border-radius:99px; background:var(--blue-100); color:var(--blue-800); font-weight:600; font-size:12.5px;
+  display:flex; align-items:center; justify-content:center; flex:none; }
 .suser .un{ font-size:13px; font-weight:600; }
-.suser .ur{ font-size:11.5px; color:var(--muted); }
+.suser .ur{ font-size:11.5px; color:var(--ink-400); }
 
+/* Main */
 .main{ flex:1; display:flex; flex-direction:column; min-width:0; }
-.topbar{ height:60px; background:var(--card); border-bottom:1px solid var(--border); display:flex; align-items:center; gap:16px; padding:0 32px; }
-.crumbs{ font-size:13px; color:var(--muted); }
-.crumbs b{ color:var(--ink); font-weight:600; }
-.search{ margin-left:auto; display:flex; align-items:center; gap:8px; border:1px solid var(--border); border-radius:8px; padding:7px 12px; width:300px; color:var(--faint); font-size:13px; background:var(--canvas); }
-.content{ flex:1; padding:28px 32px 24px; display:flex; flex-direction:column; min-height:0; }
+.accent{ height:2px; background:linear-gradient(90deg, var(--blue-600), var(--blue-400) 34%, rgba(97,137,236,0) 78%); }
+.topbar{ height:58px; background:#fff; border-bottom:1px solid var(--ink-150); display:flex; align-items:center; gap:16px; padding:0 32px; }
+.crumbs{ font-size:13px; color:var(--ink-400); display:flex; gap:8px; align-items:center; }
+.crumbs a{ color:var(--ink-500); text-decoration:none; }
+.crumbs b{ color:var(--ink-900); font-weight:600; }
+.kbd{ font-size:10.5px; font-weight:600; color:var(--ink-500); border:1px solid var(--ink-200); border-bottom-width:2px; border-radius:5px; padding:1px 5px; background:#fff; }
+.content{ flex:1; padding:22px 32px; display:flex; flex-direction:column; min-height:0; }
 
-.phead{ display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:18px; }
+.phead{ display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:16px; }
 .phead h1{ font-size:22px; font-weight:700; letter-spacing:-.02em; }
-.phead p{ font-size:13.5px; color:var(--muted); margin-top:3px; }
-.phead p b{ color:var(--body); font-weight:600; }
-.btn{ font:inherit; font-size:13.5px; font-weight:600; border-radius:8px; padding:8px 16px; cursor:pointer; border:1px solid transparent; }
-.btn.primary{ background:var(--blue); color:#fff; box-shadow:0 1px 2px rgba(15,23,42,.08); }
-.btn.secondary{ background:#fff; color:var(--body); border-color:var(--border-2); box-shadow:0 1px 2px rgba(15,23,42,.05); }
-.btn.sm{ font-size:13px; padding:7px 14px; }
-.btn.ghost{ background:transparent; color:var(--muted); border:none; }
-.btn.ghost:hover{ color:var(--body); }
+.phead p{ font-size:13px; color:var(--ink-500); margin-top:2px; }
+.phead p b{ color:var(--ink-700); font-weight:600; }
+
+/* Buttons */
+.btn{ position:relative; display:inline-flex; align-items:center; justify-content:center; gap:8px; font:inherit; font-size:13.5px; font-weight:600;
+  border-radius:8px; border:1px solid transparent; padding:8px 16px; cursor:pointer; white-space:nowrap;
+  transition:background var(--fast) var(--ease), border-color var(--fast) var(--ease), box-shadow var(--fast) var(--ease), transform var(--fast) var(--ease); }
+.btn svg{ width:15px; height:15px; flex:none; }
+.btn.sm{ padding:6px 13px; font-size:12.5px; border-radius:7px; } .btn.sm svg{ width:13px; height:13px; }
+.btn-pri{ color:#fff; background:linear-gradient(180deg,#2E60D6,#2153CC); border-color:var(--blue-700);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16), 0 1px 2px rgba(13,21,38,.18); }
+.btn-pri:hover{ background:linear-gradient(180deg,#2957C7,#1D4BBB); }
+.btn-pri:active{ transform:translateY(.5px); }
+.btn-sec{ color:var(--ink-700); background:#fff; border-color:var(--ink-200); box-shadow:var(--e1); }
+.btn-sec:hover{ background:var(--ink-25); border-color:var(--ink-300); }
+.btn-ghost{ color:var(--ink-500); background:transparent; }
+.btn-ghost:hover{ background:var(--ink-50); color:var(--ink-700); }
 
 /* Stat strip */
-.stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:20px; }
-.stat{ background:var(--card); border:1px solid var(--border); border-radius:10px; padding:14px 18px; display:flex; align-items:center; gap:14px; box-shadow:0 1px 2px rgba(15,23,42,.04); }
-.stat .dot{ width:10px; height:10px; border-radius:99px; }
-.stat .sv{ font-size:22px; font-weight:700; letter-spacing:-.01em; }
-.stat .sk{ font-size:12.5px; color:var(--muted); }
+.stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:16px; }
+.stat{ background:#fff; border:1px solid var(--ink-150); border-radius:10px; padding:12px 16px; display:flex; align-items:center; gap:13px; box-shadow:var(--e1); }
+.stat .dot{ width:9px; height:9px; border-radius:99px; flex:none; }
+.stat .sv{ font-size:21px; font-weight:700; letter-spacing:-.01em; }
+.stat .sk{ font-size:12px; color:var(--ink-400); }
 
-/* Tabs */
-.tabs{ display:flex; gap:4px; border-bottom:1px solid var(--border); margin-bottom:20px; }
-.tab{ font-size:13.5px; font-weight:600; color:var(--muted); padding:9px 14px; border-bottom:2px solid transparent; text-decoration:none; }
-.tab.on{ color:var(--blue-700); border-bottom-color:var(--blue); }
-.tab .n{ font-size:11.5px; font-weight:600; background:#F1F5F9; color:var(--muted); border-radius:99px; padding:1px 7px; margin-left:6px; }
+/* Tabs & toolbar */
+.tabs{ display:flex; gap:2px; border-bottom:1px solid var(--ink-150); margin-bottom:14px; }
+.tab{ font-size:13.5px; font-weight:600; color:var(--ink-500); padding:8px 14px; border-bottom:2px solid transparent; cursor:pointer;
+  transition:all var(--fast) var(--ease); margin-bottom:-1px; }
+.tab:hover{ color:var(--ink-800); border-bottom-color:var(--ink-200); }
+.tab.on{ color:var(--blue-700); border-bottom-color:var(--blue-600); }
+.tab .n{ font-size:11px; font-weight:600; background:var(--ink-50); color:var(--ink-500); border-radius:99px; padding:1px 7px; margin-left:7px; }
 .tab.on .n{ background:var(--blue-50); color:var(--blue-700); }
+.toolbar{ display:flex; align-items:center; gap:10px; margin-bottom:16px; }
+.tsearch{ position:relative; width:260px; }
+.tsearch svg{ position:absolute; left:10px; top:50%; transform:translateY(-50%); width:13px; height:13px; color:var(--ink-400); }
+.tsearch input{ width:100%; height:32px; font:inherit; font-size:12.5px; color:var(--ink-900); background:#fff; border:1px solid var(--ink-200);
+  border-radius:7px; padding:0 10px 0 30px; box-shadow:inset 0 1px 2px rgba(13,21,38,.03); transition:all var(--fast) var(--ease); }
+.tsearch input::placeholder{ color:var(--ink-400); }
+.tsearch input:focus{ outline:none; border-color:var(--blue-600); box-shadow:var(--ring); }
+.tsel{ display:inline-flex; align-items:center; gap:8px; height:32px; font-size:12.5px; font-weight:500; color:var(--ink-700); background:#fff;
+  border:1px solid var(--ink-200); border-radius:7px; padding:0 10px 0 12px; cursor:pointer; box-shadow:inset 0 1px 2px rgba(13,21,38,.03);
+  transition:border-color var(--fast) var(--ease); }
+.tsel:hover{ border-color:var(--ink-300); }
+.tsel svg{ width:13px; height:13px; color:var(--ink-400); }
+.chipf{ display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:500; color:var(--blue-800); background:var(--blue-50);
+  border:1px solid var(--blue-200); border-radius:99px; padding:5px 7px 5px 12px; }
+.chipf .x{ width:15px; height:15px; border-radius:99px; display:flex; align-items:center; justify-content:center; color:var(--blue-500); cursor:pointer; }
+.chipf .x:hover{ background:var(--blue-100); }
+.chipf .x svg{ width:9px; height:9px; }
+.toolbar .right{ margin-left:auto; display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--ink-400); }
 
-/* Match cards */
-.list{ display:flex; flex-direction:column; gap:16px; flex:1; }
-.case{ background:var(--card); border:1px solid var(--border); border-radius:10px; box-shadow:0 1px 2px rgba(15,23,42,.04); }
-.chd{ display:flex; align-items:center; gap:14px; padding:14px 20px; border-bottom:1px solid var(--border); }
-.chd .amt{ font-size:19px; font-weight:700; color:var(--green); letter-spacing:-.01em; font-variant-numeric:tabular-nums; }
-.chd .amt small{ font-size:12px; font-weight:600; color:var(--muted); margin-right:3px; }
-.chd .meta{ font-size:12.5px; color:var(--muted); }
-.chd .meta b{ color:var(--body); font-weight:600; }
-.chd .right{ margin-left:auto; display:flex; align-items:center; gap:10px; }
-.conf{ display:inline-flex; align-items:center; gap:7px; font-size:12px; font-weight:600; border-radius:99px; padding:4px 12px; }
-.conf.md{ background:var(--amber-50); color:var(--amber); }
-.conf.lo{ background:var(--red-50); color:var(--red); }
-.conf.none{ background:#F1F5F9; color:var(--muted); }
-.conf .bar{ width:52px; height:4px; border-radius:99px; background:rgba(0,0,0,.1); overflow:hidden; }
-.conf .bar i{ display:block; height:100%; border-radius:99px; background:currentColor; }
+/* Badges & confidence */
+.badge{ display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:600; border-radius:99px; padding:3px 10px; white-space:nowrap; }
+.badge .bd{ width:6px; height:6px; border-radius:99px; background:currentColor; }
+.badge.gray{ background:var(--ink-50); color:var(--ink-500); }
+.confmeter{ display:inline-flex; align-items:center; gap:8px; font-size:12px; font-weight:600; border-radius:99px; padding:4px 12px; }
+.confmeter .cbar{ width:48px; height:4px; border-radius:99px; background:rgba(13,21,38,.1); overflow:hidden; }
+.confmeter .cbar i{ display:block; height:100%; border-radius:99px; background:currentColor; }
+.confmeter.md{ background:var(--amber-50); color:var(--amber-600); }
+.confmeter.lo{ background:var(--red-50); color:var(--red-600); }
+
+/* Case cards */
+.list{ display:flex; flex-direction:column; gap:14px; flex:1; min-height:0; }
+.case{ background:#fff; border:1px solid var(--ink-150); border-radius:10px; box-shadow:var(--e1); }
+.chd{ display:flex; align-items:center; gap:14px; padding:12px 20px; border-bottom:1px solid var(--ink-100); }
+.chd .amt{ font-size:18px; font-weight:700; color:var(--green-600); letter-spacing:-.01em; }
+.chd .amt small{ font-size:11.5px; font-weight:600; color:var(--ink-400); margin-right:3px; }
+.chd .meta{ font-size:12.5px; color:var(--ink-400); }
+.chd .meta b{ color:var(--ink-600); font-weight:600; font-family:'IBM Plex Mono',monospace; font-size:11.5px; }
+.chd .right{ margin-left:auto; }
 .cbody{ display:grid; grid-template-columns:1.35fr 1fr; }
-.cnar{ padding:16px 20px; border-right:1px solid var(--border); }
-.klabel{ font-size:11px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--faint); margin-bottom:8px; }
-.narr{ background:var(--canvas); border:1px solid var(--border); border-radius:8px; padding:12px 14px; font-family:'IBM Plex Mono',monospace; font-size:12.5px; line-height:1.7; color:var(--body); }
-.narr mark{ background:var(--blue-100); color:var(--blue-700); border-radius:3px; padding:0 4px; font-weight:500; }
-.why{ display:flex; gap:8px; margin-top:12px; font-size:13px; color:var(--body); }
-.why svg{ width:15px; height:15px; color:var(--blue); flex:none; margin-top:2px; }
-.cmatch{ padding:16px 20px; }
-.kv{ display:flex; justify-content:space-between; align-items:baseline; padding:7px 0; border-bottom:1px solid #EEF2F7; font-size:13.5px; }
+.cnar{ padding:14px 20px; border-right:1px solid var(--ink-100); }
+.klabel{ font-size:10.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-300); margin-bottom:7px; }
+.narr{ background:var(--ink-25); border:1px solid var(--ink-100); border-radius:8px; padding:10px 13px;
+  font-family:'IBM Plex Mono',monospace; font-size:12px; line-height:1.65; color:var(--ink-600); }
+.narr mark{ background:var(--blue-100); color:var(--blue-800); border-radius:3px; padding:0 4px; font-weight:500; }
+.why{ display:flex; gap:8px; margin-top:10px; font-size:12.5px; color:var(--ink-600); line-height:1.5; }
+.why svg{ width:14px; height:14px; flex:none; margin-top:2px; color:var(--blue-600); }
+.why.warn svg{ color:var(--amber-600); }
+.why b{ color:var(--ink-800); font-weight:600; }
+.cmatch{ padding:12px 20px; }
+.kv{ display:flex; justify-content:space-between; align-items:baseline; padding:6px 0; border-bottom:1px solid var(--ink-50); font-size:13px; }
 .kv:last-child{ border-bottom:none; }
-.kv .k{ color:var(--muted); font-size:12.5px; }
+.kv .k{ color:var(--ink-400); font-size:12px; }
 .kv .v{ font-weight:600; text-align:right; }
-.kv .v small{ display:block; font-weight:400; font-size:11.5px; color:var(--muted); }
-.cft{ display:flex; align-items:center; gap:10px; padding:12px 20px; border-top:1px solid var(--border); background:#FBFCFE; border-radius:0 0 10px 10px; }
-.cft .note{ margin-left:auto; font-size:12px; color:var(--muted); }
-.nomatch{ display:flex; align-items:center; justify-content:center; padding:24px; height:100%; }
-.nomatch .in{ text-align:center; max-width:280px; }
-.nomatch .t{ font-size:13.5px; font-weight:600; color:var(--body); margin-bottom:3px; }
-.nomatch .s{ font-size:12.5px; color:var(--muted); }
+.kv .v small{ display:block; font-weight:400; font-size:11px; color:var(--ink-400); }
+.cft{ display:flex; align-items:center; gap:8px; padding:10px 20px; border-top:1px solid var(--ink-100); background:var(--ink-25); border-radius:0 0 10px 10px; }
 
-.foot{ height:44px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; padding:0 32px; font-size:12px; color:var(--faint); background:var(--card); }
+/* Maker-checker stepper */
+.stepper{ margin-left:auto; display:flex; align-items:center; gap:8px; }
+.step{ display:flex; align-items:center; gap:6px; }
+.step .sdot{ width:18px; height:18px; border-radius:99px; display:flex; align-items:center; justify-content:center;
+  font-size:9.5px; font-weight:600; border:1.5px solid var(--ink-200); color:var(--ink-400); background:#fff; }
+.step .sdot svg{ width:9px; height:9px; }
+.step .slab{ font-size:11.5px; font-weight:500; color:var(--ink-400); }
+.step.cur .sdot{ border-color:var(--blue-600); color:var(--blue-700); box-shadow:0 0 0 3px rgba(33,83,204,.13); }
+.step.cur .slab{ color:var(--ink-800); font-weight:600; }
+.sline{ width:22px; height:1.5px; background:var(--ink-150); }
+.nomatch{ display:flex; align-items:center; justify-content:center; height:100%; padding:14px; }
+.nomatch .in{ text-align:center; max-width:290px; }
+.nomatch .t{ font-size:13px; font-weight:600; color:var(--ink-700); }
+.nomatch .s{ font-size:12px; color:var(--ink-400); margin-top:3px; line-height:1.5; }
+
+.foot{ height:42px; border-top:1px solid var(--ink-150); display:flex; align-items:center; justify-content:space-between; padding:0 32px;
+  font-size:11.5px; color:var(--ink-300); background:#fff; }
 </style>
 </head>
 <body>
@@ -134,44 +199,54 @@ html,body{ background:var(--canvas); color:var(--ink); font-family:'Inter',sans-
   </aside>
 
   <div class="main">
+    <div class="accent"></div>
     <div class="topbar">
-      <span class="crumbs">Finance&nbsp; /&nbsp; Reconciliation&nbsp; /&nbsp; <b>CRDB-statement-July.pdf</b></span>
-      <div class="search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>Search within this statement</div>
+      <span class="crumbs"><a href="#">Finance</a><span style="color:var(--ink-200);">/</span><a href="#">Reconciliation</a><span style="color:var(--ink-200);">/</span><b>CRDB-statement-July.pdf</b></span>
+      <span style="margin-left:auto; font-size:12.5px; color:var(--ink-400);">Confirm <span class="kbd">C</span> · skip <span class="kbd">S</span> · next <span class="kbd">J</span></span>
     </div>
 
     <div class="content">
       <div class="phead">
         <div>
           <h1>Bank reconciliation</h1>
-          <p><b>CRDB-statement-July.pdf</b> · imported 10 Jul 2026, 07:04 · 314 lines · Every match is approved by a second officer before posting.</p>
+          <p><b>CRDB-statement-July.pdf</b> · imported 10 Jul 2026, 07:04 · 314 lines · every match is approved by a second officer before posting</p>
         </div>
-        <div class="actions">
-          <button class="btn secondary">Import statement</button>
-        </div>
+        <button class="btn btn-sec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>Import statement</button>
       </div>
 
       <div class="stats">
-        <div class="stat"><span class="dot" style="background:var(--red)"></span><div><div class="sv">311</div><div class="sk">Unmatched lines</div></div></div>
-        <div class="stat"><span class="dot" style="background:var(--blue)"></span><div><div class="sv">2</div><div class="sk">Suggested matches</div></div></div>
-        <div class="stat"><span class="dot" style="background:var(--amber)"></span><div><div class="sv">0</div><div class="sk">Awaiting approval</div></div></div>
-        <div class="stat"><span class="dot" style="background:var(--green)"></span><div><div class="sv">1</div><div class="sk">Matched &amp; posted</div></div></div>
+        <div class="stat"><span class="dot" style="background:var(--red-500)"></span><div><div class="sv num">311</div><div class="sk">Unmatched lines</div></div></div>
+        <div class="stat"><span class="dot" style="background:var(--blue-600)"></span><div><div class="sv num">2</div><div class="sk">Suggested matches</div></div></div>
+        <div class="stat"><span class="dot" style="background:var(--amber-600)"></span><div><div class="sv num">0</div><div class="sk">Awaiting approval</div></div></div>
+        <div class="stat"><span class="dot" style="background:var(--green-600)"></span><div><div class="sv num">1</div><div class="sk">Matched &amp; posted</div></div></div>
       </div>
 
       <div class="tabs">
-        <a class="tab on" href="#">Suggested<span class="n">2</span></a>
-        <a class="tab" href="#">Unmatched<span class="n">311</span></a>
-        <a class="tab" href="#">Awaiting approval<span class="n">0</span></a>
-        <a class="tab" href="#">Matched<span class="n">1</span></a>
-        <a class="tab" href="#">Ignored<span class="n">0</span></a>
+        <span class="tab on">Suggested<span class="n">2</span></span>
+        <span class="tab">Unmatched<span class="n">311</span></span>
+        <span class="tab">Awaiting approval<span class="n">0</span></span>
+        <span class="tab">Matched<span class="n">1</span></span>
+        <span class="tab">Ignored<span class="n">0</span></span>
+      </div>
+
+      <div class="toolbar">
+        <div class="tsearch">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+          <input placeholder="Search within this statement…">
+        </div>
+        <button class="tsel">All channels<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg></button>
+        <button class="tsel">Any amount<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg></button>
+        <span class="chipf">Credits only<span class="x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 18L18 6M6 6l12 12"/></svg></span></span>
+        <div class="right">Sort<button class="tsel" style="margin-left:2px;">Confidence<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg></button></div>
       </div>
 
       <div class="list">
         <!-- Case 1 -->
         <div class="case">
           <div class="chd">
-            <span class="amt"><small>TZS</small>+150,000</span>
+            <span class="amt num"><small>TZS</small>+150,000</span>
             <span class="meta"><b>FT26184BBB22\BNK</b> · line 2 · 3 Jul 2026 · C2B M-Pesa</span>
-            <div class="right"><span class="conf md">Medium · 75%<span class="bar"><i style="width:75%"></i></span></span></div>
+            <div class="right"><span class="confmeter md">Medium · 75%<span class="cbar"><i style="width:75%"></i></span></span></div>
           </div>
           <div class="cbody">
             <div class="cnar">
@@ -191,28 +266,34 @@ html,body{ background:var(--canvas); color:var(--ink); font-family:'Inter',sans-
             </div>
           </div>
           <div class="cft">
-            <button class="btn primary sm">Confirm match</button>
-            <button class="btn secondary sm">Match manually</button>
-            <button class="btn ghost sm">Record as anonymous</button>
-            <button class="btn ghost sm">Ignore line</button>
-            <span class="note">A second officer approves after you confirm.</span>
+            <button class="btn btn-pri sm">Confirm match</button>
+            <button class="btn btn-sec sm">Match manually</button>
+            <button class="btn btn-ghost sm">Anonymous</button>
+            <button class="btn btn-ghost sm">Ignore</button>
+            <div class="stepper">
+              <div class="step cur"><span class="sdot">1</span><span class="slab">You confirm</span></div>
+              <span class="sline"></span>
+              <div class="step"><span class="sdot">2</span><span class="slab">E. Mrisho approves</span></div>
+              <span class="sline"></span>
+              <div class="step"><span class="sdot">3</span><span class="slab">Posts to ledger</span></div>
+            </div>
           </div>
         </div>
 
         <!-- Case 2 -->
         <div class="case">
           <div class="chd">
-            <span class="amt"><small>TZS</small>+1,200,000</span>
+            <span class="amt num"><small>TZS</small>+1,200,000</span>
             <span class="meta"><b>FT26185CCC33\BNK</b> · line 3 · 4 Jul 2026 · Funds transfer</span>
-            <div class="right"><span class="conf lo">Low · 55%<span class="bar"><i style="width:55%"></i></span></span></div>
+            <div class="right"><span class="confmeter lo">Low · 55%<span class="cbar"><i style="width:55%"></i></span></span></div>
           </div>
           <div class="cbody">
             <div class="cnar">
               <div class="klabel">Bank narration</div>
               <div class="narr">FUNDS TRANSFER FROM <mark>KIRK MOEN</mark> REF:19c0dd44ee55ff66 SIMAPP FT FROM KIRK MOEN TO PETRA ELDERLY HOME ahadi yangu N/A</div>
-              <div class="why">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" stroke="#B54708"/></svg>
-                <span>Payer name matches this donor exactly and the amount equals his pledge balance — but name similarity is the weakest rule. Verify before confirming.</span>
+              <div class="why warn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
+                <span>Payer name matches this donor exactly and the amount equals his pledge balance — but name similarity is the weakest rule. <b>Verify before confirming.</b></span>
               </div>
             </div>
             <div class="cmatch">
@@ -224,20 +305,26 @@ html,body{ background:var(--canvas); color:var(--ink); font-family:'Inter',sans-
             </div>
           </div>
           <div class="cft">
-            <button class="btn primary sm">Confirm match</button>
-            <button class="btn secondary sm">Match manually</button>
-            <button class="btn ghost sm">Record as anonymous</button>
-            <button class="btn ghost sm">Ignore line</button>
-            <span class="note">Low confidence — check the payer before confirming.</span>
+            <button class="btn btn-pri sm">Confirm match</button>
+            <button class="btn btn-sec sm">Match manually</button>
+            <button class="btn btn-ghost sm">Anonymous</button>
+            <button class="btn btn-ghost sm">Ignore</button>
+            <div class="stepper">
+              <div class="step cur"><span class="sdot">1</span><span class="slab">You confirm</span></div>
+              <span class="sline"></span>
+              <div class="step"><span class="sdot">2</span><span class="slab">E. Mrisho approves</span></div>
+              <span class="sline"></span>
+              <div class="step"><span class="sdot">3</span><span class="slab">Posts to ledger</span></div>
+            </div>
           </div>
         </div>
 
         <!-- Case 3 -->
         <div class="case">
           <div class="chd">
-            <span class="amt"><small>TZS</small>+1,100,000</span>
+            <span class="amt num"><small>TZS</small>+1,100,000</span>
             <span class="meta"><b>FT26002P2HL3\KJT</b> · line 1 · 1 Jan 2026 · Funds transfer</span>
-            <div class="right"><span class="conf none">No match found</span></div>
+            <div class="right"><span class="badge gray"><span class="bd"></span>No match found</span></div>
           </div>
           <div class="cbody">
             <div class="cnar">
@@ -252,10 +339,10 @@ html,body{ background:var(--canvas); color:var(--ink); font-family:'Inter',sans-
             </div>
           </div>
           <div class="cft">
-            <button class="btn secondary sm">Match manually</button>
-            <button class="btn ghost sm">Record as anonymous</button>
-            <button class="btn ghost sm">Ignore line</button>
-            <span class="note">Unmatched lines never post to the ledger.</span>
+            <button class="btn btn-sec sm">Match manually</button>
+            <button class="btn btn-ghost sm">Anonymous</button>
+            <button class="btn btn-ghost sm">Ignore</button>
+            <span style="margin-left:auto; font-size:11.5px; color:var(--ink-400);">Unmatched lines never post to the ledger.</span>
           </div>
         </div>
       </div>

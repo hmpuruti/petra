@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Meridian — Petra Design System</title>
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=inter:400,500,600,700|ibm-plex-mono:400,500&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   MERIDIAN · Petra Design System · v1.0
+   Clean-corporate, machined. One blue, cool neutrals, two-layer
+   focus ring, gradient-milled primary, tabular figures everywhere.
+   Motion: 120ms controls / 160ms overlays, cubic-bezier(.2,.6,.2,1).
+   ═══════════════════════════════════════════════════════════════ */
+*{ margin:0; padding:0; box-sizing:border-box; }
+:root{
+  /* brand ramp */
+  --blue-25:#F8FAFF; --blue-50:#EFF4FF; --blue-100:#DBE6FE; --blue-200:#BFD3FC;
+  --blue-300:#94B2F7; --blue-400:#6189EC; --blue-500:#3B69DE; --blue-600:#2153CC;
+  --blue-700:#1B44AC; --blue-800:#183A8C; --blue-900:#152F6E;
+  /* neutrals (cool, ink-based) */
+  --ink-900:#0D1526; --ink-800:#1B2537; --ink-700:#2A3549; --ink-600:#3D4A61;
+  --ink-500:#5A6880; --ink-400:#7C8AA0; --ink-300:#A4AFC0; --ink-200:#CDD5E0;
+  --ink-150:#DDE3EC; --ink-100:#E7ECF2; --ink-50:#F1F4F8; --ink-25:#F8FAFC;
+  /* semantic */
+  --green-700:#05603A; --green-600:#067647; --green-100:#D3F3DF; --green-50:#ECFDF3;
+  --red-700:#912018; --red-600:#B42318; --red-500:#D92D20; --red-100:#FEE4E2; --red-50:#FEF3F2;
+  --amber-700:#93370D; --amber-600:#B54708; --amber-100:#FEF0C7; --amber-50:#FFFAEB;
+  /* rings & elevation */
+  --ring:0 0 0 1px var(--blue-600), 0 0 0 4px rgba(33,83,204,.16);
+  --ring-danger:0 0 0 1px var(--red-500), 0 0 0 4px rgba(217,45,32,.14);
+  --e1:0 1px 2px rgba(13,21,38,.05);
+  --e2:0 1px 2px rgba(13,21,38,.04), 0 4px 10px -2px rgba(13,21,38,.08);
+  --e3:0 2px 4px -1px rgba(13,21,38,.06), 0 14px 28px -6px rgba(13,21,38,.16);
+  /* motion */
+  --ease:cubic-bezier(.2,.6,.2,1); --fast:120ms; --med:160ms;
+}
+html,body{ background:var(--ink-25); color:var(--ink-900); font-family:'Inter',sans-serif; font-size:14px; line-height:1.5;
+  font-feature-settings:'tnum' 1,'cv05' 1,'ss01' 1; -webkit-font-smoothing:antialiased; }
+.mono{ font-family:'IBM Plex Mono',monospace; }
+.num{ font-variant-numeric:tabular-nums; }
+
+/* ── page chrome ─────────────────────────────────────────────── */
+.page{ width:1440px; margin:0 auto; padding:0 64px 72px; }
+.masthead{ padding:44px 0 36px; border-bottom:1px solid var(--ink-150); display:flex; align-items:flex-end; justify-content:space-between; }
+.masthead .l{ display:flex; align-items:center; gap:16px; }
+.bmark{ width:44px; height:44px; border-radius:11px; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:19px;
+  background:linear-gradient(180deg,#2E60D6,#2153CC); border:1px solid var(--blue-700);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18), var(--e2); }
+.masthead h1{ font-size:23px; font-weight:700; letter-spacing:-.02em; }
+.masthead .sub{ font-size:13px; color:var(--ink-500); margin-top:2px; }
+.masthead .meta{ text-align:right; font-size:12px; color:var(--ink-400); line-height:1.8; }
+.masthead .meta b{ color:var(--ink-600); font-weight:600; }
+
+.sec{ padding-top:44px; }
+.sec > .shead{ display:flex; align-items:baseline; gap:14px; margin-bottom:16px; }
+.sec .no{ font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:500; color:var(--blue-600); }
+.sec h2{ font-size:17px; font-weight:700; letter-spacing:-.01em; }
+.sec .sd{ font-size:13px; color:var(--ink-500); }
+.sheet{ background:#fff; border:1px solid var(--ink-150); border-radius:12px; box-shadow:var(--e1); padding:28px; margin-bottom:16px; }
+.sheet + .sheet{ margin-top:0; }
+.sheet .stitle{ font-size:11px; font-weight:600; letter-spacing:.07em; text-transform:uppercase; color:var(--ink-400); margin-bottom:18px; }
+.row{ display:flex; flex-wrap:wrap; gap:24px 28px; align-items:flex-start; }
+.row + .stitle{ margin-top:28px; }
+.spec{ display:flex; flex-direction:column; gap:9px; align-items:flex-start; }
+.spec .cap{ font-size:11px; color:var(--ink-400); letter-spacing:.02em; }
+
+/* ── foundations ─────────────────────────────────────────────── */
+.ramp{ display:flex; gap:8px; }
+.sw{ width:96px; }
+.sw .chip{ height:48px; border-radius:8px; border:1px solid rgba(13,21,38,.06); }
+.sw .nm{ font-size:11.5px; font-weight:600; margin-top:7px; }
+.sw .hx{ font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--ink-400); margin-top:1px; }
+.type-row{ display:grid; grid-template-columns:340px 1fr; gap:24px; padding:13px 0; border-bottom:1px solid var(--ink-50); align-items:baseline; }
+.type-row:last-child{ border-bottom:none; }
+.type-row .tmeta{ font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--ink-400); }
+.space-bar{ height:20px; background:var(--blue-100); border:1px solid var(--blue-200); border-radius:4px; }
+.radius-demo{ width:64px; height:64px; background:var(--blue-50); border:1.5px solid var(--blue-300); }
+.elev{ width:180px; height:92px; background:#fff; border:1px solid var(--ink-150); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:12px; color:var(--ink-500); }
+.motion-chip{ display:inline-flex; align-items:center; gap:8px; border:1px solid var(--ink-150); border-radius:8px; padding:8px 14px; font-size:12.5px; color:var(--ink-600); background:#fff; }
+.motion-chip i{ width:8px; height:8px; border-radius:99px; background:var(--blue-600); }
+
+/* ── buttons ─────────────────────────────────────────────────── */
+.btn{ position:relative; display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  font:inherit; font-size:13.5px; font-weight:600; border-radius:8px; border:1px solid transparent;
+  padding:8px 16px; cursor:pointer; transition:background var(--fast) var(--ease), border-color var(--fast) var(--ease),
+  box-shadow var(--fast) var(--ease), color var(--fast) var(--ease), transform var(--fast) var(--ease); white-space:nowrap; }
+.btn svg{ width:15px; height:15px; flex:none; }
+.btn.sm{ padding:6px 12px; font-size:12.5px; border-radius:7px; } .btn.sm svg{ width:13px; height:13px; }
+.btn.lg{ padding:11px 22px; font-size:14.5px; border-radius:9px; } .btn.lg svg{ width:17px; height:17px; }
+.btn.icon{ padding:8px; } .btn.icon.sm{ padding:6px; } .btn.icon.lg{ padding:11px; }
+
+.btn-pri{ color:#fff; background:linear-gradient(180deg,#2E60D6 0%,#2153CC 100%); border-color:var(--blue-700);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16), 0 1px 2px rgba(13,21,38,.18); }
+.btn-pri:hover, .btn-pri.s-hover{ background:linear-gradient(180deg,#2957C7 0%,#1D4BBB 100%); }
+.btn-pri:active, .btn-pri.s-active{ transform:translateY(.5px); background:linear-gradient(180deg,#1D4BBB,#1B44AC); box-shadow:inset 0 1px 2px rgba(13,21,38,.2); }
+.btn-pri:focus-visible, .btn-pri.s-focus{ outline:none; box-shadow:inset 0 1px 0 rgba(255,255,255,.16), var(--ring); }
+
+.btn-sec{ color:var(--ink-700); background:#fff; border-color:var(--ink-200); box-shadow:var(--e1); }
+.btn-sec:hover, .btn-sec.s-hover{ background:var(--ink-25); border-color:var(--ink-300); }
+.btn-sec:active, .btn-sec.s-active{ background:var(--ink-50); transform:translateY(.5px); box-shadow:none; }
+.btn-sec:focus-visible, .btn-sec.s-focus{ outline:none; border-color:var(--blue-600); box-shadow:var(--ring); }
+
+.btn-ter{ color:var(--blue-700); background:var(--blue-50); }
+.btn-ter:hover, .btn-ter.s-hover{ background:var(--blue-100); }
+.btn-ter:active, .btn-ter.s-active{ background:var(--blue-200); transform:translateY(.5px); }
+.btn-ter:focus-visible, .btn-ter.s-focus{ outline:none; box-shadow:var(--ring); }
+
+.btn-ghost{ color:var(--ink-500); background:transparent; }
+.btn-ghost:hover, .btn-ghost.s-hover{ background:var(--ink-50); color:var(--ink-700); }
+.btn-ghost:active, .btn-ghost.s-active{ background:var(--ink-100); }
+.btn-ghost:focus-visible, .btn-ghost.s-focus{ outline:none; box-shadow:var(--ring); }
+
+.btn-danger{ color:#fff; background:linear-gradient(180deg,#D93025 0%,#C0281C 100%); border-color:#A82014;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 1px 2px rgba(13,21,38,.18); }
+.btn-danger:hover, .btn-danger.s-hover{ background:linear-gradient(180deg,#C82A1E,#B12318); }
+.btn-danger:focus-visible, .btn-danger.s-focus{ outline:none; box-shadow:inset 0 1px 0 rgba(255,255,255,.14), var(--ring-danger); }
+
+.btn-link{ color:var(--blue-700); background:none; border:none; padding:8px 4px; }
+.btn-link:hover, .btn-link.s-hover{ text-decoration:underline; text-underline-offset:3px; }
+
+.btn:disabled, .btn.s-disabled{ background:var(--ink-100); color:var(--ink-300); border-color:transparent; box-shadow:none; cursor:not-allowed; transform:none; }
+.btn-sec:disabled, .btn-sec.s-disabled{ background:var(--ink-25); border-color:var(--ink-100); }
+.btn.s-loading{ color:transparent; pointer-events:none; }
+.btn.s-loading .spin{ position:absolute; inset:0; margin:auto; width:15px; height:15px; border-radius:99px;
+  border:2px solid rgba(255,255,255,.35); border-top-color:#fff; animation:rot .6s linear infinite; }
+.btn-sec.s-loading .spin{ border-color:var(--ink-200); border-top-color:var(--ink-500); }
+@keyframes rot{ to{ transform:rotate(360deg); } }
+
+/* ── inputs ──────────────────────────────────────────────────── */
+.field{ display:flex; flex-direction:column; gap:6px; width:250px; }
+.field label{ font-size:12.5px; font-weight:600; color:var(--ink-700); }
+.field label .opt{ font-weight:400; color:var(--ink-400); }
+.control{ position:relative; }
+.input{ width:100%; height:36px; font:inherit; font-size:13.5px; color:var(--ink-900); background:#fff;
+  border:1px solid var(--ink-200); border-radius:8px; padding:0 12px;
+  box-shadow:inset 0 1px 2px rgba(13,21,38,.03); transition:border-color var(--fast) var(--ease), box-shadow var(--fast) var(--ease), background var(--fast) var(--ease); }
+.input::placeholder{ color:var(--ink-400); }
+.input:hover, .input.s-hover{ border-color:var(--ink-300); }
+.input:focus, .input.s-focus{ outline:none; border-color:var(--blue-600); box-shadow:var(--ring); }
+.input.s-error{ border-color:var(--red-500); }
+.input.s-error:focus, .input.s-error.s-focus{ box-shadow:var(--ring-danger); }
+.input:disabled, .input.s-disabled{ background:var(--ink-50); color:var(--ink-400); box-shadow:none; cursor:not-allowed; }
+.input.sm{ height:32px; font-size:12.5px; border-radius:7px; }
+.input.lg{ height:40px; font-size:14px; border-radius:9px; }
+.control .lead{ position:absolute; left:12px; top:50%; transform:translateY(-50%); width:15px; height:15px; color:var(--ink-400); pointer-events:none; }
+.control .trail{ position:absolute; right:10px; top:50%; transform:translateY(-50%); display:flex; align-items:center; gap:6px; color:var(--ink-400); }
+.control .trail svg{ width:15px; height:15px; }
+.control.has-lead .input{ padding-left:36px; }
+.control.has-trail .input{ padding-right:34px; }
+.help{ font-size:12px; color:var(--ink-400); }
+.err{ display:flex; align-items:center; gap:5px; font-size:12px; color:var(--red-600); font-weight:500; }
+.err svg{ width:13px; height:13px; }
+.kbd{ font-family:'Inter'; font-size:10.5px; font-weight:600; color:var(--ink-500); border:1px solid var(--ink-200);
+  border-bottom-width:2px; border-radius:5px; padding:1px 5px; background:#fff; }
+.group{ display:flex; }
+.group .addon{ display:flex; align-items:center; padding:0 12px; font-size:13px; color:var(--ink-500); background:var(--ink-25);
+  border:1px solid var(--ink-200); border-right:none; border-radius:8px 0 0 8px; }
+.group .input{ border-radius:0 8px 8px 0; }
+textarea.input{ height:auto; min-height:84px; padding:9px 12px; resize:vertical; line-height:1.55; }
+.counter{ font-size:11.5px; color:var(--ink-400); text-align:right; }
+
+/* ── select & menu ───────────────────────────────────────────── */
+.select{ display:inline-flex; align-items:center; justify-content:space-between; gap:10px; width:250px; height:36px;
+  font:inherit; font-size:13.5px; color:var(--ink-900); background:#fff; border:1px solid var(--ink-200); border-radius:8px;
+  padding:0 12px; cursor:pointer; box-shadow:inset 0 1px 2px rgba(13,21,38,.03); transition:border-color var(--fast) var(--ease), box-shadow var(--fast) var(--ease); }
+.select .ph{ color:var(--ink-400); }
+.select svg{ width:15px; height:15px; color:var(--ink-400); flex:none; }
+.select:hover, .select.s-hover{ border-color:var(--ink-300); }
+.select.s-focus{ border-color:var(--blue-600); box-shadow:var(--ring); }
+.select.s-disabled{ background:var(--ink-50); color:var(--ink-400); cursor:not-allowed; }
+.menu{ width:250px; background:#fff; border:1px solid var(--ink-100); border-radius:10px; box-shadow:var(--e3); padding:5px; }
+.menu .mi{ display:flex; align-items:center; gap:9px; padding:7px 10px; border-radius:6px; font-size:13.5px; color:var(--ink-700); cursor:pointer;
+  transition:background var(--fast) var(--ease); }
+.menu .mi svg{ width:15px; height:15px; color:var(--ink-400); }
+.menu .mi:hover, .menu .mi.s-hover{ background:var(--ink-50); }
+.menu .mi.s-selected{ background:var(--blue-50); color:var(--blue-700); font-weight:600; }
+.menu .mi.s-selected svg{ color:var(--blue-600); }
+.menu .mi .right{ margin-left:auto; display:flex; align-items:center; gap:6px; }
+.menu .mi.danger{ color:var(--red-600); } .menu .mi.danger svg{ color:var(--red-500); }
+.menu .mi.danger:hover{ background:var(--red-50); }
+.menu .msep{ height:1px; background:var(--ink-100); margin:5px 8px; }
+.menu .mlabel{ font-size:10.5px; font-weight:600; letter-spacing:.07em; text-transform:uppercase; color:var(--ink-400); padding:7px 10px 3px; }
+
+/* ── checks, radios, switches ────────────────────────────────── */
+.ck{ display:inline-flex; align-items:flex-start; gap:9px; cursor:pointer; }
+.ck .box{ width:18px; height:18px; border-radius:5px; border:1px solid var(--ink-300); background:#fff; flex:none; margin-top:1px;
+  transition:all var(--fast) var(--ease); background-position:center; background-repeat:no-repeat; }
+.ck:hover .box, .ck.s-hover .box{ border-color:var(--blue-500); background-color:var(--blue-25); }
+.ck.s-focus .box{ box-shadow:var(--ring); border-color:var(--blue-600); }
+.ck.s-checked .box{ background-color:var(--blue-600); border-color:var(--blue-700);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.6 6.3L4.9 8.6L9.4 3.7' stroke='white' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12); }
+.ck.s-ind .box{ background-color:var(--blue-600); border-color:var(--blue-700);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 6h6' stroke='white' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.ck.s-disabled{ cursor:not-allowed; } .ck.s-disabled .box{ background-color:var(--ink-50); border-color:var(--ink-200); }
+.ck.s-disabled.s-checked .box{ background-color:var(--ink-200); border-color:var(--ink-200); }
+.ck .ct{ font-size:13.5px; color:var(--ink-800); }
+.ck .cd{ font-size:12px; color:var(--ink-400); margin-top:1px; }
+.ck.s-disabled .ct{ color:var(--ink-400); }
+
+.rd{ display:inline-flex; align-items:flex-start; gap:9px; cursor:pointer; }
+.rd .dot{ width:18px; height:18px; border-radius:99px; border:1px solid var(--ink-300); background:#fff; flex:none; margin-top:1px; transition:all var(--fast) var(--ease); }
+.rd:hover .dot, .rd.s-hover .dot{ border-color:var(--blue-500); background:var(--blue-25); }
+.rd.s-focus .dot{ box-shadow:var(--ring); border-color:var(--blue-600); }
+.rd.s-checked .dot{ border:5.5px solid var(--blue-600); background:#fff; }
+.rd.s-disabled .dot{ background:var(--ink-50); border-color:var(--ink-200); }
+.rd.s-disabled.s-checked .dot{ border-color:var(--ink-200); }
+
+.sw2{ display:inline-flex; align-items:center; gap:10px; cursor:pointer; }
+.sw2 .track{ width:36px; height:20px; border-radius:99px; background:var(--ink-200); position:relative; transition:background var(--med) var(--ease); flex:none; }
+.sw2 .track::after{ content:""; position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:99px; background:#fff;
+  box-shadow:0 1px 2px rgba(13,21,38,.2); transition:left var(--med) var(--ease); }
+.sw2:hover .track{ background:var(--ink-300); }
+.sw2.s-on .track{ background:var(--blue-600); box-shadow:inset 0 1px 1px rgba(13,21,38,.12); }
+.sw2.s-on:hover .track{ background:var(--blue-700); }
+.sw2.s-on .track::after{ left:18px; }
+.sw2.s-focus .track{ box-shadow:var(--ring); }
+.sw2.s-disabled .track{ background:var(--ink-100); } .sw2.s-disabled .track::after{ box-shadow:none; }
+.sw2.sm .track{ width:28px; height:16px; } .sw2.sm .track::after{ width:12px; height:12px; }
+.sw2.sm.s-on .track::after{ left:14px; }
+
+/* ── tabs, breadcrumbs, pagination, stepper ──────────────────── */
+.tabs{ display:flex; gap:2px; border-bottom:1px solid var(--ink-150); }
+.tab{ font-size:13.5px; font-weight:600; color:var(--ink-500); padding:9px 14px; border-bottom:2px solid transparent;
+  cursor:pointer; transition:color var(--fast) var(--ease), border-color var(--fast) var(--ease); margin-bottom:-1px; }
+.tab:hover, .tab.s-hover{ color:var(--ink-800); border-bottom-color:var(--ink-200); }
+.tab.s-active{ color:var(--blue-700); border-bottom-color:var(--blue-600); }
+.tab .n{ font-size:11px; font-weight:600; background:var(--ink-50); color:var(--ink-500); border-radius:99px; padding:1px 7px; margin-left:7px; }
+.tab.s-active .n{ background:var(--blue-50); color:var(--blue-700); }
+.seg{ display:inline-flex; background:var(--ink-50); border:1px solid var(--ink-100); border-radius:9px; padding:3px; gap:2px; }
+.seg .si{ font-size:13px; font-weight:600; color:var(--ink-500); padding:6px 14px; border-radius:6px; cursor:pointer; transition:all var(--fast) var(--ease); }
+.seg .si:hover{ color:var(--ink-700); }
+.seg .si.s-active{ background:#fff; color:var(--ink-900); box-shadow:var(--e1); }
+.crumbs{ display:flex; align-items:center; gap:8px; font-size:13px; color:var(--ink-400); }
+.crumbs a{ color:var(--ink-500); text-decoration:none; } .crumbs a:hover{ color:var(--ink-800); }
+.crumbs b{ color:var(--ink-900); font-weight:600; }
+.pgn{ display:inline-flex; align-items:center; gap:4px; }
+.pgn .pb{ min-width:32px; height:32px; display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:500;
+  color:var(--ink-600); border-radius:7px; cursor:pointer; border:1px solid transparent; padding:0 6px; transition:all var(--fast) var(--ease); }
+.pgn .pb svg{ width:15px; height:15px; }
+.pgn .pb:hover, .pgn .pb.s-hover{ background:var(--ink-50); }
+.pgn .pb.s-current{ background:var(--blue-600); color:#fff; font-weight:600; box-shadow:inset 0 1px 0 rgba(255,255,255,.15); }
+.pgn .pb.s-disabled{ color:var(--ink-300); cursor:not-allowed; } .pgn .pb.s-disabled:hover{ background:none; }
+.pgn .dots{ color:var(--ink-400); padding:0 4px; }
+.pgn-meta{ font-size:12.5px; color:var(--ink-500); }
+.stepper{ display:flex; align-items:center; gap:10px; }
+.step{ display:flex; align-items:center; gap:8px; }
+.step .sdot{ width:22px; height:22px; border-radius:99px; display:flex; align-items:center; justify-content:center;
+  font-size:11px; font-weight:600; border:1.5px solid var(--ink-200); color:var(--ink-400); background:#fff; }
+.step .sdot svg{ width:11px; height:11px; }
+.step .slab{ font-size:12.5px; font-weight:500; color:var(--ink-400); }
+.step.s-done .sdot{ background:var(--green-600); border-color:var(--green-600); color:#fff; }
+.step.s-done .slab{ color:var(--ink-600); }
+.step.s-current .sdot{ border-color:var(--blue-600); color:var(--blue-700); box-shadow:0 0 0 3px rgba(33,83,204,.14); }
+.step.s-current .slab{ color:var(--ink-900); font-weight:600; }
+.sline{ width:34px; height:1.5px; background:var(--ink-150); }
+.sline.s-done{ background:var(--green-600); }
+
+/* ── badges, chips, tooltip, alerts ──────────────────────────── */
+.badge{ display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:600; border-radius:99px; padding:3px 10px; white-space:nowrap; }
+.badge .bd{ width:6px; height:6px; border-radius:99px; background:currentColor; }
+.badge.gray{ background:var(--ink-50); color:var(--ink-600); }
+.badge.blue{ background:var(--blue-50); color:var(--blue-700); }
+.badge.green{ background:var(--green-50); color:var(--green-600); }
+.badge.amber{ background:var(--amber-50); color:var(--amber-600); }
+.badge.red{ background:var(--red-50); color:var(--red-600); }
+.badge.outline{ background:#fff; border:1px solid var(--ink-200); color:var(--ink-600); }
+.badge.solid-blue{ background:var(--blue-600); color:#fff; }
+.badge.solid-ink{ background:var(--ink-800); color:#fff; }
+.badge.lg{ font-size:12.5px; padding:5px 13px; }
+.chip{ display:inline-flex; align-items:center; gap:7px; font-size:12.5px; font-weight:500; color:var(--ink-700);
+  background:#fff; border:1px solid var(--ink-200); border-radius:99px; padding:5px 7px 5px 12px; box-shadow:var(--e1); }
+.chip .x{ width:16px; height:16px; border-radius:99px; display:flex; align-items:center; justify-content:center; color:var(--ink-400); cursor:pointer; transition:all var(--fast) var(--ease); }
+.chip .x svg{ width:10px; height:10px; }
+.chip .x:hover{ background:var(--ink-100); color:var(--ink-700); }
+.chip.s-active{ background:var(--blue-50); border-color:var(--blue-200); color:var(--blue-800); }
+.chip.s-active .x{ color:var(--blue-500); } .chip.s-active .x:hover{ background:var(--blue-100); }
+.tip{ position:relative; display:inline-block; }
+.tipbox{ background:var(--ink-800); color:#fff; font-size:12px; font-weight:500; line-height:1.45; border-radius:7px; padding:7px 11px;
+  box-shadow:var(--e3); max-width:230px; position:relative; }
+.tipbox .arrow{ position:absolute; left:50%; bottom:-4px; width:8px; height:8px; background:var(--ink-800); transform:translateX(-50%) rotate(45deg); border-radius:1px; }
+.tipbox .tk{ color:var(--ink-300); font-weight:400; }
+.alert{ display:flex; gap:11px; border-radius:10px; padding:13px 16px; font-size:13px; max-width:440px; }
+.alert svg{ width:16px; height:16px; flex:none; margin-top:1px; }
+.alert .at{ font-weight:600; margin-bottom:2px; }
+.alert .ab{ line-height:1.5; }
+.alert .aa{ font-weight:600; text-decoration:underline; text-underline-offset:3px; cursor:pointer; margin-top:6px; display:inline-block; }
+.alert.info{ background:var(--blue-50); color:var(--blue-800); } .alert.info svg{ color:var(--blue-600); }
+.alert.warn{ background:var(--amber-50); color:var(--amber-700); } .alert.warn svg{ color:var(--amber-600); }
+.alert.dang{ background:var(--red-50); color:var(--red-700); } .alert.dang svg{ color:var(--red-500); }
+
+/* ── toast, progress, skeleton, empty, avatar ────────────────── */
+.toast{ display:flex; align-items:flex-start; gap:11px; width:340px; background:#fff; border:1px solid var(--ink-150);
+  border-radius:10px; padding:13px 14px; box-shadow:var(--e3); }
+.toast .tic{ width:28px; height:28px; border-radius:8px; display:flex; align-items:center; justify-content:center; flex:none; }
+.toast .tic svg{ width:15px; height:15px; }
+.toast.ok .tic{ background:var(--green-50); color:var(--green-600); }
+.toast.bad .tic{ background:var(--red-50); color:var(--red-500); }
+.toast .tt{ font-size:13.5px; font-weight:600; }
+.toast .tb{ font-size:12.5px; color:var(--ink-500); margin-top:1px; line-height:1.45; }
+.toast .ta{ font-size:12.5px; font-weight:600; color:var(--blue-700); margin-top:7px; cursor:pointer; }
+.toast .tx{ margin-left:auto; color:var(--ink-300); cursor:pointer; } .toast .tx svg{ width:14px; height:14px; }
+.toast.dark{ background:var(--ink-800); border-color:var(--ink-700); }
+.toast.dark .tt{ color:#fff; } .toast.dark .tb{ color:var(--ink-300); }
+.toast.dark .tic{ background:rgba(255,255,255,.1); color:#7EE2A8; }
+.prog{ width:220px; height:6px; border-radius:99px; background:var(--ink-100); overflow:hidden; }
+.prog i{ display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,var(--blue-500),var(--blue-600)); }
+.confmeter{ display:inline-flex; align-items:center; gap:8px; font-size:12px; font-weight:600; border-radius:99px; padding:4px 12px; }
+.confmeter .cbar{ width:48px; height:4px; border-radius:99px; background:rgba(13,21,38,.1); overflow:hidden; }
+.confmeter .cbar i{ display:block; height:100%; border-radius:99px; background:currentColor; }
+.confmeter.hi{ background:var(--green-50); color:var(--green-600); }
+.confmeter.md{ background:var(--amber-50); color:var(--amber-600); }
+.confmeter.lo{ background:var(--red-50); color:var(--red-600); }
+.skel{ border-radius:6px; background:linear-gradient(90deg,var(--ink-100) 25%,var(--ink-50) 45%,var(--ink-100) 65%); background-size:200% 100%; animation:shim 1.4s linear infinite; }
+@keyframes shim{ to{ background-position:-200% 0; } }
+.empty{ width:340px; border:1px dashed var(--ink-200); border-radius:12px; padding:32px 24px; text-align:center; background:#fff; }
+.empty .eic{ width:44px; height:44px; margin:0 auto 14px; border-radius:99px; background:var(--blue-50); border:6px solid var(--blue-25);
+  display:flex; align-items:center; justify-content:center; color:var(--blue-600); box-sizing:content-box; }
+.empty .eic svg{ width:20px; height:20px; }
+.empty .et{ font-size:14.5px; font-weight:600; }
+.empty .eb{ font-size:13px; color:var(--ink-500); margin:5px 0 16px; line-height:1.5; }
+.av{ border-radius:99px; background:var(--blue-100); color:var(--blue-800); font-weight:600; display:inline-flex; align-items:center; justify-content:center; }
+.av.s24{ width:24px; height:24px; font-size:10px; } .av.s32{ width:32px; height:32px; font-size:12.5px; } .av.s40{ width:40px; height:40px; font-size:15px; }
+.av.alt1{ background:var(--green-50); color:var(--green-700); } .av.alt2{ background:var(--amber-50); color:var(--amber-700); } .av.alt3{ background:var(--ink-100); color:var(--ink-600); }
+.avgrp{ display:inline-flex; } .avgrp .av{ box-shadow:0 0 0 2px #fff; margin-left:-7px; } .avgrp .av:first-child{ margin-left:0; }
+
+/* ── table ───────────────────────────────────────────────────── */
+.tblwrap{ border:1px solid var(--ink-150); border-radius:10px; overflow:hidden; box-shadow:var(--e1); background:#fff; }
+table.tbl{ width:100%; border-collapse:collapse; }
+.tbl th{ text-align:left; font-size:11px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-400);
+  padding:10px 16px; background:var(--ink-25); border-bottom:1px solid var(--ink-100); white-space:nowrap; }
+.tbl th.sortable{ cursor:pointer; }
+.tbl th.sortable:hover{ color:var(--ink-600); }
+.tbl th .sarr{ display:inline-block; margin-left:5px; opacity:.9; font-size:10px; }
+.tbl th.sorted{ color:var(--blue-700); }
+.tbl td{ padding:11px 16px; border-bottom:1px solid var(--ink-50); font-size:13.5px; vertical-align:middle; }
+.tbl tr:last-child td{ border-bottom:none; }
+.tbl tr.s-hover td{ background:var(--ink-25); }
+.tbl tr.s-selected td{ background:var(--blue-25); box-shadow:inset 2px 0 0 var(--blue-600); }
+.tbl .r{ text-align:right; font-weight:600; font-variant-numeric:tabular-nums; }
+.tbl .t2{ font-size:12px; color:var(--ink-400); margin-top:1px; }
+.tbl .t1{ font-weight:600; }
+
+/* ── overlays ────────────────────────────────────────────────── */
+.overlayframe{ background:rgba(13,21,38,.44); border-radius:12px; padding:44px; display:flex; align-items:center; justify-content:center; }
+.modal{ width:460px; background:#fff; border-radius:13px; box-shadow:var(--e3); overflow:hidden; }
+.modal .mh{ display:flex; align-items:flex-start; gap:13px; padding:20px 22px 0; }
+.modal .mic{ width:38px; height:38px; border-radius:10px; background:var(--blue-50); color:var(--blue-600); display:flex; align-items:center; justify-content:center; flex:none; }
+.modal .mic svg{ width:18px; height:18px; }
+.modal .mt{ font-size:15.5px; font-weight:700; letter-spacing:-.01em; }
+.modal .ms{ font-size:13px; color:var(--ink-500); margin-top:3px; line-height:1.55; }
+.modal .mclose{ margin-left:auto; color:var(--ink-300); cursor:pointer; } .modal .mclose svg{ width:16px; height:16px; }
+.modal .mb{ padding:16px 22px 4px 73px; }
+.modal .kvrow{ display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--ink-50); font-size:13px; }
+.modal .kvrow:last-child{ border:none; }
+.modal .kvrow .k{ color:var(--ink-400); }
+.modal .kvrow .v{ font-weight:600; }
+.modal .mf{ display:flex; justify-content:flex-end; gap:10px; padding:18px 22px 20px; background:var(--ink-25); border-top:1px solid var(--ink-100); margin-top:14px; }
+
+/* ── datepicker ──────────────────────────────────────────────── */
+.cal{ width:280px; background:#fff; border:1px solid var(--ink-100); border-radius:12px; box-shadow:var(--e3); padding:14px; }
+.cal .chd{ display:flex; align-items:center; justify-content:space-between; padding:2px 4px 10px; }
+.cal .cm{ font-size:13.5px; font-weight:600; }
+.cal .cnav{ display:flex; gap:2px; }
+.cal .cbtn{ width:26px; height:26px; border-radius:6px; display:flex; align-items:center; justify-content:center; color:var(--ink-400); cursor:pointer; }
+.cal .cbtn:hover{ background:var(--ink-50); color:var(--ink-700); }
+.cal .cbtn svg{ width:13px; height:13px; }
+.cal .cgrid{ display:grid; grid-template-columns:repeat(7,1fr); gap:2px; }
+.cal .cw{ font-size:10.5px; font-weight:600; color:var(--ink-400); text-align:center; padding:5px 0; text-transform:uppercase; letter-spacing:.04em; }
+.cal .cd{ height:32px; display:flex; align-items:center; justify-content:center; font-size:12.5px; font-weight:500; color:var(--ink-700);
+  border-radius:7px; cursor:pointer; font-variant-numeric:tabular-nums; }
+.cal .cd:hover{ background:var(--ink-50); }
+.cal .cd.mut{ color:var(--ink-300); }
+.cal .cd.today{ box-shadow:inset 0 0 0 1.5px var(--blue-300); color:var(--blue-700); font-weight:600; }
+.cal .cd.sel{ background:var(--blue-600); color:#fff; font-weight:600; box-shadow:inset 0 1px 0 rgba(255,255,255,.15); }
+.cal .cft{ display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--ink-100); margin-top:10px; padding:10px 4px 0; }
+
+/* util */
+.hstack{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.vstack{ display:flex; flex-direction:column; gap:12px; }
+.divlab{ display:flex; align-items:center; gap:12px; width:340px; color:var(--ink-400); font-size:11px; font-weight:600; letter-spacing:.07em; text-transform:uppercase; }
+.divlab::before,.divlab::after{ content:""; flex:1; height:1px; background:var(--ink-150); }
+.foot{ margin-top:56px; border-top:1px solid var(--ink-150); padding-top:18px; display:flex; justify-content:space-between; font-size:12px; color:var(--ink-400); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="masthead">
+    <div class="l">
+      <div class="bmark">P</div>
+      <div>
+        <h1>Meridian — Petra Design System</h1>
+        <div class="sub">Every component, every state. One blue, cool neutrals, machined details.</div>
+      </div>
+    </div>
+    <div class="meta"><b>v1.0 · July 2026</b><br>Inter + IBM Plex Mono · 4px grid · WCAG AA</div>
+  </header>
+
+  <!-- ════════ 01 FOUNDATIONS ════════ -->
+  <section class="sec">
+    <div class="shead"><span class="no">01</span><h2>Foundations</h2><span class="sd">Color, type, space, radius, elevation, focus, motion</span></div>
+
+    <div class="sheet">
+      <div class="stitle">Brand ramp — Meridian Blue</div>
+      <div class="ramp">
+        <div class="sw"><div class="chip" style="background:#F8FAFF"></div><div class="nm">blue-25</div><div class="hx">#F8FAFF</div></div>
+        <div class="sw"><div class="chip" style="background:#EFF4FF"></div><div class="nm">blue-50</div><div class="hx">#EFF4FF</div></div>
+        <div class="sw"><div class="chip" style="background:#DBE6FE"></div><div class="nm">blue-100</div><div class="hx">#DBE6FE</div></div>
+        <div class="sw"><div class="chip" style="background:#BFD3FC"></div><div class="nm">blue-200</div><div class="hx">#BFD3FC</div></div>
+        <div class="sw"><div class="chip" style="background:#94B2F7"></div><div class="nm">blue-300</div><div class="hx">#94B2F7</div></div>
+        <div class="sw"><div class="chip" style="background:#6189EC"></div><div class="nm">blue-400</div><div class="hx">#6189EC</div></div>
+        <div class="sw"><div class="chip" style="background:#3B69DE"></div><div class="nm">blue-500</div><div class="hx">#3B69DE</div></div>
+        <div class="sw"><div class="chip" style="background:#2153CC; box-shadow:0 0 0 2px #fff, 0 0 0 3.5px #2153CC;"></div><div class="nm">blue-600 ★</div><div class="hx">#2153CC</div></div>
+        <div class="sw"><div class="chip" style="background:#1B44AC"></div><div class="nm">blue-700</div><div class="hx">#1B44AC</div></div>
+        <div class="sw"><div class="chip" style="background:#183A8C"></div><div class="nm">blue-800</div><div class="hx">#183A8C</div></div>
+        <div class="sw"><div class="chip" style="background:#152F6E"></div><div class="nm">blue-900</div><div class="hx">#152F6E</div></div>
+      </div>
+      <div class="stitle" style="margin-top:26px;">Ink neutrals (cool) &amp; semantic</div>
+      <div class="ramp">
+        <div class="sw"><div class="chip" style="background:#0D1526"></div><div class="nm">ink-900</div><div class="hx">#0D1526</div></div>
+        <div class="sw"><div class="chip" style="background:#2A3549"></div><div class="nm">ink-700</div><div class="hx">#2A3549</div></div>
+        <div class="sw"><div class="chip" style="background:#5A6880"></div><div class="nm">ink-500</div><div class="hx">#5A6880</div></div>
+        <div class="sw"><div class="chip" style="background:#A4AFC0"></div><div class="nm">ink-300</div><div class="hx">#A4AFC0</div></div>
+        <div class="sw"><div class="chip" style="background:#E7ECF2"></div><div class="nm">ink-100</div><div class="hx">#E7ECF2</div></div>
+        <div class="sw"><div class="chip" style="background:#F8FAFC"></div><div class="nm">ink-25</div><div class="hx">#F8FAFC</div></div>
+        <div class="sw"><div class="chip" style="background:#067647"></div><div class="nm">green-600</div><div class="hx">#067647</div></div>
+        <div class="sw"><div class="chip" style="background:#B54708"></div><div class="nm">amber-600</div><div class="hx">#B54708</div></div>
+        <div class="sw"><div class="chip" style="background:#D92D20"></div><div class="nm">red-500</div><div class="hx">#D92D20</div></div>
+        <div class="sw"><div class="chip" style="background:#B42318"></div><div class="nm">red-600</div><div class="hx">#B42318</div></div>
+      </div>
+    </div>
+
+    <div class="sheet">
+      <div class="stitle">Type scale — Inter, tabular figures for all data</div>
+      <div class="type-row"><span class="tmeta">display · 28/34 · 700 · -0.02em</span><span style="font-size:28px; font-weight:700; letter-spacing:-.02em;">TZS 184,650,000 received</span></div>
+      <div class="type-row"><span class="tmeta">title · 22/28 · 700 · -0.02em</span><span style="font-size:22px; font-weight:700; letter-spacing:-.02em;">Bank reconciliation</span></div>
+      <div class="type-row"><span class="tmeta">heading · 15.5/22 · 700</span><span style="font-size:15.5px; font-weight:700;">Confirm this match?</span></div>
+      <div class="type-row"><span class="tmeta">body · 13.5/20 · 400–600</span><span style="font-size:13.5px;">Every match is approved by a second officer before posting to the ledger.</span></div>
+      <div class="type-row"><span class="tmeta">caption · 12/17 · 400 · ink-500</span><span style="font-size:12px; color:var(--ink-500);">Imported 10 Jul 2026, 07:04 · 314 lines</span></div>
+      <div class="type-row"><span class="tmeta">label · 11/14 · 600 · +0.06em · caps</span><span style="font-size:11px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-400);">Bank narration</span></div>
+      <div class="type-row"><span class="tmeta">data · Plex Mono 12.5 · tnum</span><span class="mono num" style="font-size:12.5px;">PETRA-DN-000692 · FT26184BBB22\BNK · +150,000</span></div>
+    </div>
+
+    <div class="sheet">
+      <div class="row">
+        <div class="spec" style="width:400px;">
+          <div class="stitle" style="margin-bottom:6px;">Spacing — 4px grid</div>
+          <div class="hstack" style="align-items:flex-end; gap:10px;">
+            <div class="spec"><div class="space-bar" style="width:4px"></div><span class="cap">4</span></div>
+            <div class="spec"><div class="space-bar" style="width:8px"></div><span class="cap">8</span></div>
+            <div class="spec"><div class="space-bar" style="width:12px"></div><span class="cap">12</span></div>
+            <div class="spec"><div class="space-bar" style="width:16px"></div><span class="cap">16</span></div>
+            <div class="spec"><div class="space-bar" style="width:20px"></div><span class="cap">20</span></div>
+            <div class="spec"><div class="space-bar" style="width:24px"></div><span class="cap">24</span></div>
+            <div class="spec"><div class="space-bar" style="width:32px"></div><span class="cap">32</span></div>
+            <div class="spec"><div class="space-bar" style="width:40px"></div><span class="cap">40</span></div>
+          </div>
+        </div>
+        <div class="spec">
+          <div class="stitle" style="margin-bottom:6px;">Radii</div>
+          <div class="hstack">
+            <div class="spec"><div class="radius-demo" style="border-radius:6px"></div><span class="cap">6 · controls</span></div>
+            <div class="spec"><div class="radius-demo" style="border-radius:8px"></div><span class="cap">8 · inputs</span></div>
+            <div class="spec"><div class="radius-demo" style="border-radius:10px"></div><span class="cap">10 · cards</span></div>
+            <div class="spec"><div class="radius-demo" style="border-radius:13px"></div><span class="cap">13 · modals</span></div>
+            <div class="spec"><div class="radius-demo" style="border-radius:99px"></div><span class="cap">999 · pills</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="row" style="margin-top:28px;">
+        <div class="spec">
+          <div class="stitle" style="margin-bottom:6px;">Elevation</div>
+          <div class="hstack" style="gap:20px;">
+            <div class="spec"><div class="elev" style="box-shadow:none;">e0 · border only</div><span class="cap">tables, wells</span></div>
+            <div class="spec"><div class="elev" style="box-shadow:var(--e1);">e1 · resting</div><span class="cap">cards, buttons</span></div>
+            <div class="spec"><div class="elev" style="box-shadow:var(--e2);">e2 · raised</div><span class="cap">hero, popover</span></div>
+            <div class="spec"><div class="elev" style="box-shadow:var(--e3);">e3 · overlay</div><span class="cap">menus, modals</span></div>
+          </div>
+        </div>
+        <div class="spec">
+          <div class="stitle" style="margin-bottom:6px;">Focus — two-layer ring, everywhere</div>
+          <div class="hstack" style="gap:16px;">
+            <button class="btn btn-pri s-focus">Confirm match</button>
+            <input class="input s-focus" style="width:180px;" value="Lockman LLC">
+            <label class="ck s-checked s-focus"><span class="box"></span></label>
+          </div>
+          <span class="cap">1px blue-600 border + 4px halo at 16% — never the browser default</span>
+        </div>
+        <div class="spec">
+          <div class="stitle" style="margin-bottom:6px;">Motion</div>
+          <div class="vstack" style="gap:8px;">
+            <span class="motion-chip"><i></i>--fast · 120ms · controls, hover</span>
+            <span class="motion-chip"><i></i>--med · 160ms · switches, overlays</span>
+            <span class="motion-chip"><i></i>cubic-bezier(.2,.6,.2,1) · one easing</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════ 02 BUTTONS ════════ -->
+  <section class="sec">
+    <div class="shead"><span class="no">02</span><h2>Buttons</h2><span class="sd">Five variants · three sizes · every state</span></div>
+    <div class="sheet">
+      <div class="stitle">Primary — gradient-milled, inset highlight, darker border</div>
+      <div class="row">
+        <div class="spec"><button class="btn btn-pri">Record donation</button><span class="cap">Default</span></div>
+        <div class="spec"><button class="btn btn-pri s-hover">Record donation</button><span class="cap">Hover</span></div>
+        <div class="spec"><button class="btn btn-pri s-active">Record donation</button><span class="cap">Pressed · +0.5px</span></div>
+        <div class="spec"><button class="btn btn-pri s-focus">Record donation</button><span class="cap">Focus</span></div>
+        <div class="spec"><button class="btn btn-pri s-loading">Record donation<span class="spin"></span></button><span class="cap">Loading</span></div>
+        <div class="spec"><button class="btn btn-pri s-disabled" disabled>Record donation</button><span class="cap">Disabled</span></div>
+        <div class="spec"><button class="btn btn-pri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4.5v15m7.5-7.5h-15"/></svg>New donor</button><span class="cap">With icon</span></div>
+        <div class="spec"><button class="btn btn-pri icon" aria-label="Add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4.5v15m7.5-7.5h-15"/></svg></button><span class="cap">Icon only</span></div>
+      </div>
+      <div class="stitle" style="margin-top:28px;">Secondary · Tertiary · Ghost · Destructive · Link</div>
+      <div class="row">
+        <div class="spec"><button class="btn btn-sec">Export report</button><span class="cap">Secondary</span></div>
+        <div class="spec"><button class="btn btn-sec s-hover">Export report</button><span class="cap">Hover</span></div>
+        <div class="spec"><button class="btn btn-sec s-focus">Export report</button><span class="cap">Focus</span></div>
+        <div class="spec"><button class="btn btn-sec s-loading">Export report<span class="spin"></span></button><span class="cap">Loading</span></div>
+        <div class="spec"><button class="btn btn-sec s-disabled" disabled>Export report</button><span class="cap">Disabled</span></div>
+        <div class="spec"><button class="btn btn-ter">Match manually</button><span class="cap">Tertiary</span></div>
+        <div class="spec"><button class="btn btn-ter s-hover">Match manually</button><span class="cap">Hover</span></div>
+        <div class="spec"><button class="btn btn-ghost">Ignore line</button><span class="cap">Ghost</span></div>
+        <div class="spec"><button class="btn btn-ghost s-hover">Ignore line</button><span class="cap">Hover</span></div>
+      </div>
+      <div class="row" style="margin-top:24px;">
+        <div class="spec"><button class="btn btn-danger">Void donation</button><span class="cap">Destructive</span></div>
+        <div class="spec"><button class="btn btn-danger s-hover">Void donation</button><span class="cap">Hover</span></div>
+        <div class="spec"><button class="btn btn-danger s-focus">Void donation</button><span class="cap">Focus</span></div>
+        <div class="spec"><button class="btn btn-link">View full ledger →</button><span class="cap">Link</span></div>
+        <div class="spec"><button class="btn btn-sec icon" aria-label="More"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z"/></svg></button><span class="cap">Icon secondary</span></div>
+      </div>
+      <div class="stitle" style="margin-top:28px;">Sizes</div>
+      <div class="row" style="align-items:center;">
+        <div class="spec"><button class="btn btn-pri sm">Small · 32px</button><span class="cap">sm</span></div>
+        <div class="spec"><button class="btn btn-pri">Medium · 36px</button><span class="cap">md · default</span></div>
+        <div class="spec"><button class="btn btn-pri lg">Large · 42px</button><span class="cap">lg</span></div>
+        <div class="spec"><button class="btn btn-sec sm">Small</button><span class="cap">sm</span></div>
+        <div class="spec"><button class="btn btn-sec lg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>Download statement</button><span class="cap">lg + icon</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════ 03 FORM CONTROLS ════════ -->
+  <section class="sec">
+    <div class="shead"><span class="no">03</span><h2>Form controls</h2><span class="sd">Inputs, selects, checks, radios, switches, textarea, date picker</span></div>
+
+    <div class="sheet">
+      <div class="stitle">Text input — every state</div>
+      <div class="row">
+        <div class="field"><label>Donor name</label><div class="control"><input class="input" placeholder="e.g. Asha Mrema"></div><span class="help">As it should appear on receipts.</span></div>
+        <div class="field"><label>Donor name</label><div class="control"><input class="input s-hover" placeholder="e.g. Asha Mrema"></div><span class="cap" style="margin-top:2px;">Hover</span></div>
+        <div class="field"><label>Donor name</label><div class="control"><input class="input s-focus" value="Lockman LL"></div><span class="cap" style="margin-top:2px;">Focus — ring, no default outline</span></div>
+        <div class="field"><label>Donor name</label><div class="control"><input class="input" value="Lockman LLC"></div><span class="cap" style="margin-top:2px;">Filled</span></div>
+      </div>
+      <div class="row" style="margin-top:22px;">
+        <div class="field">
+          <label>Phone number</label>
+          <div class="control"><input class="input s-error" value="0748 748"></div>
+          <span class="err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v3.75m0 3.75h.008M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>Enter a valid Tanzanian number, e.g. 0748 748 469.</span>
+        </div>
+        <div class="field"><label>Donor code</label><div class="control"><input class="input s-disabled" disabled value="PETRA-D-787261"></div><span class="help">Assigned automatically — cannot be edited.</span></div>
+        <div class="field">
+          <label>Search donors</label>
+          <div class="control has-lead has-trail">
+            <svg class="lead" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+            <input class="input" placeholder="Name, code, phone…">
+            <span class="trail"><span class="kbd">⌘K</span></span>
+          </div>
+        </div>
+        <div class="field">
+          <label>Amount <span class="opt">· required</span></label>
+          <div class="group"><span class="addon">TZS</span><input class="input num" value="1,200,000" style="text-align:right; font-weight:600;"></div>
+          <span class="help">Gifts of TZS 1,000,000+ require a second approval.</span>
+        </div>
+      </div>
+      <div class="stitle" style="margin-top:28px;">Textarea · sizes</div>
+      <div class="row">
+        <div class="field" style="width:340px;">
+          <label>Void reason <span class="opt">· visible in the audit log</span></label>
+          <textarea class="input" rows="3">Duplicate of PETRA-DN-000689 — teller keyed the deposit twice.</textarea>
+          <span class="counter">78 / 240</span>
+        </div>
+        <div class="spec"><div class="field" style="width:220px;"><label>Small · 32px</label><input class="input sm" placeholder="Filter…"></div></div>
+        <div class="spec"><div class="field" style="width:220px;"><label>Medium · 36px</label><input class="input" placeholder="Default"></div></div>
+        <div class="spec"><div class="field" style="width:220px;"><label>Large · 40px</label><input class="input lg" placeholder="Forms &amp; dialogs"></div></div>
+      </div>
+    </div>
+
+    <div class="sheet">
+      <div class="row">
+        <div class="spec">
+          <div class="stitle" style="margin-bottom:8px;">Select — closed states</div>
+          <div class="vstack">
+            <div class="spec"><button class="select"><span class="ph">Choose a campaign…</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg></button><span class="cap">Placeholder</span></div>
+            <div class="spec"><button class="select"><span>Caretaker Houses</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg></button><span class="cap">Selected</span></div>
+            <div class="spec"><button class="select s-focus"><span>Caretaker Houses</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg></button><span class="cap">Focus</span></div>
+            <div class="spec"><button class="select s-disabled"><span class="ph">Fund locked</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg></button><span class="cap">Disabled</span></div>
+          </div>
+        </div>
+        <div class="spec">
+          <div class="stitle" style="margin-bottom:8px;">Open menu — hover &amp; selected</div>
+          <div class="menu">
+            <div class="mlabel">Assign to campaign</div>
+            <div class="mi s-selected"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4.5 12.75l6 6 9-13.5"/></svg>Caretaker Houses</div>
+            <div class="mi s-hover">Healthcare for Our Elders</div>
+            <div class="mi">Chapel Completion</div>
+            <div class="mi">Organic Farm &amp; Poultry</div>
+            <div class="msep"></div>
+            <div class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4.5v15m7.5-7.5h-15"/></svg>New campaign…<span class="right"><span class="kbd">C</span></span></div>
+          </div>
+        </div>
+        <div class="spec">
+          <div class="stitle" style="margin-bottom:8px;">Action menu — with destructive zone</div>
+          <div class="menu">
+            <div class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>Issue receipt<span class="right"><span class="kbd">R</span></span></div>
+            <div class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>Download PDF</div>
+            <div class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>Open donor profile</div>
+            <div class="msep"></div>
+            <div class="mi danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>Void donation…</div>
+          </div>
+        </div>
+        <div class="spec">
+          <div class="stitle" style="margin-bottom:8px;">Date picker — July 2026</div>
+          <div class="cal">
+            <div class="chd">
+              <span class="cm">July 2026</span>
+              <span class="cnav">
+                <span class="cbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15.75 19.5L8.25 12l7.5-7.5"/></svg></span>
+                <span class="cbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg></span>
+              </span>
+            </div>
+            <div class="cgrid">
+              <span class="cw">Mo</span><span class="cw">Tu</span><span class="cw">We</span><span class="cw">Th</span><span class="cw">Fr</span><span class="cw">Sa</span><span class="cw">Su</span>
+              <span class="cd mut">29</span><span class="cd mut">30</span><span class="cd">1</span><span class="cd">2</span><span class="cd">3</span><span class="cd">4</span><span class="cd">5</span>
+              <span class="cd">6</span><span class="cd">7</span><span class="cd">8</span><span class="cd">9</span><span class="cd today">10</span><span class="cd">11</span><span class="cd">12</span>
+              <span class="cd">13</span><span class="cd">14</span><span class="cd sel">15</span><span class="cd">16</span><span class="cd">17</span><span class="cd">18</span><span class="cd">19</span>
+              <span class="cd">20</span><span class="cd">21</span><span class="cd">22</span><span class="cd">23</span><span class="cd">24</span><span class="cd">25</span><span class="cd">26</span>
+              <span class="cd">27</span><span class="cd">28</span><span class="cd">29</span><span class="cd">30</span><span class="cd">31</span><span class="cd mut">1</span><span class="cd mut">2</span>
+            </div>
+            <div class="cft"><button class="btn btn-ghost sm">Today</button><button class="btn btn-pri sm">Apply</button></div>
+          </div>
+          <span class="cap">Today outlined · selected filled</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sheet">
+      <div class="row" style="gap:48px;">
+        <div class="spec">
+          <div class="stitle" style="margin-bottom:10px;">Checkboxes</div>
+          <div class="vstack" style="gap:11px;">
+            <label class="ck"><span class="box"></span><span class="ct">Unchecked</span></label>
+            <label class="ck s-hover"><span class="box"></span><span class="ct">Hover</span></label>
+            <label class="ck s-checked"><span class="box"></span><span class="ct">Checked</span></label>
+            <label class="ck s-ind"><span class="box"></span><span class="ct">Indeterminate — bulk select</span></label>
+            <label class="ck s-checked s-focus"><span class="box"></span><span class="ct">Focus</span></label>
+            <label class="ck s-disabled"><span class="box"></span><span class="ct">Disabled</span></label>
+            <label class="ck s-disabled s-checked"><span class="box"></span><span class="ct">Disabled · checked</span></label>
+          </div>
+        </div>
+        <div class="spec">
+          <div class="stitle" style="margin-bottom:10px;">Radios</div>
+          <div class="vstack" style="gap:11px;">
+            <label class="rd"><span class="dot"></span><span class="ct">Unselected</span></label>
+            <label class="rd s-hover"><span class="dot"></span><span class="ct">Hover</span></label>
+            <label class="rd s-checked"><span class="dot"></span><span class="ct">Selected</span></label>
+            <label class="rd s-checked s-focus"><span class="dot"></span><span class="ct">Focus</span></label>
+            <label class="rd s-disabled"><span class="dot"></span><span class="ct">Disabled</span></label>
+          </div>
+        </div>
+        <div class="spec">
+          <div class="stitle" style="margin-bottom:10px;">Radio group — with descriptions</div>
+          <div class="vstack" style="gap:12px;">
+            <label class="rd s-checked"><span class="dot"></span><span><span class="ct" style="font-weight:600;">Bank transfer — CRDB</span><div class="cd">Matched against the imported statement.</div></span></label>
+            <label class="rd"><span class="dot"></span><span><span class="ct" style="font-weight:600;">M-Pesa</span><div class="cd">C2B deposits, matched by phone number.</div></span></label>
+            <label class="rd"><span class="dot"></span><span><span class="ct" style="font-weight:600;">Cash</span><div class="cd">Recorded at the office, receipt issued same day.</div></span></label>
+          </div>
+        </div>
+        <div class="spec">
+          <div class="stitle" style="margin-bottom:10px;">Switches</div>
+          <div class="vstack" style="gap:12px;">
+            <label class="sw2"><span class="track"></span><span class="ct">Off</span></label>
+            <label class="sw2 s-on"><span class="track"></span><span class="ct">On</span></label>
+            <label class="sw2 s-on s-focus"><span class="track"></span><span class="ct">Focus</span></label>
+            <label class="sw2 s-disabled"><span class="track"></span><span class="ct" style="color:var(--ink-400);">Disabled</span></label>
+            <label class="sw2 sm s-on"><span class="track"></span><span class="ct">Small · dense rows</span></label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════ 04 NAVIGATION ════════ -->
+  <section class="sec">
+    <div class="shead"><span class="no">04</span><h2>Navigation</h2><span class="sd">Tabs, segmented, breadcrumbs, pagination, stepper</span></div>
+    <div class="sheet">
+      <div class="row" style="gap:44px;">
+        <div class="spec" style="width:640px;">
+          <div class="stitle" style="margin-bottom:8px;">Tabs — underline, with counts</div>
+          <div class="tabs" style="width:100%;">
+            <span class="tab s-active">Suggested<span class="n">2</span></span>
+            <span class="tab s-hover">Unmatched<span class="n">311</span></span>
+            <span class="tab">Awaiting approval<span class="n">0</span></span>
+            <span class="tab">Matched<span class="n">1</span></span>
+          </div>
+          <span class="cap">Active: blue underline · hover: ink underline preview</span>
+        </div>
+        <div class="spec">
+          <div class="stitle" style="margin-bottom:8px;">Segmented control</div>
+          <div class="seg"><span class="si s-active">This year</span><span class="si">12 months</span><span class="si">All time</span></div>
+        </div>
+        <div class="spec">
+          <div class="stitle" style="margin-bottom:8px;">Breadcrumbs</div>
+          <div class="crumbs"><a href="#">Finance</a><span>/</span><a href="#">Reconciliation</a><span>/</span><b>CRDB-statement-July.pdf</b></div>
+        </div>
+      </div>
+      <div class="row" style="margin-top:30px; gap:44px; align-items:center;">
+        <div class="spec">
+          <div class="stitle" style="margin-bottom:8px;">Pagination</div>
+          <div class="hstack" style="gap:18px;">
+            <div class="pgn">
+              <span class="pb s-disabled"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15.75 19.5L8.25 12l7.5-7.5"/></svg></span>
+              <span class="pb s-current">1</span><span class="pb">2</span><span class="pb s-hover">3</span><span class="pb">4</span>
+              <span class="dots">…</span><span class="pb">13</span>
+              <span class="pb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg></span>
+            </div>
+            <span class="pgn-meta num">1–25 of 313 lines</span>
+          </div>
+        </div>
+        <div class="spec">
+          <div class="stitle" style="margin-bottom:8px;">Stepper — maker-checker, the Petra signature flow</div>
+          <div class="stepper">
+            <div class="step s-done"><span class="sdot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4.5 12.75l6 6 9-13.5"/></svg></span><span class="slab">Recorded</span></div>
+            <span class="sline s-done"></span>
+            <div class="step s-current"><span class="sdot">2</span><span class="slab">Second officer approves</span></div>
+            <span class="sline"></span>
+            <div class="step"><span class="sdot">3</span><span class="slab">Posts to ledger</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════ 05 FEEDBACK ════════ -->
+  <section class="sec">
+    <div class="shead"><span class="no">05</span><h2>Status &amp; feedback</h2><span class="sd">Badges, chips, tooltips, alerts, toasts, progress, skeleton, empty</span></div>
+    <div class="sheet">
+      <div class="stitle">Status badges — dot carries the color, text stays readable</div>
+      <div class="row" style="align-items:center;">
+        <span class="badge green"><span class="bd"></span>Reconciled</span>
+        <span class="badge green"><span class="bd"></span>Receipted</span>
+        <span class="badge amber"><span class="bd"></span>Pending approval</span>
+        <span class="badge blue"><span class="bd"></span>Posted</span>
+        <span class="badge red"><span class="bd"></span>Voided</span>
+        <span class="badge gray"><span class="bd"></span>Anonymous</span>
+        <span class="badge outline">Draft</span>
+        <span class="badge solid-blue">New</span>
+        <span class="badge solid-ink">313</span>
+        <span class="badge green lg"><span class="bd"></span>Large · headers</span>
+      </div>
+      <div class="stitle" style="margin-top:26px;">Confidence meters — reconciliation signature</div>
+      <div class="row" style="align-items:center;">
+        <span class="confmeter hi">High · 95%<span class="cbar"><i style="width:95%"></i></span></span>
+        <span class="confmeter md">Medium · 75%<span class="cbar"><i style="width:75%"></i></span></span>
+        <span class="confmeter lo">Low · 55%<span class="cbar"><i style="width:55%"></i></span></span>
+        <div class="spec"><div class="prog"><i style="width:64%"></i></div><span class="cap">Campaign progress · 64%</span></div>
+      </div>
+      <div class="stitle" style="margin-top:26px;">Filter chips · tooltip</div>
+      <div class="row" style="align-items:flex-end;">
+        <span class="chip">Credits only<span class="x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 18L18 6M6 6l12 12"/></svg></span></span>
+        <span class="chip s-active">July 2026<span class="x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 18L18 6M6 6l12 12"/></svg></span></span>
+        <span class="chip">Above TZS 1M<span class="x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 18L18 6M6 6l12 12"/></svg></span></span>
+        <div class="spec">
+          <div class="tipbox">Phone <b>…748 748 469</b> matched donor Lockman LLC <span class="tk">· rule 3 of 6</span><span class="arrow"></span></div>
+          <span class="cap" style="margin-top:6px;">Tooltip — dark, e3, 4px arrow</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sheet">
+      <div class="row" style="gap:28px;">
+        <div class="spec">
+          <div class="stitle" style="margin-bottom:8px;">Inline alerts</div>
+          <div class="vstack">
+            <div class="alert info">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"/></svg>
+              <div><div class="at">Statement partially parsed</div><div class="ab">3 of 314 lines could not be read and were skipped. They are listed under Ignored.</div></div>
+            </div>
+            <div class="alert warn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
+              <div><div class="at">4 pledges are overdue</div><div class="ab">The oldest has waited 118 days. Follow up before month-end close.</div><span class="aa">Review overdue pledges</span></div>
+            </div>
+            <div class="alert dang">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.75 9.75l4.5 4.5m0-4.5l-4.5 4.5M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <div><div class="at">Approval declined</div><div class="ab">E. Mrisho declined PETRA-DN-000684: “amount disagrees with the pledge schedule.”</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="spec">
+          <div class="stitle" style="margin-bottom:8px;">Toasts</div>
+          <div class="vstack">
+            <div class="toast ok">
+              <span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4.5 12.75l6 6 9-13.5"/></svg></span>
+              <div><div class="tt">Match confirmed</div><div class="tb">TZS 150,000 → Lockman LLC. Sent to E. Mrisho for approval.</div><div class="ta">Undo</div></div>
+              <span class="tx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 18L18 6M6 6l12 12"/></svg></span>
+            </div>
+            <div class="toast bad">
+              <span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 18L18 6M6 6l12 12"/></svg></span>
+              <div><div class="tt">Import failed</div><div class="tb">CRDB-statement-Aug.pdf is password-protected. Remove the password and retry.</div></div>
+              <span class="tx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 18L18 6M6 6l12 12"/></svg></span>
+            </div>
+            <div class="toast dark">
+              <span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4.5 12.75l6 6 9-13.5"/></svg></span>
+              <div><div class="tt">Receipt PETRA/RCPT/2026/000149 issued</div><div class="tb">Queued for printing · dark variant for kiosk mode.</div></div>
+              <span class="tx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 18L18 6M6 6l12 12"/></svg></span>
+            </div>
+          </div>
+        </div>
+        <div class="spec">
+          <div class="stitle" style="margin-bottom:8px;">Empty state · skeleton</div>
+          <div class="empty">
+            <div class="eic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/></svg></div>
+            <div class="et">Nothing to reconcile</div>
+            <div class="eb">Every line in this statement has found its donor. Import the next statement to continue.</div>
+            <div class="hstack" style="justify-content:center;"><button class="btn btn-pri sm">Import statement</button><button class="btn btn-ghost sm">View matched</button></div>
+          </div>
+          <div class="vstack" style="width:340px; margin-top:14px; gap:8px;">
+            <div class="skel" style="height:12px; width:60%;"></div>
+            <div class="skel" style="height:12px; width:90%;"></div>
+            <div class="skel" style="height:12px; width:75%;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════ 06 DATA ════════ -->
+  <section class="sec">
+    <div class="shead"><span class="no">06</span><h2>Data display</h2><span class="sd">Table states, avatars, key-value</span></div>
+    <div class="sheet">
+      <div class="stitle">Table — sorted header, hover, selected, bulk-select</div>
+      <div class="tblwrap">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th style="width:36px;"><label class="ck s-ind"><span class="box"></span></label></th>
+              <th class="sortable">Reference</th>
+              <th class="sortable">Donor</th>
+              <th>Channel</th>
+              <th class="sortable sorted r" style="text-align:right;">Amount (TZS)<span class="sarr">▼</span></th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="s-selected">
+              <td><label class="ck s-checked"><span class="box"></span></label></td>
+              <td class="mono num" style="font-size:12.5px; color:var(--ink-500);">PETRA-DN-000692</td>
+              <td><div class="t1">Lockman LLC</div><div class="t2">Grant · Tanzania Community Foundation</div></td>
+              <td>Grant</td><td class="r num">6,000,000</td>
+              <td><span class="badge amber"><span class="bd"></span>Pending approval</span></td>
+            </tr>
+            <tr class="s-hover">
+              <td><label class="ck"><span class="box"></span></label></td>
+              <td class="mono num" style="font-size:12.5px; color:var(--ink-500);">PETRA-DN-000690</td>
+              <td><div class="t1">Frami &amp; Sons</div><div class="t2">In-kind · 4 hospital beds, care wing</div></td>
+              <td>In-kind</td><td class="r num">2,400,000</td>
+              <td><span class="badge blue"><span class="bd"></span>Posted</span></td>
+            </tr>
+            <tr>
+              <td><label class="ck"><span class="box"></span></label></td>
+              <td class="mono num" style="font-size:12.5px; color:var(--ink-500);">PETRA-DN-000691</td>
+              <td><div class="t1">Neema J. Mushi</div><div class="t2">Pledge PETRA-PL-000114 · installment 3 of 6</div></td>
+              <td>M-Pesa</td><td class="r num">200,000</td>
+              <td><span class="badge green"><span class="bd"></span>Reconciled</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <span class="cap" style="display:block; margin-top:8px;">Selected row: blue-25 wash + 2px inset spine · hover: ink-25 · sorted column header in blue</span>
+      <div class="row" style="margin-top:26px; align-items:center; gap:40px;">
+        <div class="spec">
+          <div class="stitle" style="margin-bottom:8px;">Avatars &amp; group</div>
+          <div class="hstack">
+            <span class="av s24">AM</span><span class="av s32">AM</span><span class="av s40">AM</span>
+            <span class="avgrp"><span class="av s32">AM</span><span class="av s32 alt1">EM</span><span class="av s32 alt2">JK</span><span class="av s32 alt3">+4</span></span>
+          </div>
+        </div>
+        <div class="spec">
+          <div class="stitle" style="margin-bottom:8px;">Divider with label</div>
+          <div class="divlab">Awaiting second officer</div>
+        </div>
+        <div class="spec">
+          <div class="stitle" style="margin-bottom:8px;">Keyboard hints</div>
+          <div class="hstack"><span class="kbd">⌘K</span><span class="kbd">Enter</span><span class="kbd">Esc</span><span style="font-size:12.5px;color:var(--ink-500);">Confirm with <span class="kbd">C</span> · skip with <span class="kbd">S</span></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════ 07 OVERLAYS ════════ -->
+  <section class="sec">
+    <div class="shead"><span class="no">07</span><h2>Overlays</h2><span class="sd">Modal on scrim — the maker-checker confirmation</span></div>
+    <div class="sheet" style="padding:0; overflow:hidden;">
+      <div class="overlayframe">
+        <div class="modal">
+          <div class="mh">
+            <div class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z"/></svg></div>
+            <div>
+              <div class="mt">Confirm this match?</div>
+              <div class="ms">The line will be sent to a second officer. Nothing posts to the ledger until they approve.</div>
+            </div>
+            <span class="mclose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 18L18 6M6 6l12 12"/></svg></span>
+          </div>
+          <div class="mb">
+            <div class="kvrow"><span class="k">Bank line</span><span class="v mono num" style="font-size:12.5px;">FT26184BBB22\BNK · +150,000</span></div>
+            <div class="kvrow"><span class="k">Donor</span><span class="v">Lockman LLC</span></div>
+            <div class="kvrow"><span class="k">Applies to</span><span class="v">Pledge PETRA-PL-000001</span></div>
+            <div class="kvrow"><span class="k">Approver</span><span class="v">E. Mrisho · Executive Director</span></div>
+          </div>
+          <div class="mf">
+            <button class="btn btn-ghost">Cancel</button>
+            <button class="btn btn-pri">Confirm match</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">
+    <span>Meridian · Petra Design System · v1.0</span>
+    <span>Built on a 4px grid · Inter + IBM Plex Mono · AA contrast throughout</span>
+    <span>07 sections · 40+ components</span>
+  </div>
+</div>
+</body>
+</html>

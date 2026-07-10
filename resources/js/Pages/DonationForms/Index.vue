@@ -31,13 +31,13 @@ const apply = () => {
 watch(search, debounce(apply, 350));
 
 const money = (v, c) => `${c} ` + Number(v ?? 0).toLocaleString();
-const selectClass = 'rounded-md border-gray-300 focus:border-brand-500 focus:ring-brand-500 text-sm';
+const selectClass = 'rounded-md border-neutral-300 focus:border-brand-500 focus:ring-brand-500 text-sm';
 </script>
 
 <template>
     <AppLayout :title="t('common.nav.donation_forms')">
         <template #header>
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ t('common.nav.donation_forms') }}</h2>
+            <h2 class="font-semibold text-xl text-neutral-800 leading-tight">{{ t('common.nav.donation_forms') }}</h2>
         </template>
 
         <div class="py-8 max-w-7xl mx-auto sm:px-6 lg:px-8">
@@ -50,17 +50,17 @@ const selectClass = 'rounded-md border-gray-300 focus:border-brand-500 focus:rin
             </PageHeader>
 
             <div class="mt-6 flex flex-wrap items-center gap-3">
-                <input v-model="search" type="search" placeholder="PETRA-…" class="w-64 rounded-md border-gray-300 focus:border-brand-500 focus:ring-brand-500 text-sm" />
+                <input v-model="search" type="search" placeholder="PETRA-…" class="w-64 rounded-md border-neutral-300 focus:border-brand-500 focus:ring-brand-500 text-sm" />
                 <select v-model="status" :class="selectClass" @change="apply">
                     <option value="">{{ t('common.labels.status') }}</option>
                     <option v-for="o in filterOptions.statuses" :key="o.value" :value="o.value">{{ o.label }}</option>
                 </select>
             </div>
 
-            <div class="mt-4 bg-white shadow-sm ring-1 ring-gray-900/5 rounded-xl overflow-hidden">
-                <table class="min-w-full divide-y divide-gray-200">
-                    <thead class="bg-gray-50">
-                        <tr class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <div class="mt-4 rounded-lg border border-neutral-200 bg-white shadow-card overflow-hidden">
+                <table class="min-w-full divide-y divide-neutral-200">
+                    <thead class="bg-neutral-50">
+                        <tr class="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
                             <th class="px-4 py-3">Reference</th>
                             <th class="px-4 py-3">{{ t('donations.fields.donor_name') }}</th>
                             <th class="px-4 py-3">{{ t('donations.fields.purpose') }}</th>
@@ -68,16 +68,16 @@ const selectClass = 'rounded-md border-gray-300 focus:border-brand-500 focus:rin
                             <th class="px-4 py-3">{{ t('common.labels.status') }}</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-gray-100">
-                        <tr v-for="f in forms.data" :key="f.id" class="hover:bg-gray-50 cursor-pointer" @click="router.visit(route('donation-forms.show', f.id))">
-                            <td class="px-4 py-3 text-sm font-mono text-gray-700">{{ f.reference }}</td>
-                            <td class="px-4 py-3 text-sm text-gray-900">{{ f.donor_name }}</td>
+                    <tbody class="divide-y divide-neutral-100">
+                        <tr v-for="f in forms.data" :key="f.id" class="hover:bg-neutral-50 cursor-pointer" @click="router.visit(route('donation-forms.show', f.id))">
+                            <td class="px-4 py-3 text-sm font-mono text-neutral-700">{{ f.reference }}</td>
+                            <td class="px-4 py-3 text-sm text-neutral-900">{{ f.donor_name }}</td>
                             <td class="px-4 py-3"><Badge :color="f.purpose.color" :label="f.purpose.label" /></td>
-                            <td class="px-4 py-3 text-sm text-gray-900 text-right">{{ money(f.amount, f.currency) }}</td>
+                            <td class="px-4 py-3 text-sm text-neutral-900 text-right tabular-nums">{{ money(f.amount, f.currency) }}</td>
                             <td class="px-4 py-3"><Badge :color="f.status.color" :label="f.status.label" /></td>
                         </tr>
                         <tr v-if="forms.data.length === 0">
-                            <td colspan="5" class="px-4 py-10 text-center text-sm text-gray-400">{{ t('common.pagination.no_results') }}</td>
+                            <td colspan="5" class="px-4 py-10 text-center text-sm text-neutral-400">{{ t('common.pagination.no_results') }}</td>
                         </tr>
                     </tbody>
                 </table>

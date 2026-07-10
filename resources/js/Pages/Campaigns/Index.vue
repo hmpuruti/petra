@@ -34,14 +34,14 @@ const apply = () => {
 };
 watch(search, debounce(apply, 350));
 
-const selectClass = 'rounded-md border-gray-300 focus:border-brand-500 focus:ring-brand-500 text-sm';
+const selectClass = 'rounded-md border-neutral-300 focus:border-brand-500 focus:ring-brand-500 text-sm';
 const money = (v, c) => `${c ?? 'TZS'} ` + Number(v ?? 0).toLocaleString();
 </script>
 
 <template>
     <AppLayout :title="t('campaigns.title')">
         <template #header>
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ t('campaigns.title') }}</h2>
+            <h2 class="font-semibold text-xl text-neutral-800 leading-tight">{{ t('campaigns.title') }}</h2>
         </template>
 
         <div class="py-8 max-w-7xl mx-auto sm:px-6 lg:px-8">
@@ -61,7 +61,7 @@ const money = (v, c) => `${c ?? 'TZS'} ` + Number(v ?? 0).toLocaleString();
                     v-model="search"
                     type="search"
                     :placeholder="t('common.actions.search') + '…'"
-                    class="w-64 rounded-md border-gray-300 focus:border-brand-500 focus:ring-brand-500 text-sm"
+                    class="w-64 rounded-md border-neutral-300 focus:border-brand-500 focus:ring-brand-500 text-sm"
                 />
                 <select v-model="status" :class="selectClass" @change="apply">
                     <option value="">{{ t('common.labels.status') }}</option>
@@ -77,13 +77,13 @@ const money = (v, c) => `${c ?? 'TZS'} ` + Number(v ?? 0).toLocaleString();
                 <div
                     v-for="c in campaigns.data"
                     :key="c.id"
-                    class="bg-white shadow-sm ring-1 ring-gray-900/5 rounded-xl p-5 hover:shadow-md transition cursor-pointer"
+                    class="rounded-lg border border-neutral-200 bg-white shadow-card p-5 hover:shadow-md transition cursor-pointer"
                     @click="router.visit(route('campaigns.show', c.id))"
                 >
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0">
-                            <div class="text-sm font-semibold text-gray-900 truncate">{{ c.title }}</div>
-                            <div class="text-xs font-mono text-gray-400">{{ c.code }}</div>
+                            <div class="text-sm font-semibold text-neutral-900 truncate">{{ c.title }}</div>
+                            <div class="text-xs font-mono text-neutral-400">{{ c.code }}</div>
                         </div>
                         <Badge :color="c.status.color" :label="c.status.label" />
                     </div>
@@ -92,19 +92,19 @@ const money = (v, c) => `${c ?? 'TZS'} ` + Number(v ?? 0).toLocaleString();
                         <Badge v-if="c.is_restricted" color="red" :label="t('campaigns.fields.is_restricted')" />
                     </div>
                     <div class="mt-4">
-                        <div class="flex justify-between text-xs text-gray-500 mb-1">
+                        <div class="flex justify-between text-xs text-neutral-500 mb-1">
                             <span>{{ money(c.total_received, c.currency) }}</span>
                             <span>{{ t('campaigns.fields.target_amount') }}: {{ money(c.target_amount, c.currency) }}</span>
                         </div>
                         <ProgressBar :percent="c.progress" />
-                        <div class="mt-1 text-right text-xs font-medium text-gray-600">{{ c.progress }}%</div>
+                        <div class="mt-1 text-right text-xs font-medium text-neutral-600">{{ c.progress }}%</div>
                     </div>
-                    <div v-if="c.fund" class="mt-2 text-xs text-gray-500">
+                    <div v-if="c.fund" class="mt-2 text-xs text-neutral-500">
                         {{ t('campaigns.fields.fund') }}: {{ c.fund }}
                     </div>
                 </div>
 
-                <p v-if="campaigns.data.length === 0" class="col-span-full py-10 text-center text-sm text-gray-400">
+                <p v-if="campaigns.data.length === 0" class="col-span-full py-10 text-center text-sm text-neutral-400">
                     {{ t('campaigns.empty') }}
                 </p>
             </div>

@@ -36,7 +36,7 @@ const form = useForm({
     notes: '',
 });
 
-const selectClass = 'mt-1 block w-full rounded-md border-gray-300 focus:border-brand-500 focus:ring-brand-500 text-sm';
+const selectClass = 'mt-1 block w-full rounded-md border-neutral-300 focus:border-brand-500 focus:ring-brand-500 text-sm';
 
 const availableProjects = computed(() =>
     props.options.projects.filter((p) => !form.campaign_id || !p.campaign_id || p.campaign_id === form.campaign_id));
@@ -53,7 +53,7 @@ const submit = () => {
 <template>
     <AppLayout :title="t('inkind.create_title')">
         <template #header>
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ t('inkind.create_title') }}</h2>
+            <h2 class="font-semibold text-xl text-neutral-800 leading-tight">{{ t('inkind.create_title') }}</h2>
         </template>
 
         <div class="py-8 max-w-3xl mx-auto sm:px-6 lg:px-8">
@@ -106,7 +106,7 @@ const submit = () => {
                         <div>
                             <InputLabel :value="t('inkind.fields.estimated_value')" />
                             <div class="mt-1 flex">
-                                <span class="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 px-3 text-sm text-gray-500 bg-gray-50">TZS</span>
+                                <span class="inline-flex items-center rounded-l-md border border-r-0 border-neutral-300 px-3 text-sm text-neutral-500 bg-neutral-50">TZS</span>
                                 <TextInput v-model="form.estimated_value" type="number" step="0.01" min="0" class="block w-full rounded-l-none" />
                             </div>
                             <InputError :message="form.errors.estimated_value" class="mt-1" />

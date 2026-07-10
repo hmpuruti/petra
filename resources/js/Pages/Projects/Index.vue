@@ -37,7 +37,7 @@ const money = (v) => 'TZS ' + Number(v ?? 0).toLocaleString();
 <template>
     <AppLayout :title="t('projects.title')">
         <template #header>
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ t('projects.title') }}</h2>
+            <h2 class="font-semibold text-xl text-neutral-800 leading-tight">{{ t('projects.title') }}</h2>
         </template>
 
         <div class="py-8 max-w-7xl mx-auto sm:px-6 lg:px-8">
@@ -54,11 +54,11 @@ const money = (v) => 'TZS ' + Number(v ?? 0).toLocaleString();
                     v-model="search"
                     type="search"
                     :placeholder="t('common.actions.search') + '…'"
-                    class="w-64 rounded-md border-gray-300 focus:border-brand-500 focus:ring-brand-500 text-sm"
+                    class="w-64 rounded-md border-neutral-300 focus:border-brand-500 focus:ring-brand-500 text-sm"
                 />
                 <select
                     v-model="milestone"
-                    class="rounded-md border-gray-300 focus:border-brand-500 focus:ring-brand-500 text-sm"
+                    class="rounded-md border-neutral-300 focus:border-brand-500 focus:ring-brand-500 text-sm"
                     @change="apply"
                 >
                     <option value="">{{ t('projects.fields.milestone') }}</option>
@@ -66,10 +66,10 @@ const money = (v) => 'TZS ' + Number(v ?? 0).toLocaleString();
                 </select>
             </div>
 
-            <div class="mt-4 bg-white shadow-sm ring-1 ring-gray-900/5 rounded-xl overflow-hidden">
-                <table class="min-w-full divide-y divide-gray-200">
-                    <thead class="bg-gray-50">
-                        <tr class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <div class="mt-4 rounded-lg border border-neutral-200 bg-white shadow-card overflow-hidden">
+                <table class="min-w-full divide-y divide-neutral-200">
+                    <thead class="bg-neutral-50">
+                        <tr class="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
                             <th class="px-4 py-3">{{ t('projects.fields.name') }}</th>
                             <th class="px-4 py-3">{{ t('projects.fields.milestone') }}</th>
                             <th class="px-4 py-3 text-right">{{ t('projects.fields.budget') }}</th>
@@ -78,27 +78,27 @@ const money = (v) => 'TZS ' + Number(v ?? 0).toLocaleString();
                             <th class="px-4 py-3 w-40">{{ t('common.labels.status') }}</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-gray-100">
+                    <tbody class="divide-y divide-neutral-100">
                         <tr
                             v-for="p in projects.data"
                             :key="p.id"
-                            class="hover:bg-gray-50 cursor-pointer"
+                            class="hover:bg-neutral-50 cursor-pointer"
                             @click="router.visit(route('projects.show', p.id))"
                         >
                             <td class="px-4 py-3">
-                                <div class="text-sm font-medium text-gray-900">{{ p.name }}</div>
-                                <div v-if="p.campaign" class="text-xs text-gray-400">{{ p.campaign }}</div>
+                                <div class="text-sm font-medium text-neutral-900">{{ p.name }}</div>
+                                <div v-if="p.campaign" class="text-xs text-neutral-400">{{ p.campaign }}</div>
                             </td>
                             <td class="px-4 py-3"><Badge :color="p.milestone.color" :label="p.milestone.label" /></td>
-                            <td class="px-4 py-3 text-sm text-right text-gray-900">{{ money(p.budget) }}</td>
-                            <td class="px-4 py-3 text-sm text-right text-emerald-700">{{ money(p.funded) }}</td>
-                            <td class="px-4 py-3 text-sm text-right" :class="Number(p.gap) > 0 ? 'text-amber-700 font-medium' : 'text-gray-400'">
+                            <td class="px-4 py-3 text-sm text-right tabular-nums text-neutral-900">{{ money(p.budget) }}</td>
+                            <td class="px-4 py-3 text-sm text-right tabular-nums text-success-700">{{ money(p.funded) }}</td>
+                            <td class="px-4 py-3 text-sm text-right tabular-nums" :class="Number(p.gap) > 0 ? 'text-warning-700 font-medium' : 'text-neutral-400'">
                                 {{ money(p.gap) }}
                             </td>
                             <td class="px-4 py-3"><ProgressBar :percent="p.milestone_progress" color="blue" /></td>
                         </tr>
                         <tr v-if="projects.data.length === 0">
-                            <td colspan="6" class="px-4 py-10 text-center text-sm text-gray-400">{{ t('projects.empty') }}</td>
+                            <td colspan="6" class="px-4 py-10 text-center text-sm text-neutral-400">{{ t('projects.empty') }}</td>
                         </tr>
                     </tbody>
                 </table>

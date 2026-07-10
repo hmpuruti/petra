@@ -33,7 +33,7 @@ const submit = () => form.put(route('events.update', props.event.id), { preserve
 <template>
     <AppLayout :title="t('events.edit_title')">
         <template #header>
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ t('events.edit_title') }}</h2>
+            <h2 class="font-semibold text-xl text-neutral-800 leading-tight">{{ t('events.edit_title') }}</h2>
         </template>
 
         <div class="py-8 max-w-3xl mx-auto sm:px-6 lg:px-8">

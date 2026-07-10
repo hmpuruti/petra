@@ -21,7 +21,7 @@ const props = defineProps({
 const { t } = useI18n();
 const { can } = usePermissions();
 
-const selectClass = 'mt-1 block w-full rounded-md border-gray-300 focus:border-brand-500 focus:ring-brand-500 text-sm';
+const selectClass = 'mt-1 block w-full rounded-md border-neutral-300 focus:border-brand-500 focus:ring-brand-500 text-sm';
 
 const showAddAssignment = ref(false);
 const assignmentForm = useForm({
@@ -44,7 +44,7 @@ const convert = () => router.post(route('volunteers.convert', props.volunteer.id
 <template>
     <AppLayout :title="volunteer.name">
         <template #header>
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ volunteer.name }}</h2>
+            <h2 class="font-semibold text-xl text-neutral-800 leading-tight">{{ volunteer.name }}</h2>
         </template>
 
         <div class="py-8 max-w-5xl mx-auto sm:px-6 lg:px-8">
@@ -64,16 +64,16 @@ const convert = () => router.post(route('volunteers.convert', props.volunteer.id
 
             <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <Card>
-                    <div class="text-xs text-gray-500">{{ t('volunteers.fields.total_hours') }}</div>
-                    <div class="mt-1 text-2xl font-semibold text-gray-900">{{ Number(volunteer.total_hours).toLocaleString() }}</div>
+                    <div class="text-xs text-neutral-500">{{ t('volunteers.fields.total_hours') }}</div>
+                    <div class="mt-1 text-2xl font-semibold text-neutral-900">{{ Number(volunteer.total_hours).toLocaleString() }}</div>
                 </Card>
                 <Card>
-                    <div class="text-xs text-gray-500">{{ t('volunteers.fields.skills') }}</div>
-                    <div class="mt-1 text-sm font-medium text-gray-900">{{ volunteer.skills ?? '—' }}</div>
-                    <div class="mt-1 text-xs text-gray-500">{{ volunteer.availability ?? '' }}</div>
+                    <div class="text-xs text-neutral-500">{{ t('volunteers.fields.skills') }}</div>
+                    <div class="mt-1 text-sm font-medium text-neutral-900">{{ volunteer.skills ?? '—' }}</div>
+                    <div class="mt-1 text-xs text-neutral-500">{{ volunteer.availability ?? '' }}</div>
                 </Card>
                 <Card>
-                    <div class="text-xs text-gray-500">{{ t('volunteers.fields.linked_donor') }}</div>
+                    <div class="text-xs text-neutral-500">{{ t('volunteers.fields.linked_donor') }}</div>
                     <div class="mt-1">
                         <Link
                             v-if="volunteer.donor_id"
@@ -83,10 +83,10 @@ const convert = () => router.post(route('volunteers.convert', props.volunteer.id
                             {{ volunteer.donor }} ({{ volunteer.donor_code }})
                         </Link>
                         <template v-else>
-                            <span class="text-sm text-gray-400">—</span>
+                            <span class="text-sm text-neutral-400">—</span>
                             <div v-if="can('manage_donors')" class="mt-2">
                                 <SecondaryButton @click="convert">{{ t('volunteers.convert.action') }}</SecondaryButton>
-                                <p class="mt-1 text-xs text-gray-500">{{ t('volunteers.convert.help') }}</p>
+                                <p class="mt-1 text-xs text-neutral-500">{{ t('volunteers.convert.help') }}</p>
                             </div>
                         </template>
                     </div>
@@ -137,27 +137,27 @@ const convert = () => router.post(route('volunteers.convert', props.volunteer.id
                             </div>
                         </div>
 
-                        <p v-if="volunteer.assignments.length === 0" class="text-sm text-gray-400">{{ t('volunteers.assignments.empty') }}</p>
-                        <table v-else class="min-w-full divide-y divide-gray-200 text-sm">
+                        <p v-if="volunteer.assignments.length === 0" class="text-sm text-neutral-400">{{ t('volunteers.assignments.empty') }}</p>
+                        <table v-else class="min-w-full divide-y divide-neutral-200 text-sm">
                             <thead>
-                                <tr class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <tr class="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
                                     <th class="py-2 pr-4">{{ t('volunteers.assignments.date') }}</th>
                                     <th class="py-2 pr-4">{{ t('volunteers.assignments.event') }}</th>
                                     <th class="py-2 pr-4">{{ t('volunteers.assignments.role') }}</th>
-                                    <th class="py-2 text-right">{{ t('volunteers.assignments.hours') }}</th>
+                                    <th class="py-2 text-right tabular-nums">{{ t('volunteers.assignments.hours') }}</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-gray-100">
+                            <tbody class="divide-y divide-neutral-100">
                                 <tr v-for="a in volunteer.assignments" :key="a.id">
-                                    <td class="py-2 pr-4 text-gray-600">{{ a.assigned_date }}</td>
+                                    <td class="py-2 pr-4 text-neutral-600">{{ a.assigned_date }}</td>
                                     <td class="py-2 pr-4">
                                         <Link v-if="a.event_id" :href="route('events.show', a.event_id)" class="text-brand-700 underline">
                                             {{ a.event }}
                                         </Link>
-                                        <span v-else class="text-gray-400">—</span>
+                                        <span v-else class="text-neutral-400">—</span>
                                     </td>
-                                    <td class="py-2 pr-4 text-gray-900">{{ a.role_label }}</td>
-                                    <td class="py-2 text-right text-gray-900">{{ Number(a.hours).toLocaleString() }}</td>
+                                    <td class="py-2 pr-4 text-neutral-900">{{ a.role_label }}</td>
+                                    <td class="py-2 text-right tabular-nums text-neutral-900">{{ Number(a.hours).toLocaleString() }}</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -168,19 +168,19 @@ const convert = () => router.post(route('volunteers.convert', props.volunteer.id
                     <Card :title="t('common.labels.details')">
                         <dl class="space-y-3 text-sm">
                             <div class="flex justify-between">
-                                <dt class="text-gray-500">{{ t('volunteers.fields.phone') }}</dt>
-                                <dd class="text-gray-900">{{ volunteer.phone ?? '—' }}</dd>
+                                <dt class="text-neutral-500">{{ t('volunteers.fields.phone') }}</dt>
+                                <dd class="text-neutral-900">{{ volunteer.phone ?? '—' }}</dd>
                             </div>
                             <div class="flex justify-between">
-                                <dt class="text-gray-500">{{ t('volunteers.fields.email') }}</dt>
-                                <dd class="text-gray-900">{{ volunteer.email ?? '—' }}</dd>
+                                <dt class="text-neutral-500">{{ t('volunteers.fields.email') }}</dt>
+                                <dd class="text-neutral-900">{{ volunteer.email ?? '—' }}</dd>
                             </div>
                             <div class="flex justify-between">
-                                <dt class="text-gray-500">{{ t('volunteers.fields.emergency_contact') }}</dt>
-                                <dd class="text-gray-900">{{ volunteer.emergency_contact ?? '—' }}</dd>
+                                <dt class="text-neutral-500">{{ t('volunteers.fields.emergency_contact') }}</dt>
+                                <dd class="text-neutral-900">{{ volunteer.emergency_contact ?? '—' }}</dd>
                             </div>
                         </dl>
-                        <div v-if="volunteer.notes" class="mt-4 border-t border-gray-100 pt-3 text-sm text-gray-700 whitespace-pre-line">
+                        <div v-if="volunteer.notes" class="mt-4 border-t border-neutral-100 pt-3 text-sm text-neutral-700 whitespace-pre-line">
                             {{ volunteer.notes }}
                         </div>
                     </Card>

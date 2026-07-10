@@ -39,7 +39,7 @@ const submit = () => {
 <template>
     <AppLayout :title="t('pledges.edit_title')">
         <template #header>
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ t('pledges.edit_title') }}</h2>
+            <h2 class="font-semibold text-xl text-neutral-800 leading-tight">{{ t('pledges.edit_title') }}</h2>
         </template>
 
         <div class="py-8 max-w-4xl mx-auto sm:px-6 lg:px-8">

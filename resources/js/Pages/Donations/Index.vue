@@ -32,14 +32,14 @@ const apply = () => {
 };
 watch(search, debounce(apply, 350));
 
-const selectClass = 'rounded-md border-gray-300 focus:border-brand-500 focus:ring-brand-500 text-sm';
+const selectClass = 'rounded-md border-neutral-300 focus:border-brand-500 focus:ring-brand-500 text-sm';
 const money = (v, c) => `${c ?? 'TZS'} ` + Number(v ?? 0).toLocaleString();
 </script>
 
 <template>
     <AppLayout :title="t('donations.ledger.title')">
         <template #header>
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ t('donations.ledger.title') }}</h2>
+            <h2 class="font-semibold text-xl text-neutral-800 leading-tight">{{ t('donations.ledger.title') }}</h2>
         </template>
 
         <div class="py-8 max-w-7xl mx-auto sm:px-6 lg:px-8">
@@ -56,7 +56,7 @@ const money = (v, c) => `${c ?? 'TZS'} ` + Number(v ?? 0).toLocaleString();
                     v-model="search"
                     type="search"
                     placeholder="PETRA-DN-… / reference / donor"
-                    class="w-72 rounded-md border-gray-300 focus:border-brand-500 focus:ring-brand-500 text-sm"
+                    class="w-72 rounded-md border-neutral-300 focus:border-brand-500 focus:ring-brand-500 text-sm"
                 />
                 <select v-model="status" :class="selectClass" @change="apply">
                     <option value="">{{ t('common.labels.status') }}</option>
@@ -68,10 +68,10 @@ const money = (v, c) => `${c ?? 'TZS'} ` + Number(v ?? 0).toLocaleString();
                 </select>
             </div>
 
-            <div class="mt-4 bg-white shadow-sm ring-1 ring-gray-900/5 rounded-xl overflow-hidden">
-                <table class="min-w-full divide-y divide-gray-200">
-                    <thead class="bg-gray-50">
-                        <tr class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <div class="mt-4 rounded-lg border border-neutral-200 bg-white shadow-card overflow-hidden">
+                <table class="min-w-full divide-y divide-neutral-200">
+                    <thead class="bg-neutral-50">
+                        <tr class="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
                             <th class="px-4 py-3">{{ t('donations.ledger.fields.donation_code') }}</th>
                             <th class="px-4 py-3">{{ t('donations.ledger.fields.donor') }}</th>
                             <th class="px-4 py-3">{{ t('donations.ledger.fields.pledge') }}</th>
@@ -81,26 +81,26 @@ const money = (v, c) => `${c ?? 'TZS'} ` + Number(v ?? 0).toLocaleString();
                             <th class="px-4 py-3">{{ t('donations.ledger.fields.paid_at') }}</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-gray-100">
+                    <tbody class="divide-y divide-neutral-100">
                         <tr
                             v-for="d in donations.data"
                             :key="d.id"
-                            class="hover:bg-gray-50 cursor-pointer"
+                            class="hover:bg-neutral-50 cursor-pointer"
                             @click="router.visit(route('donations.show', d.id))"
                         >
-                            <td class="px-4 py-3 text-sm font-mono text-gray-500">{{ d.donation_code }}</td>
+                            <td class="px-4 py-3 text-sm font-mono text-neutral-500">{{ d.donation_code }}</td>
                             <td class="px-4 py-3">
-                                <div class="text-sm font-medium text-gray-900">{{ d.donor ?? '—' }}</div>
-                                <div class="text-xs text-gray-400">{{ d.donor_code }}</div>
+                                <div class="text-sm font-medium text-neutral-900">{{ d.donor ?? '—' }}</div>
+                                <div class="text-xs text-neutral-400">{{ d.donor_code }}</div>
                             </td>
-                            <td class="px-4 py-3 text-sm font-mono text-gray-500">{{ d.pledge_ref ?? '—' }}</td>
-                            <td class="px-4 py-3 text-sm text-gray-900 text-right">{{ money(d.amount, d.currency) }}</td>
+                            <td class="px-4 py-3 text-sm font-mono text-neutral-500">{{ d.pledge_ref ?? '—' }}</td>
+                            <td class="px-4 py-3 text-sm text-neutral-900 text-right tabular-nums">{{ money(d.amount, d.currency) }}</td>
                             <td class="px-4 py-3"><Badge :color="d.channel.color" :label="d.channel.label" /></td>
                             <td class="px-4 py-3"><Badge :color="d.status.color" :label="d.status.label" /></td>
-                            <td class="px-4 py-3 text-sm text-gray-600">{{ d.paid_at ?? '—' }}</td>
+                            <td class="px-4 py-3 text-sm text-neutral-600">{{ d.paid_at ?? '—' }}</td>
                         </tr>
                         <tr v-if="donations.data.length === 0">
-                            <td colspan="7" class="px-4 py-10 text-center text-sm text-gray-400">{{ t('donations.ledger.empty') }}</td>
+                            <td colspan="7" class="px-4 py-10 text-center text-sm text-neutral-400">{{ t('donations.ledger.empty') }}</td>
                         </tr>
                     </tbody>
                 </table>

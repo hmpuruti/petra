@@ -32,14 +32,14 @@ const apply = () => {
 };
 watch(search, debounce(apply, 350));
 
-const selectClass = 'rounded-md border-gray-300 focus:border-brand-500 focus:ring-brand-500 text-sm';
+const selectClass = 'rounded-md border-neutral-300 focus:border-brand-500 focus:ring-brand-500 text-sm';
 const money = (v, c) => `${c ?? 'TZS'} ` + Number(v ?? 0).toLocaleString();
 </script>
 
 <template>
     <AppLayout :title="t('inkind.title')">
         <template #header>
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ t('inkind.title') }}</h2>
+            <h2 class="font-semibold text-xl text-neutral-800 leading-tight">{{ t('inkind.title') }}</h2>
         </template>
 
         <div class="py-8 max-w-7xl mx-auto sm:px-6 lg:px-8">
@@ -56,7 +56,7 @@ const money = (v, c) => `${c ?? 'TZS'} ` + Number(v ?? 0).toLocaleString();
                     v-model="search"
                     type="search"
                     :placeholder="t('common.actions.search') + '…'"
-                    class="w-64 rounded-md border-gray-300 focus:border-brand-500 focus:ring-brand-500 text-sm"
+                    class="w-64 rounded-md border-neutral-300 focus:border-brand-500 focus:ring-brand-500 text-sm"
                 />
                 <select v-model="status" :class="selectClass" @change="apply">
                     <option value="">{{ t('common.labels.status') }}</option>
@@ -68,10 +68,10 @@ const money = (v, c) => `${c ?? 'TZS'} ` + Number(v ?? 0).toLocaleString();
                 </select>
             </div>
 
-            <div class="mt-4 bg-white shadow-sm ring-1 ring-gray-900/5 rounded-xl overflow-hidden">
-                <table class="min-w-full divide-y divide-gray-200">
-                    <thead class="bg-gray-50">
-                        <tr class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <div class="mt-4 rounded-lg border border-neutral-200 bg-white shadow-card overflow-hidden">
+                <table class="min-w-full divide-y divide-neutral-200">
+                    <thead class="bg-neutral-50">
+                        <tr class="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
                             <th class="px-4 py-3">{{ t('inkind.fields.code') }}</th>
                             <th class="px-4 py-3">{{ t('inkind.fields.item_name') }}</th>
                             <th class="px-4 py-3">{{ t('inkind.fields.donor') }}</th>
@@ -81,28 +81,28 @@ const money = (v, c) => `${c ?? 'TZS'} ` + Number(v ?? 0).toLocaleString();
                             <th class="px-4 py-3">{{ t('common.labels.status') }}</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-gray-100">
+                    <tbody class="divide-y divide-neutral-100">
                         <tr
                             v-for="g in gifts.data"
                             :key="g.id"
-                            class="hover:bg-gray-50 cursor-pointer"
+                            class="hover:bg-neutral-50 cursor-pointer"
                             @click="router.visit(route('in-kind.show', g.id))"
                         >
-                            <td class="px-4 py-3 text-sm font-mono text-gray-500">{{ g.code }}</td>
+                            <td class="px-4 py-3 text-sm font-mono text-neutral-500">{{ g.code }}</td>
                             <td class="px-4 py-3">
-                                <div class="text-sm font-medium text-gray-900">{{ g.item_name }}</div>
-                                <div v-if="g.campaign" class="text-xs text-gray-400">{{ g.campaign }}</div>
+                                <div class="text-sm font-medium text-neutral-900">{{ g.item_name }}</div>
+                                <div v-if="g.campaign" class="text-xs text-neutral-400">{{ g.campaign }}</div>
                             </td>
-                            <td class="px-4 py-3 text-sm text-gray-600">{{ g.donor ?? '—' }}</td>
+                            <td class="px-4 py-3 text-sm text-neutral-600">{{ g.donor ?? '—' }}</td>
                             <td class="px-4 py-3"><Badge :color="g.category.color" :label="g.category.label" /></td>
-                            <td class="px-4 py-3 text-sm text-right text-gray-600">
+                            <td class="px-4 py-3 text-sm text-right tabular-nums text-neutral-600">
                                 {{ Number(g.quantity).toLocaleString() }} {{ g.unit ?? '' }}
                             </td>
-                            <td class="px-4 py-3 text-sm text-right text-gray-900">{{ money(g.estimated_value, g.currency) }}</td>
+                            <td class="px-4 py-3 text-sm text-right tabular-nums text-neutral-900">{{ money(g.estimated_value, g.currency) }}</td>
                             <td class="px-4 py-3"><Badge :color="g.status.color" :label="g.status.label" /></td>
                         </tr>
                         <tr v-if="gifts.data.length === 0">
-                            <td colspan="7" class="px-4 py-10 text-center text-sm text-gray-400">{{ t('inkind.empty') }}</td>
+                            <td colspan="7" class="px-4 py-10 text-center text-sm text-neutral-400">{{ t('inkind.empty') }}</td>
                         </tr>
                     </tbody>
                 </table>

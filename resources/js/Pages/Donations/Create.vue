@@ -41,7 +41,7 @@ const form = useForm({
 const availableProjects = computed(() =>
     props.options.projects.filter((p) => !form.campaign_id || !p.campaign_id || p.campaign_id === form.campaign_id));
 
-const selectClass = 'mt-1 block w-full rounded-md border-gray-300 focus:border-brand-500 focus:ring-brand-500 text-sm';
+const selectClass = 'mt-1 block w-full rounded-md border-neutral-300 focus:border-brand-500 focus:ring-brand-500 text-sm';
 
 const needsApproval = computed(() => Number(form.amount || 0) >= props.approvalThreshold);
 const thresholdLabel = computed(() => `${props.currency} ` + Number(props.approvalThreshold).toLocaleString());
@@ -52,7 +52,7 @@ const submit = () => form.post(route('donations.store'), { preserveScroll: true 
 <template>
     <AppLayout :title="t('donations.ledger.create_title')">
         <template #header>
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ t('donations.ledger.create_title') }}</h2>
+            <h2 class="font-semibold text-xl text-neutral-800 leading-tight">{{ t('donations.ledger.create_title') }}</h2>
         </template>
 
         <div class="py-8 max-w-3xl mx-auto sm:px-6 lg:px-8">
@@ -82,7 +82,7 @@ const submit = () => form.post(route('donations.store'), { preserveScroll: true 
                         <div>
                             <InputLabel :value="t('donations.ledger.fields.amount')" />
                             <div class="mt-1 flex">
-                                <span class="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 px-3 text-sm text-gray-500 bg-gray-50">{{ currency }}</span>
+                                <span class="inline-flex items-center rounded-l-md border border-r-0 border-neutral-300 px-3 text-sm text-neutral-500 bg-neutral-50">{{ currency }}</span>
                                 <TextInput v-model="form.amount" type="number" step="0.01" min="1" class="block w-full rounded-l-none" />
                             </div>
                             <InputError :message="form.errors.amount" class="mt-1" />
@@ -110,8 +110,8 @@ const submit = () => form.post(route('donations.store'), { preserveScroll: true 
                             <InputError :message="form.errors.paid_at" class="mt-1" />
                         </div>
                         <div class="flex items-end pb-2">
-                            <label class="inline-flex items-center gap-2 text-sm text-gray-700">
-                                <input v-model="form.is_restricted" type="checkbox" class="rounded border-gray-300 text-brand-600 focus:ring-brand-500" />
+                            <label class="inline-flex items-center gap-2 text-sm text-neutral-700">
+                                <input v-model="form.is_restricted" type="checkbox" class="rounded border-neutral-300 text-brand-600 focus:ring-brand-500" />
                                 {{ t('donations.ledger.fields.is_restricted') }}
                             </label>
                         </div>
@@ -143,7 +143,7 @@ const submit = () => form.post(route('donations.store'), { preserveScroll: true 
 
                     <div
                         v-if="needsApproval"
-                        class="mt-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+                        class="mt-4 rounded-lg border border-warning-500/40 bg-warning-50 px-4 py-3 text-sm text-warning-700"
                     >
                         {{ t('donations.ledger.approval.threshold_notice', { amount: thresholdLabel }) }}
                     </div>

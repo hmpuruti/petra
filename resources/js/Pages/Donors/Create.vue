@@ -51,7 +51,7 @@ const submit = (force = false) => {
 <template>
     <AppLayout :title="t('donors.create_title')">
         <template #header>
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ t('donors.create_title') }}</h2>
+            <h2 class="font-semibold text-xl text-neutral-800 leading-tight">{{ t('donors.create_title') }}</h2>
         </template>
 
         <div class="py-8 max-w-4xl mx-auto sm:px-6 lg:px-8">
@@ -64,14 +64,14 @@ const submit = (force = false) => {
             </PageHeader>
 
             <!-- Duplicate warning -->
-            <div v-if="duplicates.length" class="mt-6 rounded-xl border border-amber-300 bg-amber-50 p-4">
-                <p class="text-sm font-semibold text-amber-900">{{ t('donors.duplicates.warning') }}</p>
+            <div v-if="duplicates.length" class="mt-6 rounded-xl border border-warning-500/40 bg-warning-50 p-4">
+                <p class="text-sm font-semibold text-warning-700">{{ t('donors.duplicates.warning') }}</p>
                 <ul class="mt-2 space-y-1">
-                    <li v-for="d in duplicates" :key="d.donor.id" class="flex items-center gap-2 text-sm text-amber-900">
+                    <li v-for="d in duplicates" :key="d.donor.id" class="flex items-center gap-2 text-sm text-warning-700">
                         <Link :href="route('donors.show', d.donor.id)" class="font-medium underline">
                             {{ d.donor.name }} ({{ d.donor.donor_code }})
                         </Link>
-                        <span class="text-amber-700">· {{ d.reasons.join(', ') }}</span>
+                        <span class="text-warning-700">· {{ d.reasons.join(', ') }}</span>
                         <Badge color="amber" :label="`${d.confidence}%`" />
                     </li>
                 </ul>

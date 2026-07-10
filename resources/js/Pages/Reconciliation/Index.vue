@@ -72,21 +72,21 @@ const reject = (line) => router.post(route('reconciliation.reject', line.match.i
 const ignore = (line) => router.post(route('reconciliation.ignore', line.id), {}, { preserveScroll: true });
 const markAnonymous = (line) => router.post(route('reconciliation.anonymous', line.id), {}, { preserveScroll: true });
 
-const selectClass = 'mt-1 block w-full rounded-md border-gray-300 focus:border-brand-500 focus:ring-brand-500 text-sm';
+const selectClass = 'mt-1 block w-full rounded-md border-neutral-300 focus:border-brand-500 focus:ring-brand-500 text-sm';
 
 // Literal classes so Tailwind keeps them in the build.
 const statCards = [
-    ['unmatched', 'text-orange-700'],
+    ['unmatched', 'text-warning-700'],
     ['suggested', 'text-blue-700'],
-    ['proposed', 'text-amber-700'],
-    ['matched', 'text-emerald-700'],
+    ['proposed', 'text-warning-700'],
+    ['matched', 'text-success-700'],
 ];
 </script>
 
 <template>
     <AppLayout :title="t('reconciliation.title')">
         <template #header>
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ t('reconciliation.title') }}</h2>
+            <h2 class="font-semibold text-xl text-neutral-800 leading-tight">{{ t('reconciliation.title') }}</h2>
         </template>
 
         <div class="py-8 max-w-6xl mx-auto sm:px-6 lg:px-8">
@@ -101,7 +101,7 @@ const statCards = [
             <!-- Stats -->
             <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-4">
                 <Card v-for="[key, colorClass] in statCards" :key="key">
-                    <div class="text-xs text-gray-500">{{ t(`reconciliation.stats.${key}`) }}</div>
+                    <div class="text-xs text-neutral-500">{{ t(`reconciliation.stats.${key}`) }}</div>
                     <div class="mt-1 text-2xl font-semibold" :class="colorClass">{{ stats[key] }}</div>
                 </Card>
             </div>
@@ -109,7 +109,7 @@ const statCards = [
             <div class="mt-6 flex items-center justify-between">
                 <select
                     v-model="status"
-                    class="rounded-md border-gray-300 focus:border-brand-500 focus:ring-brand-500 text-sm"
+                    class="rounded-md border-neutral-300 focus:border-brand-500 focus:ring-brand-500 text-sm"
                     @change="apply"
                 >
                     <option value="">{{ t('common.labels.all') }} ({{ t('reconciliation.stats.unmatched') }} + {{ t('reconciliation.stats.suggested') }} + {{ t('reconciliation.stats.proposed') }})</option>
@@ -123,10 +123,10 @@ const statCards = [
                     <div class="flex flex-wrap items-start justify-between gap-3">
                         <div class="min-w-0">
                             <div class="flex items-center gap-2">
-                                <span class="text-lg font-semibold text-emerald-700">+{{ money(line.amount, line.currency) }}</span>
+                                <span class="text-lg font-semibold text-success-700">+{{ money(line.amount, line.currency) }}</span>
                                 <Badge :color="line.status.color" :label="line.status.label" />
                             </div>
-                            <div class="mt-1 text-xs text-gray-500">
+                            <div class="mt-1 text-xs text-neutral-500">
                                 {{ line.txn_date }} · <span class="font-mono">{{ line.bank_ref ?? '—' }}</span>
                                 · {{ t('reconciliation.line.from_import') }} {{ line.import }}
                             </div>
@@ -137,23 +137,23 @@ const statCards = [
                         </div>
                     </div>
 
-                    <p class="mt-2 text-sm text-gray-600 line-clamp-2">{{ line.narration }}</p>
+                    <p class="mt-2 text-sm text-neutral-600 line-clamp-2">{{ line.narration }}</p>
 
                     <!-- Suggestion / proposal -->
-                    <div v-if="line.match" class="mt-3 rounded-lg border border-gray-200 bg-gray-50 p-3">
+                    <div v-if="line.match" class="mt-3 rounded-lg border border-neutral-200 bg-neutral-50 p-3">
                         <div class="flex flex-wrap items-center gap-2 text-sm">
                             <Badge :color="line.match.type.color" :label="line.match.type.label" />
-                            <span class="font-medium text-gray-900">{{ line.match.confidence }}% {{ t('reconciliation.line.confidence') }}</span>
-                            <span v-if="line.match.target" class="text-gray-600">
+                            <span class="font-medium text-neutral-900">{{ line.match.confidence }}% {{ t('reconciliation.line.confidence') }}</span>
+                            <span v-if="line.match.target" class="text-neutral-600">
                                 → {{ t(`reconciliation.targets.${line.match.target.kind}`) }}:
                                 <span class="font-mono">{{ line.match.target.label }}</span>
                             </span>
                             <Badge :color="line.match.state.color" :label="line.match.state.label" />
                         </div>
-                        <ul class="mt-2 text-xs text-gray-500 list-disc list-inside space-y-0.5">
+                        <ul class="mt-2 text-xs text-neutral-500 list-disc list-inside space-y-0.5">
                             <li v-for="(reason, i) in line.match.reasons" :key="i">{{ reason }}</li>
                         </ul>
-                        <p v-if="line.match.state_name === 'Proposed' && line.match.proposed_by" class="mt-2 text-xs text-gray-500">
+                        <p v-if="line.match.state_name === 'Proposed' && line.match.proposed_by" class="mt-2 text-xs text-neutral-500">
                             {{ t('reconciliation.stats.proposed') }} · {{ line.match.proposed_by }}
                         </p>
                     </div>
@@ -175,7 +175,7 @@ const statCards = [
                             >
                                 {{ t('reconciliation.actions.approve') }}
                             </PrimaryButton>
-                            <span v-else class="text-xs text-amber-700">{{ t('reconciliation.errors.self_approve') }}</span>
+                            <span v-else class="text-xs text-warning-700">{{ t('reconciliation.errors.self_approve') }}</span>
                             <DangerButton @click="reject(line)">{{ t('reconciliation.actions.reject') }}</DangerButton>
                         </template>
 
@@ -236,7 +236,7 @@ const statCards = [
                     </div>
                 </Card>
 
-                <p v-if="lines.data.length === 0" class="py-10 text-center text-sm text-gray-400">
+                <p v-if="lines.data.length === 0" class="py-10 text-center text-sm text-neutral-400">
                     {{ t('reconciliation.empty') }}
                 </p>
             </div>

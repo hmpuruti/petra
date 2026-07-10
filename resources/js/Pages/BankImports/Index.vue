@@ -20,7 +20,7 @@ const { can } = usePermissions();
 <template>
     <AppLayout :title="t('bank.title')">
         <template #header>
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ t('bank.title') }}</h2>
+            <h2 class="font-semibold text-xl text-neutral-800 leading-tight">{{ t('bank.title') }}</h2>
         </template>
 
         <div class="py-8 max-w-6xl mx-auto sm:px-6 lg:px-8">
@@ -35,10 +35,10 @@ const { can } = usePermissions();
                 </template>
             </PageHeader>
 
-            <div class="mt-6 bg-white shadow-sm ring-1 ring-gray-900/5 rounded-xl overflow-hidden">
-                <table class="min-w-full divide-y divide-gray-200">
-                    <thead class="bg-gray-50">
-                        <tr class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <div class="mt-6 rounded-lg border border-neutral-200 bg-white shadow-card overflow-hidden">
+                <table class="min-w-full divide-y divide-neutral-200">
+                    <thead class="bg-neutral-50">
+                        <tr class="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
                             <th class="px-4 py-3">{{ t('bank.fields.filename') }}</th>
                             <th class="px-4 py-3">{{ t('bank.fields.period') }}</th>
                             <th class="px-4 py-3 text-right">{{ t('bank.fields.lines') }}</th>
@@ -47,29 +47,29 @@ const { can } = usePermissions();
                             <th class="px-4 py-3">{{ t('bank.fields.imported_by') }}</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-gray-100">
+                    <tbody class="divide-y divide-neutral-100">
                         <tr
                             v-for="i in imports.data"
                             :key="i.id"
-                            class="hover:bg-gray-50 cursor-pointer"
+                            class="hover:bg-neutral-50 cursor-pointer"
                             @click="router.visit(route('bank-imports.show', i.id))"
                         >
                             <td class="px-4 py-3">
-                                <div class="text-sm font-medium text-gray-900">{{ i.original_filename }}</div>
-                                <div class="text-xs text-gray-400">{{ i.bank }} · {{ i.created_at }}</div>
+                                <div class="text-sm font-medium text-neutral-900">{{ i.original_filename }}</div>
+                                <div class="text-xs text-neutral-400">{{ i.bank }} · {{ i.created_at }}</div>
                             </td>
-                            <td class="px-4 py-3 text-sm text-gray-600">
+                            <td class="px-4 py-3 text-sm text-neutral-600">
                                 {{ i.period_start ?? '—' }} → {{ i.period_end ?? '—' }}
                             </td>
-                            <td class="px-4 py-3 text-sm text-right text-gray-900">{{ i.lines_count }}</td>
-                            <td class="px-4 py-3 text-sm text-right" :class="i.duplicates_count > 0 ? 'text-red-700 font-medium' : 'text-gray-400'">
+                            <td class="px-4 py-3 text-sm text-right tabular-nums text-neutral-900">{{ i.lines_count }}</td>
+                            <td class="px-4 py-3 text-sm text-right tabular-nums" :class="i.duplicates_count > 0 ? 'text-danger-700 font-medium' : 'text-neutral-400'">
                                 {{ i.duplicates_count }}
                             </td>
                             <td class="px-4 py-3"><Badge :color="i.status.color" :label="i.status.label" /></td>
-                            <td class="px-4 py-3 text-sm text-gray-600">{{ i.imported_by ?? '—' }}</td>
+                            <td class="px-4 py-3 text-sm text-neutral-600">{{ i.imported_by ?? '—' }}</td>
                         </tr>
                         <tr v-if="imports.data.length === 0">
-                            <td colspan="6" class="px-4 py-10 text-center text-sm text-gray-400">{{ t('bank.empty') }}</td>
+                            <td colspan="6" class="px-4 py-10 text-center text-sm text-neutral-400">{{ t('bank.empty') }}</td>
                         </tr>
                     </tbody>
                 </table>

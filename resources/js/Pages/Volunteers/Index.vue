@@ -35,7 +35,7 @@ watch(search, debounce(apply, 350));
 <template>
     <AppLayout :title="t('volunteers.title')">
         <template #header>
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ t('volunteers.title') }}</h2>
+            <h2 class="font-semibold text-xl text-neutral-800 leading-tight">{{ t('volunteers.title') }}</h2>
         </template>
 
         <div class="py-8 max-w-6xl mx-auto sm:px-6 lg:px-8">
@@ -55,11 +55,11 @@ watch(search, debounce(apply, 350));
                     v-model="search"
                     type="search"
                     :placeholder="t('common.actions.search') + '…'"
-                    class="w-64 rounded-md border-gray-300 focus:border-brand-500 focus:ring-brand-500 text-sm"
+                    class="w-64 rounded-md border-neutral-300 focus:border-brand-500 focus:ring-brand-500 text-sm"
                 />
                 <select
                     v-model="status"
-                    class="rounded-md border-gray-300 focus:border-brand-500 focus:ring-brand-500 text-sm"
+                    class="rounded-md border-neutral-300 focus:border-brand-500 focus:ring-brand-500 text-sm"
                     @change="apply"
                 >
                     <option value="">{{ t('common.labels.status') }}</option>
@@ -67,10 +67,10 @@ watch(search, debounce(apply, 350));
                 </select>
             </div>
 
-            <div class="mt-4 bg-white shadow-sm ring-1 ring-gray-900/5 rounded-xl overflow-hidden">
-                <table class="min-w-full divide-y divide-gray-200">
-                    <thead class="bg-gray-50">
-                        <tr class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <div class="mt-4 rounded-lg border border-neutral-200 bg-white shadow-card overflow-hidden">
+                <table class="min-w-full divide-y divide-neutral-200">
+                    <thead class="bg-neutral-50">
+                        <tr class="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
                             <th class="px-4 py-3">{{ t('volunteers.fields.code') }}</th>
                             <th class="px-4 py-3">{{ t('volunteers.fields.name') }}</th>
                             <th class="px-4 py-3">{{ t('volunteers.fields.skills') }}</th>
@@ -78,29 +78,29 @@ watch(search, debounce(apply, 350));
                             <th class="px-4 py-3 text-right">{{ t('volunteers.fields.total_hours') }}</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-gray-100">
+                    <tbody class="divide-y divide-neutral-100">
                         <tr
                             v-for="v in volunteers.data"
                             :key="v.id"
-                            class="hover:bg-gray-50 cursor-pointer"
+                            class="hover:bg-neutral-50 cursor-pointer"
                             @click="router.visit(route('volunteers.show', v.id))"
                         >
-                            <td class="px-4 py-3 text-sm font-mono text-gray-500">{{ v.code }}</td>
+                            <td class="px-4 py-3 text-sm font-mono text-neutral-500">{{ v.code }}</td>
                             <td class="px-4 py-3">
-                                <div class="text-sm font-medium text-gray-900">{{ v.name }}</div>
-                                <div class="text-xs text-gray-400">{{ v.phone ?? '—' }}</div>
+                                <div class="text-sm font-medium text-neutral-900">{{ v.name }}</div>
+                                <div class="text-xs text-neutral-400">{{ v.phone ?? '—' }}</div>
                             </td>
-                            <td class="px-4 py-3 text-sm text-gray-600">{{ v.skills ?? '—' }}</td>
+                            <td class="px-4 py-3 text-sm text-neutral-600">{{ v.skills ?? '—' }}</td>
                             <td class="px-4 py-3">
                                 <div class="flex items-center gap-1.5">
                                     <Badge :color="v.status.color" :label="v.status.label" />
                                     <Badge v-if="v.is_donor" color="violet" :label="t('volunteers.fields.linked_donor')" />
                                 </div>
                             </td>
-                            <td class="px-4 py-3 text-sm text-right text-gray-900">{{ Number(v.hours).toLocaleString() }}</td>
+                            <td class="px-4 py-3 text-sm text-right tabular-nums text-neutral-900">{{ Number(v.hours).toLocaleString() }}</td>
                         </tr>
                         <tr v-if="volunteers.data.length === 0">
-                            <td colspan="5" class="px-4 py-10 text-center text-sm text-gray-400">{{ t('volunteers.empty') }}</td>
+                            <td colspan="5" class="px-4 py-10 text-center text-sm text-neutral-400">{{ t('volunteers.empty') }}</td>
                         </tr>
                     </tbody>
                 </table>

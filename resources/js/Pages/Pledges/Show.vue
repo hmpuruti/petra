@@ -39,7 +39,7 @@ const submitWriteOff = () => {
 <template>
     <AppLayout :title="pledge.pledge_ref">
         <template #header>
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ pledge.pledge_ref }}</h2>
+            <h2 class="font-semibold text-xl text-neutral-800 leading-tight">{{ pledge.pledge_ref }}</h2>
         </template>
 
         <div class="py-8 max-w-6xl mx-auto sm:px-6 lg:px-8">
@@ -68,12 +68,12 @@ const submitWriteOff = () => {
             </div>
 
             <!-- Write-off reason -->
-            <div v-if="showWriteOff" class="mt-4 rounded-xl border border-red-200 bg-red-50 p-4">
-                <InputLabel :value="t('pledges.actions.write_off_reason')" class="text-red-900" />
+            <div v-if="showWriteOff" class="mt-4 rounded-xl border border-danger-500/30 bg-danger-50 p-4">
+                <InputLabel :value="t('pledges.actions.write_off_reason')" class="text-danger-700" />
                 <textarea
                     v-model="writeOffForm.reason"
                     rows="2"
-                    class="mt-1 block w-full rounded-md border-red-300 focus:border-red-500 focus:ring-red-500 text-sm"
+                    class="mt-1 block w-full rounded-md border-danger-500/40 focus:border-danger-500 focus:ring-danger-500 text-sm"
                 ></textarea>
                 <div class="mt-3 flex gap-2">
                     <DangerButton :disabled="writeOffForm.processing" @click="submitWriteOff">
@@ -86,16 +86,16 @@ const submitWriteOff = () => {
             <!-- Money summary -->
             <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <Card>
-                    <div class="text-xs text-gray-500">{{ t('pledges.fields.amount') }}</div>
-                    <div class="mt-1 text-2xl font-semibold text-gray-900">{{ money(pledge.amount) }}</div>
+                    <div class="text-xs text-neutral-500">{{ t('pledges.fields.amount') }}</div>
+                    <div class="mt-1 text-2xl font-semibold text-neutral-900">{{ money(pledge.amount) }}</div>
                 </Card>
                 <Card>
-                    <div class="text-xs text-gray-500">{{ t('pledges.fields.amount_paid') }}</div>
-                    <div class="mt-1 text-2xl font-semibold text-emerald-700">{{ money(pledge.amount_paid) }}</div>
+                    <div class="text-xs text-neutral-500">{{ t('pledges.fields.amount_paid') }}</div>
+                    <div class="mt-1 text-2xl font-semibold text-success-700">{{ money(pledge.amount_paid) }}</div>
                 </Card>
                 <Card>
-                    <div class="text-xs text-gray-500">{{ t('pledges.fields.balance') }}</div>
-                    <div class="mt-1 text-2xl font-semibold" :class="Number(pledge.balance) > 0 ? 'text-amber-700' : 'text-gray-900'">
+                    <div class="text-xs text-neutral-500">{{ t('pledges.fields.balance') }}</div>
+                    <div class="mt-1 text-2xl font-semibold" :class="Number(pledge.balance) > 0 ? 'text-warning-700' : 'text-neutral-900'">
                         {{ money(pledge.balance) }}
                     </div>
                 </Card>
@@ -105,23 +105,23 @@ const submitWriteOff = () => {
                 <div class="lg:col-span-2 space-y-6">
                     <!-- Schedule -->
                     <Card :title="t('pledges.schedule.title')">
-                        <p v-if="pledge.schedules.length === 0" class="text-sm text-gray-400">{{ t('pledges.schedule.empty') }}</p>
-                        <table v-else class="min-w-full divide-y divide-gray-200">
+                        <p v-if="pledge.schedules.length === 0" class="text-sm text-neutral-400">{{ t('pledges.schedule.empty') }}</p>
+                        <table v-else class="min-w-full divide-y divide-neutral-200">
                             <thead>
-                                <tr class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <tr class="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
                                     <th class="py-2 pr-4">{{ t('pledges.schedule.installment_no') }}</th>
                                     <th class="py-2 pr-4">{{ t('pledges.schedule.due_date') }}</th>
-                                    <th class="py-2 pr-4 text-right">{{ t('pledges.schedule.amount') }}</th>
-                                    <th class="py-2 pr-4 text-right">{{ t('pledges.schedule.amount_paid') }}</th>
+                                    <th class="py-2 pr-4 text-right tabular-nums">{{ t('pledges.schedule.amount') }}</th>
+                                    <th class="py-2 pr-4 text-right tabular-nums">{{ t('pledges.schedule.amount_paid') }}</th>
                                     <th class="py-2">{{ t('common.labels.status') }}</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-gray-100">
+                            <tbody class="divide-y divide-neutral-100">
                                 <tr v-for="s in pledge.schedules" :key="s.id" class="text-sm">
-                                    <td class="py-2 pr-4 text-gray-500">{{ s.installment_no }}</td>
-                                    <td class="py-2 pr-4 text-gray-900">{{ s.due_date }}</td>
-                                    <td class="py-2 pr-4 text-right text-gray-900">{{ money(s.amount) }}</td>
-                                    <td class="py-2 pr-4 text-right text-gray-600">{{ money(s.amount_paid) }}</td>
+                                    <td class="py-2 pr-4 text-neutral-500">{{ s.installment_no }}</td>
+                                    <td class="py-2 pr-4 text-neutral-900">{{ s.due_date }}</td>
+                                    <td class="py-2 pr-4 text-right tabular-nums text-neutral-900">{{ money(s.amount) }}</td>
+                                    <td class="py-2 pr-4 text-right tabular-nums text-neutral-600">{{ money(s.amount_paid) }}</td>
                                     <td class="py-2"><Badge :color="s.status.color" :label="s.status.label" /></td>
                                 </tr>
                             </tbody>
@@ -130,29 +130,29 @@ const submitWriteOff = () => {
 
                     <!-- Payments -->
                     <Card :title="t('donations.ledger.title')">
-                        <p v-if="pledge.donations.length === 0" class="text-sm text-gray-400">{{ t('donations.ledger.empty') }}</p>
-                        <table v-else class="min-w-full divide-y divide-gray-200">
+                        <p v-if="pledge.donations.length === 0" class="text-sm text-neutral-400">{{ t('donations.ledger.empty') }}</p>
+                        <table v-else class="min-w-full divide-y divide-neutral-200">
                             <thead>
-                                <tr class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <tr class="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
                                     <th class="py-2 pr-4">{{ t('donations.ledger.fields.donation_code') }}</th>
-                                    <th class="py-2 pr-4 text-right">{{ t('donations.ledger.fields.amount') }}</th>
+                                    <th class="py-2 pr-4 text-right tabular-nums">{{ t('donations.ledger.fields.amount') }}</th>
                                     <th class="py-2 pr-4">{{ t('donations.ledger.fields.channel') }}</th>
                                     <th class="py-2 pr-4">{{ t('common.labels.status') }}</th>
                                     <th class="py-2">{{ t('donations.ledger.fields.paid_at') }}</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-gray-100">
+                            <tbody class="divide-y divide-neutral-100">
                                 <tr
                                     v-for="d in pledge.donations"
                                     :key="d.id"
-                                    class="text-sm hover:bg-gray-50 cursor-pointer"
+                                    class="text-sm hover:bg-neutral-50 cursor-pointer"
                                     @click="router.visit(route('donations.show', d.id))"
                                 >
-                                    <td class="py-2 pr-4 font-mono text-gray-500">{{ d.donation_code }}</td>
-                                    <td class="py-2 pr-4 text-right text-gray-900">{{ money(d.amount) }}</td>
+                                    <td class="py-2 pr-4 font-mono text-neutral-500">{{ d.donation_code }}</td>
+                                    <td class="py-2 pr-4 text-right tabular-nums text-neutral-900">{{ money(d.amount) }}</td>
                                     <td class="py-2 pr-4"><Badge :color="d.channel.color" :label="d.channel.label" /></td>
                                     <td class="py-2 pr-4"><Badge :color="d.status.color" :label="d.status.label" /></td>
-                                    <td class="py-2 text-gray-600">{{ d.paid_at ?? '—' }}</td>
+                                    <td class="py-2 text-neutral-600">{{ d.paid_at ?? '—' }}</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -164,7 +164,7 @@ const submitWriteOff = () => {
                     <Card :title="t('common.labels.details')">
                         <dl class="space-y-3 text-sm">
                             <div class="flex justify-between">
-                                <dt class="text-gray-500">{{ t('pledges.fields.donor') }}</dt>
+                                <dt class="text-neutral-500">{{ t('pledges.fields.donor') }}</dt>
                                 <dd>
                                     <Link :href="route('donors.show', pledge.donor_id)" class="text-brand-700 underline">
                                         {{ pledge.donor }}
@@ -172,29 +172,29 @@ const submitWriteOff = () => {
                                 </dd>
                             </div>
                             <div class="flex justify-between">
-                                <dt class="text-gray-500">{{ t('pledges.fields.pledged_date') }}</dt>
-                                <dd class="text-gray-900">{{ pledge.pledged_date }}</dd>
+                                <dt class="text-neutral-500">{{ t('pledges.fields.pledged_date') }}</dt>
+                                <dd class="text-neutral-900">{{ pledge.pledged_date }}</dd>
                             </div>
                             <div class="flex justify-between">
-                                <dt class="text-gray-500">{{ t('pledges.fields.expected_date') }}</dt>
-                                <dd class="text-gray-900">{{ pledge.expected_date ?? '—' }}</dd>
+                                <dt class="text-neutral-500">{{ t('pledges.fields.expected_date') }}</dt>
+                                <dd class="text-neutral-900">{{ pledge.expected_date ?? '—' }}</dd>
                             </div>
                             <div class="flex justify-between">
-                                <dt class="text-gray-500">{{ t('pledges.fields.assigned_to') }}</dt>
-                                <dd class="text-gray-900">{{ pledge.assigned_to_name ?? '—' }}</dd>
+                                <dt class="text-neutral-500">{{ t('pledges.fields.assigned_to') }}</dt>
+                                <dd class="text-neutral-900">{{ pledge.assigned_to_name ?? '—' }}</dd>
                             </div>
                             <div class="flex justify-between">
-                                <dt class="text-gray-500">{{ t('pledges.fields.reminder_pref') }}</dt>
-                                <dd class="text-gray-900">{{ pledge.reminder_pref ?? '—' }}</dd>
+                                <dt class="text-neutral-500">{{ t('pledges.fields.reminder_pref') }}</dt>
+                                <dd class="text-neutral-900">{{ pledge.reminder_pref ?? '—' }}</dd>
                             </div>
                             <div class="flex justify-between">
-                                <dt class="text-gray-500">{{ t('common.labels.created_by') }}</dt>
-                                <dd class="text-gray-900">{{ pledge.created_by ?? '—' }}</dd>
+                                <dt class="text-neutral-500">{{ t('common.labels.created_by') }}</dt>
+                                <dd class="text-neutral-900">{{ pledge.created_by ?? '—' }}</dd>
                             </div>
                         </dl>
-                        <div v-if="pledge.notes" class="mt-4 border-t border-gray-100 pt-3 text-sm">
-                            <dt class="text-gray-500">{{ t('pledges.fields.notes') }}</dt>
-                            <dd class="text-gray-900 whitespace-pre-line">{{ pledge.notes }}</dd>
+                        <div v-if="pledge.notes" class="mt-4 border-t border-neutral-100 pt-3 text-sm">
+                            <dt class="text-neutral-500">{{ t('pledges.fields.notes') }}</dt>
+                            <dd class="text-neutral-900 whitespace-pre-line">{{ pledge.notes }}</dd>
                         </div>
                     </Card>
                 </div>

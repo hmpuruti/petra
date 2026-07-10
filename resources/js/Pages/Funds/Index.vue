@@ -20,7 +20,7 @@ const props = defineProps({
 const { t } = useI18n();
 const { can } = usePermissions();
 
-const selectClass = 'mt-1 block w-full rounded-md border-gray-300 focus:border-brand-500 focus:ring-brand-500 text-sm';
+const selectClass = 'mt-1 block w-full rounded-md border-neutral-300 focus:border-brand-500 focus:ring-brand-500 text-sm';
 
 const editing = ref(null); // null = closed, 0 = creating, id = editing
 const form = useForm({
@@ -57,7 +57,7 @@ const submit = () => {
 <template>
     <AppLayout :title="t('funds.title')">
         <template #header>
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ t('funds.title') }}</h2>
+            <h2 class="font-semibold text-xl text-neutral-800 leading-tight">{{ t('funds.title') }}</h2>
         </template>
 
         <div class="py-8 max-w-4xl mx-auto sm:px-6 lg:px-8">
@@ -73,8 +73,8 @@ const submit = () => {
             </PageHeader>
 
             <!-- Inline create/edit form -->
-            <div v-if="editing !== null" class="mt-6 bg-white shadow-sm ring-1 ring-gray-900/5 rounded-xl p-5">
-                <h3 class="text-sm font-semibold text-gray-900 mb-4">
+            <div v-if="editing !== null" class="mt-6 rounded-lg border border-neutral-200 bg-white shadow-card p-5">
+                <h3 class="text-sm font-semibold text-neutral-900 mb-4">
                     {{ editing === 0 ? t('funds.create_title') : t('funds.edit_title') }}
                 </h3>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -100,8 +100,8 @@ const submit = () => {
                         <TextInput v-model="form.description" type="text" class="mt-1 block w-full" />
                     </div>
                     <div class="flex items-end pb-2">
-                        <label class="inline-flex items-center gap-2 text-sm text-gray-700">
-                            <input v-model="form.is_active" type="checkbox" class="rounded border-gray-300 text-brand-600 focus:ring-brand-500" />
+                        <label class="inline-flex items-center gap-2 text-sm text-neutral-700">
+                            <input v-model="form.is_active" type="checkbox" class="rounded border-neutral-300 text-brand-600 focus:ring-brand-500" />
                             {{ t('funds.fields.is_active') }}
                         </label>
                     </div>
@@ -112,10 +112,10 @@ const submit = () => {
                 </div>
             </div>
 
-            <div class="mt-4 bg-white shadow-sm ring-1 ring-gray-900/5 rounded-xl overflow-hidden">
-                <table class="min-w-full divide-y divide-gray-200">
-                    <thead class="bg-gray-50">
-                        <tr class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <div class="mt-4 rounded-lg border border-neutral-200 bg-white shadow-card overflow-hidden">
+                <table class="min-w-full divide-y divide-neutral-200">
+                    <thead class="bg-neutral-50">
+                        <tr class="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
                             <th class="px-4 py-3">{{ t('funds.fields.code') }}</th>
                             <th class="px-4 py-3">{{ t('funds.fields.name') }}</th>
                             <th class="px-4 py-3">{{ t('funds.fields.type') }}</th>
@@ -124,15 +124,15 @@ const submit = () => {
                             <th v-if="can('manage_campaigns')" class="px-4 py-3"></th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-gray-100">
+                    <tbody class="divide-y divide-neutral-100">
                         <tr v-for="f in funds" :key="f.id" class="text-sm">
-                            <td class="px-4 py-3 font-mono text-gray-500">{{ f.code }}</td>
+                            <td class="px-4 py-3 font-mono text-neutral-500">{{ f.code }}</td>
                             <td class="px-4 py-3">
-                                <div class="font-medium text-gray-900">{{ f.name }}</div>
-                                <div v-if="f.description" class="text-xs text-gray-400">{{ f.description }}</div>
+                                <div class="font-medium text-neutral-900">{{ f.name }}</div>
+                                <div v-if="f.description" class="text-xs text-neutral-400">{{ f.description }}</div>
                             </td>
                             <td class="px-4 py-3"><Badge :color="f.type.color" :label="f.type.label" /></td>
-                            <td class="px-4 py-3 text-right text-gray-600">{{ f.campaigns_count }}</td>
+                            <td class="px-4 py-3 text-right text-neutral-600">{{ f.campaigns_count }}</td>
                             <td class="px-4 py-3">
                                 <Badge :color="f.is_active ? 'emerald' : 'gray'" :label="f.is_active ? t('common.labels.yes') : t('common.labels.no')" />
                             </td>
@@ -143,7 +143,7 @@ const submit = () => {
                             </td>
                         </tr>
                         <tr v-if="funds.length === 0">
-                            <td colspan="6" class="px-4 py-10 text-center text-sm text-gray-400">{{ t('funds.empty') }}</td>
+                            <td colspan="6" class="px-4 py-10 text-center text-sm text-neutral-400">{{ t('funds.empty') }}</td>
                         </tr>
                     </tbody>
                 </table>

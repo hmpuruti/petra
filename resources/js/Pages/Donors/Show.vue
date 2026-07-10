@@ -37,7 +37,7 @@ const consent = [
 <template>
     <AppLayout :title="donor.name">
         <template #header>
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ donor.name }}</h2>
+            <h2 class="font-semibold text-xl text-neutral-800 leading-tight">{{ donor.name }}</h2>
         </template>
 
         <div class="py-8 max-w-6xl mx-auto sm:px-6 lg:px-8">
@@ -63,10 +63,10 @@ const consent = [
 
             <!-- Giving summary -->
             <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-4">
-                <Card><div class="text-xs text-gray-500">{{ t('donors.fields.lifetime_value') }}</div><div class="mt-1 text-xl font-semibold text-gray-900">{{ money(donor.lifetime_value) }}</div></Card>
-                <Card><div class="text-xs text-gray-500">{{ t('donors.fields.total_received') }}</div><div class="mt-1 text-xl font-semibold text-gray-900">{{ money(donor.total_received) }}</div></Card>
-                <Card><div class="text-xs text-gray-500">{{ t('donors.fields.total_pledged') }}</div><div class="mt-1 text-xl font-semibold text-gray-900">{{ money(donor.total_pledged) }}</div></Card>
-                <Card><div class="text-xs text-gray-500">{{ t('donors.fields.last_donation_at') }}</div><div class="mt-1 text-xl font-semibold text-gray-900">{{ donor.last_donation_at ?? '—' }}</div></Card>
+                <Card><div class="text-xs text-neutral-500">{{ t('donors.fields.lifetime_value') }}</div><div class="mt-1 text-xl font-semibold text-neutral-900">{{ money(donor.lifetime_value) }}</div></Card>
+                <Card><div class="text-xs text-neutral-500">{{ t('donors.fields.total_received') }}</div><div class="mt-1 text-xl font-semibold text-neutral-900">{{ money(donor.total_received) }}</div></Card>
+                <Card><div class="text-xs text-neutral-500">{{ t('donors.fields.total_pledged') }}</div><div class="mt-1 text-xl font-semibold text-neutral-900">{{ money(donor.total_pledged) }}</div></Card>
+                <Card><div class="text-xs text-neutral-500">{{ t('donors.fields.last_donation_at') }}</div><div class="mt-1 text-xl font-semibold text-neutral-900">{{ donor.last_donation_at ?? '—' }}</div></Card>
             </div>
 
             <div class="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -74,27 +74,27 @@ const consent = [
                 <div class="lg:col-span-2 space-y-6">
                     <Card :title="t('donors.sections.identity')">
                         <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-sm">
-                            <div v-if="donor.org_name"><dt class="text-gray-500">{{ t('donors.fields.org_name') }}</dt><dd class="text-gray-900">{{ donor.org_name }}</dd></div>
-                            <div><dt class="text-gray-500">{{ t('donors.fields.primary_phone') }}</dt><dd class="text-gray-900">{{ donor.primary_phone || '—' }}</dd></div>
-                            <div><dt class="text-gray-500">{{ t('donors.fields.email') }}</dt><dd class="text-gray-900">{{ donor.email || '—' }}</dd></div>
-                            <div><dt class="text-gray-500">{{ t('donors.fields.address') }}</dt><dd class="text-gray-900">{{ donor.address || '—' }}</dd></div>
-                            <div><dt class="text-gray-500">{{ t('donors.fields.country') }}</dt><dd class="text-gray-900">{{ donor.country || '—' }}</dd></div>
-                            <div><dt class="text-gray-500">{{ t('donors.fields.language') }}</dt><dd class="text-gray-900">{{ donor.language.label }}</dd></div>
-                            <div><dt class="text-gray-500">{{ t('donors.fields.relationship_owner') }}</dt><dd class="text-gray-900">{{ donor.owner || '—' }}</dd></div>
+                            <div v-if="donor.org_name"><dt class="text-neutral-500">{{ t('donors.fields.org_name') }}</dt><dd class="text-neutral-900">{{ donor.org_name }}</dd></div>
+                            <div><dt class="text-neutral-500">{{ t('donors.fields.primary_phone') }}</dt><dd class="text-neutral-900">{{ donor.primary_phone || '—' }}</dd></div>
+                            <div><dt class="text-neutral-500">{{ t('donors.fields.email') }}</dt><dd class="text-neutral-900">{{ donor.email || '—' }}</dd></div>
+                            <div><dt class="text-neutral-500">{{ t('donors.fields.address') }}</dt><dd class="text-neutral-900">{{ donor.address || '—' }}</dd></div>
+                            <div><dt class="text-neutral-500">{{ t('donors.fields.country') }}</dt><dd class="text-neutral-900">{{ donor.country || '—' }}</dd></div>
+                            <div><dt class="text-neutral-500">{{ t('donors.fields.language') }}</dt><dd class="text-neutral-900">{{ donor.language.label }}</dd></div>
+                            <div><dt class="text-neutral-500">{{ t('donors.fields.relationship_owner') }}</dt><dd class="text-neutral-900">{{ donor.owner || '—' }}</dd></div>
                         </dl>
-                        <div v-if="donor.notes" class="mt-4 border-t border-gray-100 pt-3">
-                            <dt class="text-gray-500 text-sm">{{ t('donors.fields.notes') }}</dt>
-                            <dd class="text-gray-900 text-sm whitespace-pre-line">{{ donor.notes }}</dd>
+                        <div v-if="donor.notes" class="mt-4 border-t border-neutral-100 pt-3">
+                            <dt class="text-neutral-500 text-sm">{{ t('donors.fields.notes') }}</dt>
+                            <dd class="text-neutral-900 text-sm whitespace-pre-line">{{ donor.notes }}</dd>
                         </div>
                     </Card>
 
                     <Card :title="t('donors.sections.contacts')">
-                        <p v-if="donor.contacts.length === 0" class="text-sm text-gray-400">{{ t('donors.contacts.empty') }}</p>
-                        <ul class="divide-y divide-gray-100">
+                        <p v-if="donor.contacts.length === 0" class="text-sm text-neutral-400">{{ t('donors.contacts.empty') }}</p>
+                        <ul class="divide-y divide-neutral-100">
                             <li v-for="c in donor.contacts" :key="c.id" class="py-2 flex items-center justify-between text-sm">
                                 <div>
-                                    <span class="text-gray-900">{{ c.value }}</span>
-                                    <span v-if="c.label" class="text-gray-400"> · {{ c.label }}</span>
+                                    <span class="text-neutral-900">{{ c.value }}</span>
+                                    <span v-if="c.label" class="text-neutral-400"> · {{ c.label }}</span>
                                 </div>
                                 <div class="flex items-center gap-2">
                                     <Badge :color="c.type.color || 'slate'" :label="c.type.label" />
@@ -110,16 +110,16 @@ const consent = [
                     <Card :title="t('donors.consent.title')">
                         <ul class="space-y-2 text-sm">
                             <li v-for="[field, key] in consent" :key="field" class="flex items-center justify-between">
-                                <span class="text-gray-600">{{ t(key) }}</span>
+                                <span class="text-neutral-600">{{ t(key) }}</span>
                                 <Badge :color="donor[field] ? 'emerald' : 'gray'" :label="donor[field] ? t('common.labels.yes') : t('common.labels.no')" />
                             </li>
                         </ul>
                     </Card>
 
                     <Card :title="t('donors.sections.documents')">
-                        <p v-if="donor.documents.length === 0" class="text-sm text-gray-400">{{ t('common.labels.none') }}</p>
-                        <ul class="divide-y divide-gray-100">
-                            <li v-for="doc in donor.documents" :key="doc.id" class="py-2 text-sm text-gray-700">{{ doc.name }}</li>
+                        <p v-if="donor.documents.length === 0" class="text-sm text-neutral-400">{{ t('common.labels.none') }}</p>
+                        <ul class="divide-y divide-neutral-100">
+                            <li v-for="doc in donor.documents" :key="doc.id" class="py-2 text-sm text-neutral-700">{{ doc.name }}</li>
                         </ul>
                     </Card>
                 </div>

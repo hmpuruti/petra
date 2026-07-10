@@ -10,12 +10,12 @@ defineProps({
 });
 
 const { t } = useI18n();
-const selectClass = 'mt-1 block w-full rounded-md border-gray-300 focus:border-brand-500 focus:ring-brand-500 text-sm';
+const selectClass = 'mt-1 block w-full rounded-md border-neutral-300 focus:border-brand-500 focus:ring-brand-500 text-sm';
 </script>
 
 <template>
-    <div class="bg-white shadow-sm ring-1 ring-gray-900/5 rounded-xl p-5">
-        <h3 class="text-sm font-semibold text-gray-900 mb-4">{{ t('volunteers.singular') }}</h3>
+    <div class="rounded-lg border border-neutral-200 bg-white shadow-card p-5">
+        <h3 class="text-sm font-semibold text-neutral-900 mb-4">{{ t('volunteers.singular') }}</h3>
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
                 <InputLabel :value="t('volunteers.fields.name')" />
@@ -51,8 +51,8 @@ const selectClass = 'mt-1 block w-full rounded-md border-gray-300 focus:border-b
                 </select>
             </div>
             <div class="flex items-end pb-2">
-                <label class="inline-flex items-center gap-2 text-sm text-gray-700">
-                    <input v-model="form.background_checked" type="checkbox" class="rounded border-gray-300 text-brand-600 focus:ring-brand-500" />
+                <label class="inline-flex items-center gap-2 text-sm text-neutral-700">
+                    <input v-model="form.background_checked" type="checkbox" class="rounded border-neutral-300 text-brand-600 focus:ring-brand-500" />
                     {{ t('volunteers.fields.background_checked') }}
                 </label>
             </div>

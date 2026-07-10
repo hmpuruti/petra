@@ -32,14 +32,14 @@ const form = useForm({
     consent: false,
 });
 
-const selectClass = 'mt-1 block w-full rounded-md border-gray-300 focus:border-brand-500 focus:ring-brand-500 text-sm';
+const selectClass = 'mt-1 block w-full rounded-md border-neutral-300 focus:border-brand-500 focus:ring-brand-500 text-sm';
 const submit = () => form.post(route('donation-forms.store'));
 </script>
 
 <template>
     <AppLayout :title="t('donations.form.create_title')">
         <template #header>
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ t('donations.form.create_title') }}</h2>
+            <h2 class="font-semibold text-xl text-neutral-800 leading-tight">{{ t('donations.form.create_title') }}</h2>
         </template>
 
         <div class="py-8 max-w-3xl mx-auto sm:px-6 lg:px-8">
@@ -75,7 +75,7 @@ const submit = () => form.post(route('donation-forms.store'));
                         <div>
                             <InputLabel :value="t('donations.fields.amount')" />
                             <div class="mt-1 flex">
-                                <span class="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 px-3 text-sm text-gray-500 bg-gray-50">{{ form.currency }}</span>
+                                <span class="inline-flex items-center rounded-l-md border border-r-0 border-neutral-300 px-3 text-sm text-neutral-500 bg-neutral-50">{{ form.currency }}</span>
                                 <TextInput v-model="form.amount" type="number" step="0.01" min="1" class="block w-full rounded-l-none" />
                             </div>
                             <InputError :message="form.errors.amount" class="mt-1" />
@@ -111,8 +111,8 @@ const submit = () => form.post(route('donation-forms.store'));
                             <TextInput v-model="form.dedication" type="text" class="mt-1 block w-full" :placeholder="t('donations.fields.dedication_placeholder')" />
                         </div>
                     </div>
-                    <label class="mt-4 inline-flex items-center gap-2 text-sm text-gray-700">
-                        <input v-model="form.consent" type="checkbox" class="rounded border-gray-300 text-brand-600 focus:ring-brand-500" />
+                    <label class="mt-4 inline-flex items-center gap-2 text-sm text-neutral-700">
+                        <input v-model="form.consent" type="checkbox" class="rounded border-neutral-300 text-brand-600 focus:ring-brand-500" />
                         {{ t('donations.fields.consent') }}
                     </label>
                 </Card>

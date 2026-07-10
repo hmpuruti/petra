@@ -13,7 +13,7 @@ const props = defineProps({
 
 const { t } = useI18n();
 
-const selectClass = 'mt-1 block w-full rounded-md border-gray-300 focus:border-brand-500 focus:ring-brand-500 text-sm';
+const selectClass = 'mt-1 block w-full rounded-md border-neutral-300 focus:border-brand-500 focus:ring-brand-500 text-sm';
 
 const SCHEDULED_TYPES = ['Installment', 'Monthly', 'Annual'];
 const isScheduled = computed(() => {
@@ -29,8 +29,8 @@ defineExpose({ isScheduled });
 
 <template>
     <div class="space-y-6">
-        <div class="bg-white shadow-sm ring-1 ring-gray-900/5 rounded-xl p-5">
-            <h3 class="text-sm font-semibold text-gray-900 mb-4">{{ t('pledges.singular') }}</h3>
+        <div class="rounded-lg border border-neutral-200 bg-white shadow-card p-5">
+            <h3 class="text-sm font-semibold text-neutral-900 mb-4">{{ t('pledges.singular') }}</h3>
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div class="sm:col-span-2">
                     <InputLabel :value="t('pledges.fields.donor')" />
@@ -59,7 +59,7 @@ defineExpose({ isScheduled });
                 <div>
                     <InputLabel :value="t('pledges.fields.amount')" />
                     <div class="mt-1 flex">
-                        <span class="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 px-3 text-sm text-gray-500 bg-gray-50">TZS</span>
+                        <span class="inline-flex items-center rounded-l-md border border-r-0 border-neutral-300 px-3 text-sm text-neutral-500 bg-neutral-50">TZS</span>
                         <TextInput v-model="form.amount" type="number" step="0.01" min="1" class="block w-full rounded-l-none" />
                     </div>
                     <InputError :message="form.errors.amount" class="mt-1" />
@@ -116,9 +116,9 @@ defineExpose({ isScheduled });
         </div>
 
         <!-- Installment schedule (creation only, scheduled types) -->
-        <div v-if="creating && isScheduled" class="bg-white shadow-sm ring-1 ring-gray-900/5 rounded-xl p-5">
-            <h3 class="text-sm font-semibold text-gray-900 mb-1">{{ t('pledges.schedule.title') }}</h3>
-            <p class="text-xs text-gray-500 mb-4">{{ t('pledges.schedule.generate_help') }}</p>
+        <div v-if="creating && isScheduled" class="rounded-lg border border-neutral-200 bg-white shadow-card p-5">
+            <h3 class="text-sm font-semibold text-neutral-900 mb-1">{{ t('pledges.schedule.title') }}</h3>
+            <p class="text-xs text-neutral-500 mb-4">{{ t('pledges.schedule.generate_help') }}</p>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                     <InputLabel :value="t('pledges.schedule.installments')" />

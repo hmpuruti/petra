@@ -53,13 +53,13 @@ const submitDispose = () => {
     });
 };
 
-const selectClass = 'mt-1 block w-full rounded-md border-gray-300 focus:border-brand-500 focus:ring-brand-500 text-sm';
+const selectClass = 'mt-1 block w-full rounded-md border-neutral-300 focus:border-brand-500 focus:ring-brand-500 text-sm';
 </script>
 
 <template>
     <AppLayout :title="gift.code">
         <template #header>
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ gift.item_name }}</h2>
+            <h2 class="font-semibold text-xl text-neutral-800 leading-tight">{{ gift.item_name }}</h2>
         </template>
 
         <div class="py-8 max-w-4xl mx-auto sm:px-6 lg:px-8">
@@ -82,9 +82,9 @@ const selectClass = 'mt-1 block w-full rounded-md border-gray-300 focus:border-b
             </div>
 
             <!-- Valuation maker-checker -->
-            <div v-if="statusName === 'Received'" class="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4">
-                <p class="text-sm font-semibold text-amber-900">{{ t('inkind.valuation.pending_notice') }}</p>
-                <p v-if="isOwnEntry" class="mt-1 text-sm text-amber-800">{{ t('inkind.valuation.own_entry_notice') }}</p>
+            <div v-if="statusName === 'Received'" class="mt-4 rounded-xl border border-warning-500/40 bg-warning-50 p-4">
+                <p class="text-sm font-semibold text-warning-700">{{ t('inkind.valuation.pending_notice') }}</p>
+                <p v-if="isOwnEntry" class="mt-1 text-sm text-warning-700">{{ t('inkind.valuation.own_entry_notice') }}</p>
                 <div v-else-if="can('approve_donations')" class="mt-3">
                     <PrimaryButton @click="approveValue">{{ t('inkind.valuation.approve') }}</PrimaryButton>
                 </div>
@@ -121,15 +121,15 @@ const selectClass = 'mt-1 block w-full rounded-md border-gray-300 focus:border-b
             </div>
 
             <!-- Dispose panel -->
-            <div v-if="showDispose" class="mt-4 rounded-xl border border-red-200 bg-red-50 p-4">
-                <InputLabel :value="t('inkind.actions.disposal_note')" class="text-red-900" />
+            <div v-if="showDispose" class="mt-4 rounded-xl border border-danger-500/30 bg-danger-50 p-4">
+                <InputLabel :value="t('inkind.actions.disposal_note')" class="text-danger-700" />
                 <textarea
                     v-model="disposeForm.note"
                     rows="2"
-                    class="mt-1 block w-full rounded-md border-red-300 focus:border-red-500 focus:ring-red-500 text-sm"
+                    class="mt-1 block w-full rounded-md border-danger-500/40 focus:border-danger-500 focus:ring-danger-500 text-sm"
                     :placeholder="t('inkind.actions.disposal_placeholder')"
                 ></textarea>
-                <p v-if="disposeForm.errors.note" class="mt-1 text-sm text-red-600">{{ disposeForm.errors.note }}</p>
+                <p v-if="disposeForm.errors.note" class="mt-1 text-sm text-danger-600">{{ disposeForm.errors.note }}</p>
                 <div class="mt-3 flex gap-2">
                     <DangerButton :disabled="disposeForm.processing" @click="submitDispose">
                         {{ t('inkind.actions.dispose') }}
@@ -139,27 +139,27 @@ const selectClass = 'mt-1 block w-full rounded-md border-gray-300 focus:border-b
             </div>
 
             <!-- Disposed banner -->
-            <div v-if="statusName === 'Disposed'" class="mt-4 rounded-xl border border-gray-300 bg-gray-100 p-4 text-sm text-gray-700">
+            <div v-if="statusName === 'Disposed'" class="mt-4 rounded-xl border border-neutral-300 bg-neutral-100 p-4 text-sm text-neutral-700">
                 <span class="font-semibold">{{ t('inkind.disposal.disposed_at') }}:</span> {{ gift.disposed_at }}
                 <span v-if="gift.disposal_note" class="block mt-1 italic">"{{ gift.disposal_note }}"</span>
             </div>
 
             <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <Card>
-                    <div class="text-xs text-gray-500">{{ t('inkind.fields.estimated_value') }}</div>
-                    <div class="mt-1 text-2xl font-semibold text-gray-900">{{ money(gift.estimated_value) }}</div>
-                    <div v-if="gift.value_approved_by" class="mt-1 text-xs text-emerald-700">
+                    <div class="text-xs text-neutral-500">{{ t('inkind.fields.estimated_value') }}</div>
+                    <div class="mt-1 text-2xl font-semibold text-neutral-900">{{ money(gift.estimated_value) }}</div>
+                    <div v-if="gift.value_approved_by" class="mt-1 text-xs text-success-700">
                         {{ t('inkind.valuation.approved_by') }} {{ gift.value_approved_by }}
                     </div>
                 </Card>
                 <Card>
-                    <div class="text-xs text-gray-500">{{ t('inkind.fields.quantity') }}</div>
-                    <div class="mt-1 text-2xl font-semibold text-gray-900">
-                        {{ Number(gift.quantity).toLocaleString() }} <span class="text-base text-gray-500">{{ gift.unit }}</span>
+                    <div class="text-xs text-neutral-500">{{ t('inkind.fields.quantity') }}</div>
+                    <div class="mt-1 text-2xl font-semibold text-neutral-900">
+                        {{ Number(gift.quantity).toLocaleString() }} <span class="text-base text-neutral-500">{{ gift.unit }}</span>
                     </div>
                 </Card>
                 <Card>
-                    <div class="text-xs text-gray-500">{{ t('inkind.fields.ledger_entry') }}</div>
+                    <div class="text-xs text-neutral-500">{{ t('inkind.fields.ledger_entry') }}</div>
                     <div class="mt-1">
                         <Link
                             v-if="gift.donation_id"
@@ -168,7 +168,7 @@ const selectClass = 'mt-1 block w-full rounded-md border-gray-300 focus:border-b
                         >
                             {{ gift.donation_code }}
                         </Link>
-                        <span v-else class="text-lg text-gray-400">—</span>
+                        <span v-else class="text-lg text-neutral-400">—</span>
                     </div>
                 </Card>
             </div>
@@ -176,7 +176,7 @@ const selectClass = 'mt-1 block w-full rounded-md border-gray-300 focus:border-b
             <Card class="mt-6" :title="t('common.labels.details')">
                 <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-sm">
                     <div v-if="gift.donor">
-                        <dt class="text-gray-500">{{ t('inkind.fields.donor') }}</dt>
+                        <dt class="text-neutral-500">{{ t('inkind.fields.donor') }}</dt>
                         <dd>
                             <Link :href="route('donors.show', gift.donor_id)" class="text-brand-700 underline">
                                 {{ gift.donor }} ({{ gift.donor_code }})
@@ -184,36 +184,36 @@ const selectClass = 'mt-1 block w-full rounded-md border-gray-300 focus:border-b
                         </dd>
                     </div>
                     <div>
-                        <dt class="text-gray-500">{{ t('inkind.fields.date_promised') }}</dt>
-                        <dd class="text-gray-900">{{ gift.date_promised ?? '—' }}</dd>
+                        <dt class="text-neutral-500">{{ t('inkind.fields.date_promised') }}</dt>
+                        <dd class="text-neutral-900">{{ gift.date_promised ?? '—' }}</dd>
                     </div>
                     <div>
-                        <dt class="text-gray-500">{{ t('inkind.fields.date_received') }}</dt>
-                        <dd class="text-gray-900">{{ gift.date_received ?? '—' }}</dd>
+                        <dt class="text-neutral-500">{{ t('inkind.fields.date_received') }}</dt>
+                        <dd class="text-neutral-900">{{ gift.date_received ?? '—' }}</dd>
                     </div>
                     <div>
-                        <dt class="text-gray-500">{{ t('inkind.fields.storage_location') }}</dt>
-                        <dd class="text-gray-900">{{ gift.storage_location ?? '—' }}</dd>
+                        <dt class="text-neutral-500">{{ t('inkind.fields.storage_location') }}</dt>
+                        <dd class="text-neutral-900">{{ gift.storage_location ?? '—' }}</dd>
                     </div>
                     <div v-if="gift.campaign">
-                        <dt class="text-gray-500">{{ t('inkind.fields.campaign') }}</dt>
-                        <dd class="text-gray-900">{{ gift.campaign }}</dd>
+                        <dt class="text-neutral-500">{{ t('inkind.fields.campaign') }}</dt>
+                        <dd class="text-neutral-900">{{ gift.campaign }}</dd>
                     </div>
                     <div v-if="gift.project">
-                        <dt class="text-gray-500">{{ t('inkind.fields.project') }}</dt>
-                        <dd class="text-gray-900">{{ gift.project }}</dd>
+                        <dt class="text-neutral-500">{{ t('inkind.fields.project') }}</dt>
+                        <dd class="text-neutral-900">{{ gift.project }}</dd>
                     </div>
                     <div>
-                        <dt class="text-gray-500">{{ t('common.labels.created_by') }}</dt>
-                        <dd class="text-gray-900">{{ gift.created_by ?? '—' }}</dd>
+                        <dt class="text-neutral-500">{{ t('common.labels.created_by') }}</dt>
+                        <dd class="text-neutral-900">{{ gift.created_by ?? '—' }}</dd>
                     </div>
                     <div v-if="gift.description" class="sm:col-span-2">
-                        <dt class="text-gray-500">{{ t('inkind.fields.description') }}</dt>
-                        <dd class="text-gray-900 whitespace-pre-line">{{ gift.description }}</dd>
+                        <dt class="text-neutral-500">{{ t('inkind.fields.description') }}</dt>
+                        <dd class="text-neutral-900 whitespace-pre-line">{{ gift.description }}</dd>
                     </div>
                     <div v-if="gift.notes" class="sm:col-span-2">
-                        <dt class="text-gray-500">{{ t('inkind.fields.notes') }}</dt>
-                        <dd class="text-gray-900 whitespace-pre-line">{{ gift.notes }}</dd>
+                        <dt class="text-neutral-500">{{ t('inkind.fields.notes') }}</dt>
+                        <dd class="text-neutral-900 whitespace-pre-line">{{ gift.notes }}</dd>
                     </div>
                 </dl>
             </Card>

@@ -32,7 +32,7 @@ const totalsMatch = (a, b) => a !== null && b !== null && Math.abs(Number(a) - N
 <template>
     <AppLayout :title="props.import.original_filename">
         <template #header>
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ props.import.original_filename }}</h2>
+            <h2 class="font-semibold text-xl text-neutral-800 leading-tight">{{ props.import.original_filename }}</h2>
         </template>
 
         <div class="py-8 max-w-7xl mx-auto sm:px-6 lg:px-8">
@@ -45,7 +45,7 @@ const totalsMatch = (a, b) => a !== null && b !== null && Math.abs(Number(a) - N
 
             <div class="mt-3 flex items-center gap-2">
                 <Badge :color="props.import.status.color" :label="props.import.status.label" />
-                <span class="text-sm text-gray-500">
+                <span class="text-sm text-neutral-500">
                     {{ props.import.period_start }} → {{ props.import.period_end }}
                 </span>
             </div>
@@ -54,13 +54,13 @@ const totalsMatch = (a, b) => a !== null && b !== null && Math.abs(Number(a) - N
             <div
                 class="mt-4 rounded-xl border p-4"
                 :class="props.import.validation_issues.length
-                    ? 'border-amber-300 bg-amber-50'
-                    : 'border-emerald-200 bg-emerald-50'"
+                    ? 'border-warning-500/40 bg-warning-50'
+                    : 'border-success-500/30 bg-success-50'"
             >
-                <p class="text-sm font-semibold" :class="props.import.validation_issues.length ? 'text-amber-900' : 'text-emerald-900'">
+                <p class="text-sm font-semibold" :class="props.import.validation_issues.length ? 'text-warning-700' : 'text-success-700'">
                     {{ props.import.validation_issues.length ? t('bank.validation.issues_title') : t('bank.validation.passed') }}
                 </p>
-                <ul v-if="props.import.validation_issues.length" class="mt-2 space-y-1 text-sm text-amber-900 list-disc list-inside">
+                <ul v-if="props.import.validation_issues.length" class="mt-2 space-y-1 text-sm text-warning-700 list-disc list-inside">
                     <li v-for="(issue, i) in props.import.validation_issues" :key="i">{{ issue }}</li>
                 </ul>
             </div>
@@ -68,39 +68,39 @@ const totalsMatch = (a, b) => a !== null && b !== null && Math.abs(Number(a) - N
             <!-- Header figures -->
             <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-4">
                 <Card>
-                    <div class="text-xs text-gray-500">{{ t('bank.fields.opening_balance') }}</div>
-                    <div class="mt-1 text-lg font-semibold text-gray-900">{{ money(props.import.opening_balance) }}</div>
+                    <div class="text-xs text-neutral-500">{{ t('bank.fields.opening_balance') }}</div>
+                    <div class="mt-1 text-lg font-semibold text-neutral-900">{{ money(props.import.opening_balance) }}</div>
                 </Card>
                 <Card>
-                    <div class="text-xs text-gray-500">{{ t('bank.fields.closing_balance') }}</div>
-                    <div class="mt-1 text-lg font-semibold text-gray-900">{{ money(props.import.closing_balance) }}</div>
+                    <div class="text-xs text-neutral-500">{{ t('bank.fields.closing_balance') }}</div>
+                    <div class="mt-1 text-lg font-semibold text-neutral-900">{{ money(props.import.closing_balance) }}</div>
                 </Card>
                 <Card>
-                    <div class="text-xs text-gray-500">
+                    <div class="text-xs text-neutral-500">
                         {{ t('bank.fields.total_debit') }}
-                        <span :class="totalsMatch(props.import.total_debit, props.import.computed_total_debit) ? 'text-emerald-600' : 'text-red-600'">●</span>
+                        <span :class="totalsMatch(props.import.total_debit, props.import.computed_total_debit) ? 'text-success-600' : 'text-danger-600'">●</span>
                     </div>
-                    <div class="mt-1 text-lg font-semibold text-red-700">{{ money(props.import.total_debit) }}</div>
-                    <div class="text-xs text-gray-400">{{ t('bank.fields.computed') }}: {{ money(props.import.computed_total_debit) }}</div>
+                    <div class="mt-1 text-lg font-semibold text-danger-700">{{ money(props.import.total_debit) }}</div>
+                    <div class="text-xs text-neutral-400">{{ t('bank.fields.computed') }}: {{ money(props.import.computed_total_debit) }}</div>
                 </Card>
                 <Card>
-                    <div class="text-xs text-gray-500">
+                    <div class="text-xs text-neutral-500">
                         {{ t('bank.fields.total_credit') }}
-                        <span :class="totalsMatch(props.import.total_credit, props.import.computed_total_credit) ? 'text-emerald-600' : 'text-red-600'">●</span>
+                        <span :class="totalsMatch(props.import.total_credit, props.import.computed_total_credit) ? 'text-success-600' : 'text-danger-600'">●</span>
                     </div>
-                    <div class="mt-1 text-lg font-semibold text-emerald-700">{{ money(props.import.total_credit) }}</div>
-                    <div class="text-xs text-gray-400">{{ t('bank.fields.computed') }}: {{ money(props.import.computed_total_credit) }}</div>
+                    <div class="mt-1 text-lg font-semibold text-success-700">{{ money(props.import.total_credit) }}</div>
+                    <div class="text-xs text-neutral-400">{{ t('bank.fields.computed') }}: {{ money(props.import.computed_total_credit) }}</div>
                 </Card>
             </div>
 
             <!-- Lines -->
             <div class="mt-6 flex items-center justify-between">
-                <h3 class="text-sm font-semibold text-gray-900">
+                <h3 class="text-sm font-semibold text-neutral-900">
                     {{ t('bank.lines.title') }} ({{ props.import.lines_count }})
                 </h3>
                 <select
                     v-model="status"
-                    class="rounded-md border-gray-300 focus:border-brand-500 focus:ring-brand-500 text-sm"
+                    class="rounded-md border-neutral-300 focus:border-brand-500 focus:ring-brand-500 text-sm"
                     @change="apply"
                 >
                     <option value="">{{ t('common.labels.status') }}</option>
@@ -108,10 +108,10 @@ const totalsMatch = (a, b) => a !== null && b !== null && Math.abs(Number(a) - N
                 </select>
             </div>
 
-            <div class="mt-3 bg-white shadow-sm ring-1 ring-gray-900/5 rounded-xl overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-200">
-                    <thead class="bg-gray-50">
-                        <tr class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <div class="mt-3 rounded-lg border border-neutral-200 bg-white shadow-card overflow-x-auto">
+                <table class="min-w-full divide-y divide-neutral-200">
+                    <thead class="bg-neutral-50">
+                        <tr class="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
                             <th class="px-3 py-3">{{ t('bank.lines.row') }}</th>
                             <th class="px-3 py-3">{{ t('bank.lines.date') }}</th>
                             <th class="px-3 py-3">{{ t('bank.lines.reference') }}</th>
@@ -120,12 +120,12 @@ const totalsMatch = (a, b) => a !== null && b !== null && Math.abs(Number(a) - N
                             <th class="px-3 py-3">{{ t('common.labels.status') }}</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-gray-100">
+                    <tbody class="divide-y divide-neutral-100">
                         <tr v-for="l in lines.data" :key="l.id" class="text-sm align-top">
-                            <td class="px-3 py-2 text-gray-400">{{ l.row_no }}</td>
-                            <td class="px-3 py-2 whitespace-nowrap text-gray-600">{{ l.txn_date }}</td>
-                            <td class="px-3 py-2 font-mono text-xs text-gray-500 break-all max-w-[10rem]">{{ l.bank_ref ?? '—' }}</td>
-                            <td class="px-3 py-2 text-gray-700 max-w-md">
+                            <td class="px-3 py-2 text-neutral-400">{{ l.row_no }}</td>
+                            <td class="px-3 py-2 whitespace-nowrap text-neutral-600">{{ l.txn_date }}</td>
+                            <td class="px-3 py-2 font-mono text-xs text-neutral-500 break-all max-w-[10rem]">{{ l.bank_ref ?? '—' }}</td>
+                            <td class="px-3 py-2 text-neutral-700 max-w-md">
                                 <span class="line-clamp-2">{{ l.narration }}</span>
                                 <span v-if="l.extracted_reference" class="mt-1 inline-block">
                                     <Badge color="emerald" :label="l.extracted_reference" />
@@ -134,18 +134,18 @@ const totalsMatch = (a, b) => a !== null && b !== null && Math.abs(Number(a) - N
                                     <Badge color="blue" :label="`…${l.extracted_phone}`" />
                                 </span>
                             </td>
-                            <td class="px-3 py-2 text-right whitespace-nowrap" :class="l.direction.name === 'Credit' ? 'text-emerald-700' : 'text-red-700'">
+                            <td class="px-3 py-2 text-right whitespace-nowrap" :class="l.direction.name === 'Credit' ? 'text-success-700' : 'text-danger-700'">
                                 {{ l.direction.name === 'Credit' ? '+' : '−' }}{{ Number(l.amount).toLocaleString() }}
                             </td>
                             <td class="px-3 py-2">
                                 <Badge :color="l.status.color" :label="l.status.label" />
-                                <div v-if="l.match" class="mt-1 text-xs text-gray-400">
+                                <div v-if="l.match" class="mt-1 text-xs text-neutral-400">
                                     {{ l.match.type.label }} · {{ l.match.confidence }}%
                                 </div>
                             </td>
                         </tr>
                         <tr v-if="lines.data.length === 0">
-                            <td colspan="6" class="px-4 py-10 text-center text-sm text-gray-400">{{ t('common.pagination.no_results') }}</td>
+                            <td colspan="6" class="px-4 py-10 text-center text-sm text-neutral-400">{{ t('common.pagination.no_results') }}</td>
                         </tr>
                     </tbody>
                 </table>

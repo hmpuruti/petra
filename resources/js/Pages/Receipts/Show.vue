@@ -38,7 +38,7 @@ const submitVoid = () => {
 <template>
     <AppLayout :title="receipt.receipt_no">
         <template #header>
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ receipt.receipt_no }}</h2>
+            <h2 class="font-semibold text-xl text-neutral-800 leading-tight">{{ receipt.receipt_no }}</h2>
         </template>
 
         <div class="py-8 max-w-3xl mx-auto sm:px-6 lg:px-8">
@@ -54,15 +54,15 @@ const submitVoid = () => {
                 </PageHeader>
 
                 <!-- Void panel -->
-                <div v-if="showVoid" class="mt-4 rounded-xl border border-red-200 bg-red-50 p-4">
-                    <p class="text-sm text-red-900 mb-2">{{ t('receipts.void.help') }}</p>
-                    <InputLabel :value="t('receipts.actions.void_reason')" class="text-red-900" />
+                <div v-if="showVoid" class="mt-4 rounded-xl border border-danger-500/30 bg-danger-50 p-4">
+                    <p class="text-sm text-danger-700 mb-2">{{ t('receipts.void.help') }}</p>
+                    <InputLabel :value="t('receipts.actions.void_reason')" class="text-danger-700" />
                     <textarea
                         v-model="voidForm.reason"
                         rows="2"
-                        class="mt-1 block w-full rounded-md border-red-300 focus:border-red-500 focus:ring-red-500 text-sm"
+                        class="mt-1 block w-full rounded-md border-danger-500/40 focus:border-danger-500 focus:ring-danger-500 text-sm"
                     ></textarea>
-                    <p v-if="voidForm.errors.reason" class="mt-1 text-sm text-red-600">{{ voidForm.errors.reason }}</p>
+                    <p v-if="voidForm.errors.reason" class="mt-1 text-sm text-danger-600">{{ voidForm.errors.reason }}</p>
                     <div class="mt-3 flex gap-2">
                         <DangerButton :disabled="voidForm.processing" @click="submitVoid">
                             {{ t('receipts.actions.void') }}
@@ -73,7 +73,7 @@ const submitVoid = () => {
             </div>
 
             <!-- Printable receipt -->
-            <div class="mt-6 relative bg-white shadow-sm ring-1 ring-gray-900/5 rounded-xl p-8 print:shadow-none print:ring-0 print:mt-0">
+            <div class="mt-6 relative rounded-lg border border-neutral-200 bg-white shadow-card p-8 print:shadow-none print:ring-0 print:mt-0">
                 <!-- VOIDED stamp -->
                 <div
                     v-if="isVoided"
@@ -85,18 +85,18 @@ const submitVoid = () => {
                 </div>
 
                 <!-- Header -->
-                <div class="text-center border-b border-gray-200 pb-6">
+                <div class="text-center border-b border-neutral-200 pb-6">
                     <div class="text-2xl font-bold text-brand-700">{{ org.name }}</div>
-                    <div class="text-sm text-gray-500">{{ org.tagline }}</div>
-                    <div class="text-xs text-gray-400 mt-1">{{ org.contact }}</div>
+                    <div class="text-sm text-neutral-500">{{ org.tagline }}</div>
+                    <div class="text-xs text-neutral-400 mt-1">{{ org.contact }}</div>
                 </div>
 
                 <div class="mt-6 flex items-start justify-between">
                     <div>
-                        <div class="text-xs uppercase tracking-wide text-gray-400">{{ t('receipts.print.receipt_title') }}</div>
-                        <div class="mt-1 text-xl font-bold font-mono text-gray-900">{{ receipt.receipt_no }}</div>
+                        <div class="text-xs uppercase tracking-wide text-neutral-400">{{ t('receipts.print.receipt_title') }}</div>
+                        <div class="mt-1 text-xl font-bold font-mono text-neutral-900">{{ receipt.receipt_no }}</div>
                     </div>
-                    <div class="text-right text-sm text-gray-600">
+                    <div class="text-right text-sm text-neutral-600">
                         <div>{{ receipt.issued_at }}</div>
                         <Badge :color="receipt.status.color" :label="receipt.status.label" class="print:hidden" />
                     </div>
@@ -104,41 +104,41 @@ const submitVoid = () => {
 
                 <dl class="mt-6 space-y-4 text-sm">
                     <div>
-                        <dt class="text-gray-500">{{ t('receipts.print.received_from') }}</dt>
-                        <dd class="mt-0.5 text-lg font-semibold text-gray-900">{{ receipt.donor_display_name }}</dd>
+                        <dt class="text-neutral-500">{{ t('receipts.print.received_from') }}</dt>
+                        <dd class="mt-0.5 text-lg font-semibold text-neutral-900">{{ receipt.donor_display_name }}</dd>
                     </div>
                     <div class="grid grid-cols-2 gap-4">
                         <div>
-                            <dt class="text-gray-500">{{ t('receipts.print.amount_words_label') }}</dt>
+                            <dt class="text-neutral-500">{{ t('receipts.print.amount_words_label') }}</dt>
                             <dd class="mt-0.5 text-2xl font-bold text-brand-700">{{ money(receipt.amount) }}</dd>
                         </div>
                         <div v-if="receipt.channel">
-                            <dt class="text-gray-500">{{ t('receipts.fields.channel') }}</dt>
-                            <dd class="mt-0.5 font-medium text-gray-900">{{ receipt.channel.label }}</dd>
+                            <dt class="text-neutral-500">{{ t('receipts.fields.channel') }}</dt>
+                            <dd class="mt-0.5 font-medium text-neutral-900">{{ receipt.channel.label }}</dd>
                         </div>
                     </div>
                     <div class="grid grid-cols-2 gap-4">
                         <div v-if="receipt.reference">
-                            <dt class="text-gray-500">{{ t('receipts.fields.reference') }}</dt>
-                            <dd class="mt-0.5 font-mono text-gray-900">{{ receipt.reference }}</dd>
+                            <dt class="text-neutral-500">{{ t('receipts.fields.reference') }}</dt>
+                            <dd class="mt-0.5 font-mono text-neutral-900">{{ receipt.reference }}</dd>
                         </div>
                         <div v-if="receipt.paid_at">
-                            <dt class="text-gray-500">{{ t('donations.ledger.fields.paid_at') }}</dt>
-                            <dd class="mt-0.5 text-gray-900">{{ receipt.paid_at }}</dd>
+                            <dt class="text-neutral-500">{{ t('donations.ledger.fields.paid_at') }}</dt>
+                            <dd class="mt-0.5 text-neutral-900">{{ receipt.paid_at }}</dd>
                         </div>
                     </div>
                     <div>
-                        <dt class="text-gray-500">{{ t('receipts.print.towards') }}</dt>
-                        <dd class="mt-0.5 text-gray-900">
+                        <dt class="text-neutral-500">{{ t('receipts.print.towards') }}</dt>
+                        <dd class="mt-0.5 text-neutral-900">
                             {{ receipt.campaign ?? t('receipts.print.general_purpose') }}
-                            <span v-if="receipt.fund" class="text-gray-500">· {{ receipt.fund }}</span>
+                            <span v-if="receipt.fund" class="text-neutral-500">· {{ receipt.fund }}</span>
                         </dd>
                     </div>
                 </dl>
 
-                <p class="mt-8 text-sm text-gray-600 italic">{{ t('receipts.print.thank_you') }}</p>
+                <p class="mt-8 text-sm text-neutral-600 italic">{{ t('receipts.print.thank_you') }}</p>
 
-                <div class="mt-8 pt-4 border-t border-gray-200 flex justify-between text-xs text-gray-500">
+                <div class="mt-8 pt-4 border-t border-neutral-200 flex justify-between text-xs text-neutral-500">
                     <span>{{ t('receipts.print.issued_by') }}: {{ receipt.issued_by }}</span>
                     <span>{{ receipt.issued_at_full }}</span>
                 </div>
@@ -146,18 +146,18 @@ const submitVoid = () => {
 
             <!-- Voided info / send history (screen only) -->
             <div class="print:hidden">
-                <div v-if="isVoided" class="mt-4 rounded-xl border border-gray-300 bg-gray-100 p-4 text-sm text-gray-700">
+                <div v-if="isVoided" class="mt-4 rounded-xl border border-neutral-300 bg-neutral-100 p-4 text-sm text-neutral-700">
                     <span class="font-semibold">{{ t('receipts.void.voided_by') }}:</span>
                     {{ receipt.voided_by }} · {{ receipt.voided_at }}
                     <span v-if="receipt.void_reason" class="block mt-1 italic">"{{ receipt.void_reason }}"</span>
                 </div>
 
                 <Card class="mt-6" :title="t('receipts.send_history.title')">
-                    <p v-if="receipt.sent_log.length === 0" class="text-sm text-gray-400">{{ t('receipts.send_history.empty') }}</p>
-                    <ul v-else class="divide-y divide-gray-100 text-sm">
+                    <p v-if="receipt.sent_log.length === 0" class="text-sm text-neutral-400">{{ t('receipts.send_history.empty') }}</p>
+                    <ul v-else class="divide-y divide-neutral-100 text-sm">
                         <li v-for="(s, i) in receipt.sent_log" :key="i" class="py-2 flex justify-between">
-                            <span class="text-gray-900 capitalize">{{ s.channel }}</span>
-                            <span class="text-gray-500">{{ s.by }} · {{ s.at }}</span>
+                            <span class="text-neutral-900 capitalize">{{ s.channel }}</span>
+                            <span class="text-neutral-500">{{ s.by }} · {{ s.at }}</span>
                         </li>
                     </ul>
                 </Card>

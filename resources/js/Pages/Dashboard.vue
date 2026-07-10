@@ -45,7 +45,7 @@ const opsCards = computed(() => [
 
 const chartOptions = computed(() => ({
     chart: { toolbar: { show: false }, fontFamily: 'inherit' },
-    colors: ['#059669'],
+    colors: ['#346a53'],
     plotOptions: { bar: { borderRadius: 3, columnWidth: '55%' } },
     dataLabels: { enabled: false },
     xaxis: { categories: props.trend.categories, labels: { style: { colors: '#6b7280' } } },
@@ -65,16 +65,16 @@ const chartSeries = computed(() => [{ name: 'TZS', data: props.trend.totals }]);
 <template>
     <AppLayout title="Dashboard">
         <template #header>
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ t('common.nav.dashboard') }}</h2>
+            <h2 class="font-semibold text-xl text-neutral-800 leading-tight">{{ t('common.nav.dashboard') }}</h2>
         </template>
 
         <div class="py-8 max-w-7xl mx-auto sm:px-6 lg:px-8">
             <div class="sm:flex sm:items-center sm:justify-between">
                 <div>
-                    <h1 class="text-2xl font-semibold text-gray-900">
+                    <h1 class="text-2xl font-semibold text-neutral-900">
                         {{ t('reports.dashboard.welcome', { name: user?.name }) }}
                     </h1>
-                    <p v-if="role" class="mt-1 text-sm text-gray-500">{{ role.label }}</p>
+                    <p v-if="role" class="mt-1 text-sm text-neutral-500">{{ role.label }}</p>
                 </div>
                 <Link v-if="can('view_reports')" :href="route('reports.index')">
                     <SecondaryButton>{{ t('reports.dashboard.go_reports') }}</SecondaryButton>
@@ -84,8 +84,8 @@ const chartSeries = computed(() => [{ name: 'TZS', data: props.trend.totals }]);
             <!-- Money headline -->
             <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <Card v-for="c in moneyCards" :key="c.key">
-                    <div class="text-xs text-gray-500">{{ t(`reports.dashboard.${c.key}`) }}</div>
-                    <div class="mt-1 text-2xl font-semibold text-gray-900">{{ c.value }}</div>
+                    <div class="text-xs text-neutral-500">{{ t(`reports.dashboard.${c.key}`) }}</div>
+                    <div class="mt-1 text-2xl font-semibold text-neutral-900">{{ c.value }}</div>
                 </Card>
             </div>
 
@@ -98,7 +98,7 @@ const chartSeries = computed(() => [{ name: 'TZS', data: props.trend.totals }]);
 
                     <!-- Top campaigns -->
                     <Card class="mt-6" :title="t('reports.dashboard.top_campaigns')">
-                        <p v-if="topCampaigns.length === 0" class="text-sm text-gray-400">{{ t('campaigns.empty') }}</p>
+                        <p v-if="topCampaigns.length === 0" class="text-sm text-neutral-400">{{ t('campaigns.empty') }}</p>
                         <ul v-else class="space-y-4">
                             <li
                                 v-for="c in topCampaigns"
@@ -107,8 +107,8 @@ const chartSeries = computed(() => [{ name: 'TZS', data: props.trend.totals }]);
                                 @click="router.visit(route('campaigns.show', c.id))"
                             >
                                 <div class="flex justify-between text-sm mb-1">
-                                    <span class="font-medium text-gray-900">{{ c.title }}</span>
-                                    <span class="text-gray-500">{{ money(c.total_received) }} / {{ money(c.target_amount) }}</span>
+                                    <span class="font-medium text-neutral-900">{{ c.title }}</span>
+                                    <span class="text-neutral-500">{{ money(c.total_received) }} / {{ money(c.target_amount) }}</span>
                                 </div>
                                 <ProgressBar :percent="c.progress" />
                             </li>
@@ -119,19 +119,19 @@ const chartSeries = computed(() => [{ name: 'TZS', data: props.trend.totals }]);
                 <!-- Side panels -->
                 <div class="space-y-6">
                     <Card :title="t('reports.dashboard.pledges_due_soon')">
-                        <p v-if="pledgesDueSoon.length === 0" class="text-sm text-gray-400">{{ t('reports.dashboard.none_due') }}</p>
-                        <ul v-else class="divide-y divide-gray-100 text-sm">
+                        <p v-if="pledgesDueSoon.length === 0" class="text-sm text-neutral-400">{{ t('reports.dashboard.none_due') }}</p>
+                        <ul v-else class="divide-y divide-neutral-100 text-sm">
                             <li
                                 v-for="p in pledgesDueSoon"
                                 :key="p.id"
-                                class="py-2 flex justify-between hover:bg-gray-50 cursor-pointer -mx-2 px-2 rounded"
+                                class="py-2 flex justify-between hover:bg-neutral-50 cursor-pointer -mx-2 px-2 rounded"
                                 @click="router.visit(route('pledges.show', p.id))"
                             >
                                 <div>
-                                    <div class="font-medium text-gray-900">{{ p.donor }}</div>
-                                    <div class="text-xs text-gray-400">{{ p.expected_date }}</div>
+                                    <div class="font-medium text-neutral-900">{{ p.donor }}</div>
+                                    <div class="text-xs text-neutral-400">{{ p.expected_date }}</div>
                                 </div>
-                                <span class="text-amber-700 font-medium">{{ money(p.balance) }}</span>
+                                <span class="text-warning-700 font-medium">{{ money(p.balance) }}</span>
                             </li>
                         </ul>
                     </Card>
@@ -139,8 +139,8 @@ const chartSeries = computed(() => [{ name: 'TZS', data: props.trend.totals }]);
                     <Card>
                         <dl class="grid grid-cols-2 gap-4">
                             <div v-for="c in opsCards" :key="c.key">
-                                <dt class="text-xs text-gray-500">{{ t(`reports.dashboard.${c.key}`) }}</dt>
-                                <dd class="mt-0.5 text-lg font-semibold text-gray-900">{{ c.value }}</dd>
+                                <dt class="text-xs text-neutral-500">{{ t(`reports.dashboard.${c.key}`) }}</dt>
+                                <dd class="mt-0.5 text-lg font-semibold text-neutral-900">{{ c.value }}</dd>
                             </div>
                         </dl>
                     </Card>

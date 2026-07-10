@@ -32,7 +32,7 @@ const exportCsv = (report) => {
 
 const chartOptions = computed(() => ({
     chart: { toolbar: { show: false }, fontFamily: 'inherit' },
-    colors: ['#059669'],
+    colors: ['#346a53'],
     plotOptions: { bar: { borderRadius: 3, columnWidth: '55%' } },
     dataLabels: { enabled: false },
     xaxis: { categories: props.trend.categories, labels: { style: { colors: '#6b7280' } } },
@@ -55,17 +55,17 @@ const groupSections = computed(() => [
 ]);
 
 const agingBuckets = computed(() => [
-    { label: t('pledges.aging.bucket_0_30'), value: props.aging.buckets.b0_30, cls: 'text-emerald-700' },
-    { label: t('pledges.aging.bucket_31_60'), value: props.aging.buckets.b31_60, cls: 'text-amber-700' },
-    { label: t('pledges.aging.bucket_61_90'), value: props.aging.buckets.b61_90, cls: 'text-orange-700' },
-    { label: t('pledges.aging.bucket_90_plus'), value: props.aging.buckets.b90_plus, cls: 'text-red-700' },
+    { label: t('pledges.aging.bucket_0_30'), value: props.aging.buckets.b0_30, cls: 'text-success-700' },
+    { label: t('pledges.aging.bucket_31_60'), value: props.aging.buckets.b31_60, cls: 'text-warning-700' },
+    { label: t('pledges.aging.bucket_61_90'), value: props.aging.buckets.b61_90, cls: 'text-warning-700' },
+    { label: t('pledges.aging.bucket_90_plus'), value: props.aging.buckets.b90_plus, cls: 'text-danger-700' },
 ]);
 </script>
 
 <template>
     <AppLayout :title="t('reports.title')">
         <template #header>
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ t('reports.title') }}</h2>
+            <h2 class="font-semibold text-xl text-neutral-800 leading-tight">{{ t('reports.title') }}</h2>
         </template>
 
         <div class="py-8 max-w-7xl mx-auto sm:px-6 lg:px-8">
@@ -76,7 +76,7 @@ const agingBuckets = computed(() => [
                     </SecondaryButton>
                 </template>
             </PageHeader>
-            <p v-if="can('export_reports')" class="mt-1 text-xs text-gray-400">{{ t('reports.labels.exports_logged') }}</p>
+            <p v-if="can('export_reports')" class="mt-1 text-xs text-neutral-400">{{ t('reports.labels.exports_logged') }}</p>
 
             <!-- Trend -->
             <Card class="mt-6" :title="t('reports.sections.trend')">
@@ -95,20 +95,20 @@ const agingBuckets = computed(() => [
                             {{ t('reports.labels.export_csv') }}
                         </button>
                     </template>
-                    <p v-if="section.rows.length === 0" class="text-sm text-gray-400">{{ t('common.pagination.no_results') }}</p>
+                    <p v-if="section.rows.length === 0" class="text-sm text-neutral-400">{{ t('common.pagination.no_results') }}</p>
                     <table v-else class="min-w-full text-sm">
                         <thead>
-                            <tr class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <tr class="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
                                 <th class="py-2 pr-4"></th>
-                                <th class="py-2 pr-4 text-right">{{ t('reports.labels.count') }}</th>
-                                <th class="py-2 text-right">{{ t('reports.labels.total') }}</th>
+                                <th class="py-2 pr-4 text-right tabular-nums">{{ t('reports.labels.count') }}</th>
+                                <th class="py-2 text-right tabular-nums">{{ t('reports.labels.total') }}</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-gray-100">
+                        <tbody class="divide-y divide-neutral-100">
                             <tr v-for="(row, i) in section.rows" :key="i">
-                                <td class="py-2 pr-4 text-gray-900">{{ row.label }}</td>
-                                <td class="py-2 pr-4 text-right text-gray-500">{{ row.count }}</td>
-                                <td class="py-2 text-right font-medium text-gray-900">{{ money(row.total) }}</td>
+                                <td class="py-2 pr-4 text-neutral-900">{{ row.label }}</td>
+                                <td class="py-2 pr-4 text-right tabular-nums text-neutral-500">{{ row.count }}</td>
+                                <td class="py-2 text-right tabular-nums font-medium text-neutral-900">{{ money(row.total) }}</td>
                             </tr>
                         </tbody>
                     </table>
@@ -129,31 +129,31 @@ const agingBuckets = computed(() => [
                     </template>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
                         <div v-for="b in agingBuckets" :key="b.label">
-                            <div class="text-xs text-gray-500">{{ b.label }}</div>
+                            <div class="text-xs text-neutral-500">{{ b.label }}</div>
                             <div class="mt-1 text-lg font-semibold" :class="b.cls">{{ money(b.value) }}</div>
                         </div>
                     </div>
-                    <div class="mt-4 border-t border-gray-100 pt-3 flex justify-between text-sm">
-                        <span class="text-gray-500">{{ t('pledges.aging.total_outstanding') }}</span>
-                        <span class="font-semibold text-gray-900">{{ money(aging.total) }}</span>
+                    <div class="mt-4 border-t border-neutral-100 pt-3 flex justify-between text-sm">
+                        <span class="text-neutral-500">{{ t('pledges.aging.total_outstanding') }}</span>
+                        <span class="font-semibold text-neutral-900">{{ money(aging.total) }}</span>
                     </div>
                 </Card>
 
                 <Card :title="t('reports.sections.reconciliation')">
                     <dl class="grid grid-cols-2 gap-4 text-sm mb-4">
                         <div>
-                            <dt class="text-xs text-gray-500">{{ t('reports.labels.imports') }}</dt>
-                            <dd class="mt-0.5 text-lg font-semibold text-gray-900">{{ reconciliation.imports }}</dd>
+                            <dt class="text-xs text-neutral-500">{{ t('reports.labels.imports') }}</dt>
+                            <dd class="mt-0.5 text-lg font-semibold text-neutral-900">{{ reconciliation.imports }}</dd>
                         </div>
                         <div>
-                            <dt class="text-xs text-gray-500">{{ t('reports.labels.lines') }}</dt>
-                            <dd class="mt-0.5 text-lg font-semibold text-gray-900">{{ reconciliation.lines }}</dd>
+                            <dt class="text-xs text-neutral-500">{{ t('reports.labels.lines') }}</dt>
+                            <dd class="mt-0.5 text-lg font-semibold text-neutral-900">{{ reconciliation.lines }}</dd>
                         </div>
                     </dl>
-                    <ul class="divide-y divide-gray-100 text-sm">
+                    <ul class="divide-y divide-neutral-100 text-sm">
                         <li v-for="s in reconciliation.statuses" :key="s.label" class="py-1.5 flex justify-between">
-                            <span class="text-gray-600">{{ s.label }}</span>
-                            <span class="font-medium text-gray-900">{{ s.count }}</span>
+                            <span class="text-neutral-600">{{ s.label }}</span>
+                            <span class="font-medium text-neutral-900">{{ s.count }}</span>
                         </li>
                     </ul>
                 </Card>

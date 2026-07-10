@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Petra — Basel — Dashboard</title>
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=ibm-plex-sans:400,500,600,700|ibm-plex-mono:400,500,600&display=swap" rel="stylesheet">
+<style>
+/* ─────────────────────────────────────────────────────────────
+   DIRECTION E · BASEL
+   The discipline of a printed financial statement: pure white,
+   hairline rules instead of cards, tabular mono figures, generous
+   margins. Colour appears only where money demands it — green for
+   credits, red for exceptions. Motion (in product): none to speak
+   of; state changes swap instantly, like turning a page.
+   ────────────────────────────────────────────────────────────── */
+*{ margin:0; padding:0; box-sizing:border-box; }
+:root{
+  --paper:#FFFFFF; --ink:#111827; --body:#374151; --muted:#6B7280; --faint:#9CA3AF;
+  --hair:#E5E7EB; --hair-2:#D1D5DB; --wash:#F9FAFB;
+  --credit:#047857; --debit:#B42318; --hold:#B54708;
+}
+html,body{ background:var(--paper); color:var(--ink); font-family:'IBM Plex Sans',sans-serif; font-size:14px; line-height:1.5; -webkit-font-smoothing:antialiased; }
+.mono{ font-family:'IBM Plex Mono',monospace; font-variant-numeric:tabular-nums; }
+.canvas{ width:1440px; height:1560px; margin:0 auto; overflow:hidden; display:flex; flex-direction:column; }
+
+/* Top nav */
+.nav{ height:64px; border-bottom:1px solid var(--hair); display:flex; align-items:center; padding:0 56px; gap:36px; }
+.wordmark{ display:flex; align-items:baseline; gap:12px; margin-right:12px; }
+.wordmark .wm{ font-weight:700; font-size:17px; letter-spacing:.14em; }
+.wordmark .wd{ font-size:10.5px; letter-spacing:.14em; color:var(--muted); text-transform:uppercase; }
+.nl{ display:flex; gap:26px; }
+.nl a{ font-size:12.5px; font-weight:500; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); text-decoration:none; padding:22px 0 20px; border-bottom:2px solid transparent; }
+.nl a.on{ color:var(--ink); border-bottom-color:var(--ink); }
+.nav .right{ margin-left:auto; display:flex; align-items:center; gap:20px; font-size:13px; color:var(--muted); }
+.nav .right .sep{ width:1px; height:20px; background:var(--hair); }
+.nav .right b{ color:var(--ink); font-weight:600; }
+
+.page{ flex:1; padding:36px 56px 0; display:flex; flex-direction:column; min-height:0; }
+.phead{ display:flex; justify-content:space-between; align-items:flex-end; padding-bottom:22px; }
+.phead h1{ font-size:26px; font-weight:700; letter-spacing:-.01em; }
+.phead .sub{ font-size:13px; color:var(--muted); margin-top:4px; }
+.phead .meta{ text-align:right; font-size:12px; color:var(--muted); line-height:1.8; letter-spacing:.04em; text-transform:uppercase; }
+.phead .meta b{ color:var(--ink); font-weight:600; letter-spacing:0; }
+
+/* Hero band */
+.band{ border-top:2px solid var(--ink); border-bottom:1px solid var(--hair); display:grid; grid-template-columns:1.7fr 1fr 1fr 1fr; }
+.cell{ padding:22px 28px 24px; border-right:1px solid var(--hair); }
+.cell:first-child{ padding-left:0; }
+.cell:last-child{ border-right:none; padding-right:0; }
+.lbl{ font-size:11px; font-weight:500; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+.cell .v{ font-family:'IBM Plex Mono',monospace; font-variant-numeric:tabular-nums; font-weight:600; font-size:30px; letter-spacing:-.02em; margin-top:10px; }
+.cell.hero .v{ font-size:44px; }
+.cell .v .cur{ font-size:14px; color:var(--muted); font-weight:500; margin-right:6px; }
+.cell .n{ font-size:12px; color:var(--muted); margin-top:8px; }
+.cell .n b{ color:var(--credit); font-weight:600; }
+.cell .v.att{ color:var(--debit); }
+
+/* Sections */
+.sechead{ display:flex; justify-content:space-between; align-items:baseline; padding:26px 0 14px; }
+.sechead h2{ font-size:12px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; }
+.sechead .mini{ font-size:12px; color:var(--muted); }
+.sechead a{ font-size:12px; font-weight:500; color:var(--ink); text-decoration:underline; text-underline-offset:3px; }
+
+/* Chart */
+.chartwrap{ border-top:1px solid var(--hair); padding-top:18px; }
+.bars{ display:flex; align-items:flex-end; gap:26px; height:225px; padding:0 4px; }
+.b{ flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:6px; height:100%; }
+.b i{ font-style:normal; font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--muted); }
+.b .bar{ width:100%; background:var(--ink); }
+.b.peak .bar{ background:var(--credit); }
+.b.peak i{ color:var(--credit); font-weight:600; }
+.blab{ display:flex; gap:26px; padding:8px 4px 0; border-top:1px solid var(--ink); margin-top:0; }
+.blab span{ flex:1; text-align:center; font-size:10.5px; letter-spacing:.08em; color:var(--muted); text-transform:uppercase; }
+
+/* Two-column zone */
+.cols{ display:grid; grid-template-columns:1.55fr 1fr; gap:56px; flex:1; min-height:0; }
+
+/* Statement table */
+table{ width:100%; border-collapse:collapse; }
+thead th{ text-align:left; font-size:10.5px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); padding:0 0 8px; border-bottom:1px solid var(--ink); }
+thead th.r{ text-align:right; }
+td{ padding:12px 0; border-bottom:1px solid var(--hair); font-size:13.5px; vertical-align:top; }
+tr:last-child td{ border-bottom:none; }
+td .t1{ font-weight:600; }
+td .t2{ font-size:12px; color:var(--muted); margin-top:1px; }
+td.code{ font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--muted); padding-right:14px; white-space:nowrap; }
+td.r{ text-align:right; font-family:'IBM Plex Mono',monospace; font-variant-numeric:tabular-nums; font-weight:600; white-space:nowrap; }
+.st{ font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; white-space:nowrap; }
+.st .dot{ display:inline-block; width:7px; height:7px; border-radius:99px; margin-right:7px; vertical-align:1px; }
+.st.ok{ color:var(--credit);} .st.ok .dot{ background:var(--credit); }
+.st.hold{ color:var(--hold);} .st.hold .dot{ background:var(--hold); }
+.st.info{ color:var(--body);} .st.info .dot{ background:var(--ink); }
+.st.dim{ color:var(--muted);} .st.dim .dot{ background:var(--faint); }
+
+/* Right column lists */
+.crow{ display:grid; grid-template-columns:1fr auto; gap:4px 16px; padding:12px 0; border-bottom:1px solid var(--hair); }
+.crow:last-child{ border-bottom:none; }
+.crow .nm{ font-weight:600; font-size:13.5px; }
+.crow .tg{ font-size:12px; color:var(--muted); margin-top:2px; }
+.crow .pc{ font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:15px; text-align:right; }
+.crow .amt{ font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--muted); text-align:right; }
+.meter{ grid-column:1/3; height:3px; background:var(--hair); margin-top:6px; }
+.meter i{ display:block; height:100%; background:var(--ink); }
+.due{ display:flex; justify-content:space-between; align-items:baseline; padding:11px 0; border-bottom:1px solid var(--hair); }
+.due:last-child{ border-bottom:none; }
+.due .nm{ font-weight:600; font-size:13.5px; }
+.due .dt{ font-size:12px; color:var(--muted); margin-top:1px; }
+.due .amt{ font-family:'IBM Plex Mono',monospace; font-weight:600; font-variant-numeric:tabular-nums; }
+.opgrid{ display:grid; grid-template-columns:1fr 1fr 1fr; }
+.opg{ padding:12px 0; border-bottom:1px solid var(--hair); }
+.opg:nth-last-child(-n+3){ border-bottom:none; }
+.opg .k{ font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+.opg .v{ font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:22px; margin-top:4px; }
+.opg .v.att{ color:var(--debit); }
+
+.foot{ border-top:2px solid var(--ink); margin:0 56px; padding:16px 0 20px; display:flex; justify-content:space-between; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <nav class="nav">
+    <div class="wordmark"><span class="wm">PETRA</span><span class="wd">Donor &amp; Centre Ledger</span></div>
+    <div class="nl">
+      <a class="on" href="#">Overview</a><a href="#">Donors</a><a href="#">Ledger</a><a href="#">Pledges</a><a href="#">Campaigns</a><a href="#">Reconciliation</a><a href="#">Reports</a>
+    </div>
+    <div class="right">
+      <span>Search&nbsp;&nbsp;⌘K</span>
+      <span class="sep"></span>
+      <span><b>A. Mwakasege</b> · Finance Officer</span>
+    </div>
+  </nav>
+
+  <div class="page">
+    <div class="phead">
+      <div>
+        <h1>Overview</h1>
+        <div class="sub">Petra Elderly Centre · consolidated position, all channels</div>
+      </div>
+      <div class="meta">Friday 10 July 2026<br><b>FY 2025/26 · Week 2</b></div>
+    </div>
+
+    <div class="band">
+      <div class="cell hero">
+        <div class="lbl">Received this year</div>
+        <div class="v"><span class="cur">TZS</span>184,650,000</div>
+        <div class="n"><b>+12.4%</b> against last financial year · 692 gifts</div>
+      </div>
+      <div class="cell">
+        <div class="lbl">This month</div>
+        <div class="v">24,120,000</div>
+        <div class="n">41 gifts in July</div>
+      </div>
+      <div class="cell">
+        <div class="lbl">Pledged, unpaid</div>
+        <div class="v">31,500,000</div>
+        <div class="n">27 open pledges</div>
+      </div>
+      <div class="cell">
+        <div class="lbl">Overdue pledges</div>
+        <div class="v att">4</div>
+        <div class="n">oldest 118 days</div>
+      </div>
+    </div>
+
+    <div class="sechead">
+      <h2>Monthly income — TZS millions</h2>
+      <span class="mini">August 2025 – July 2026 · peak January 28.4M</span>
+    </div>
+    <div class="chartwrap">
+      <div class="bars">
+        <div class="b"><i>11.2</i><div class="bar" style="height:39%"></div></div>
+        <div class="b"><i>13.4</i><div class="bar" style="height:47%"></div></div>
+        <div class="b"><i>9.8</i><div class="bar" style="height:34%"></div></div>
+        <div class="b"><i>15.9</i><div class="bar" style="height:56%"></div></div>
+        <div class="b"><i>12.7</i><div class="bar" style="height:45%"></div></div>
+        <div class="b peak"><i>28.4</i><div class="bar" style="height:100%"></div></div>
+        <div class="b"><i>14.6</i><div class="bar" style="height:51%"></div></div>
+        <div class="b"><i>12.0</i><div class="bar" style="height:42%"></div></div>
+        <div class="b"><i>16.8</i><div class="bar" style="height:59%"></div></div>
+        <div class="b"><i>18.9</i><div class="bar" style="height:67%"></div></div>
+        <div class="b"><i>15.3</i><div class="bar" style="height:54%"></div></div>
+        <div class="b"><i>24.1</i><div class="bar" style="height:85%"></div></div>
+      </div>
+      <div class="blab"><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span><span>Jul</span></div>
+    </div>
+
+    <div class="cols">
+      <div>
+        <div class="sechead">
+          <h2>Latest ledger entries</h2>
+          <a href="#">Full ledger</a>
+        </div>
+        <table>
+          <thead><tr><th>Reference</th><th>Donor</th><th class="r">Amount, TZS</th><th style="padding-left:24px;">Status</th></tr></thead>
+          <tbody>
+            <tr>
+              <td class="code">PETRA-DN-000692</td>
+              <td><div class="t1">Lockman LLC</div><div class="t2">Grant · Tanzania Community Foundation</div></td>
+              <td class="r">6,000,000</td>
+              <td style="padding-left:24px;"><span class="st hold"><span class="dot"></span>Pending 2nd</span></td>
+            </tr>
+            <tr>
+              <td class="code">PETRA-DN-000691</td>
+              <td><div class="t1">Neema J. Mushi</div><div class="t2">M-Pesa · pledge PETRA-PL-000114, installment 3/6</div></td>
+              <td class="r">200,000</td>
+              <td style="padding-left:24px;"><span class="st ok"><span class="dot"></span>Reconciled</span></td>
+            </tr>
+            <tr>
+              <td class="code">PETRA-DN-000690</td>
+              <td><div class="t1">Frami &amp; Sons</div><div class="t2">In-kind · 4 hospital beds, care wing</div></td>
+              <td class="r">2,400,000</td>
+              <td style="padding-left:24px;"><span class="st info"><span class="dot"></span>Posted</span></td>
+            </tr>
+            <tr>
+              <td class="code">PETRA-DN-000689</td>
+              <td><div class="t1">Well-wisher (unknown)</div><div class="t2">CRDB · Cash Teller TZ0014292</div></td>
+              <td class="r">75,000</td>
+              <td style="padding-left:24px;"><span class="st dim"><span class="dot"></span>Anonymous</span></td>
+            </tr>
+            <tr>
+              <td class="code">PETRA-DN-000688</td>
+              <td><div class="t1">Asha Mrema</div><div class="t2">Cash · fundraising dinner, table of two</div></td>
+              <td class="r">100,000</td>
+              <td style="padding-left:24px;"><span class="st ok"><span class="dot"></span>Receipted</span></td>
+            </tr>
+            <tr>
+              <td class="code">PETRA-DN-000687</td>
+              <td><div class="t1">Mama Lishe Women's Group</div><div class="t2">Cash · monthly collection, July round</div></td>
+              <td class="r">350,000</td>
+              <td style="padding-left:24px;"><span class="st ok"><span class="dot"></span>Receipted</span></td>
+            </tr>
+            <tr>
+              <td class="code">PETRA-DN-000686</td>
+              <td><div class="t1">Zawadi Farms Ltd</div><div class="t2">CRDB · corporate gift, Healthcare for Our Elders</div></td>
+              <td class="r">1,750,000</td>
+              <td style="padding-left:24px;"><span class="st ok"><span class="dot"></span>Reconciled</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="sechead" style="padding-top:22px;">
+          <h2>Operations</h2>
+          <span class="mini">as of 07:20 EAT</span>
+        </div>
+        <div class="opgrid" style="border-top:1px solid var(--hair);">
+          <div class="opg"><div class="k">Unreconciled lines</div><div class="v att">313</div></div>
+          <div class="opg"><div class="k">Awaiting approval</div><div class="v">2</div></div>
+          <div class="opg"><div class="k">Awaiting receipt</div><div class="v">5</div></div>
+          <div class="opg"><div class="k">Receipts issued</div><div class="v">148</div></div>
+          <div class="opg"><div class="k">Donors on record</div><div class="v">233</div></div>
+          <div class="opg"><div class="k">Active campaigns</div><div class="v">6</div></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="sechead">
+          <h2>Campaign progress</h2>
+          <a href="#">All campaigns</a>
+        </div>
+        <div style="border-top:1px solid var(--hair);">
+          <div class="crow">
+            <div><div class="nm">Caretaker Houses</div><div class="tg">TZS 16.1M of 25M</div></div>
+            <div class="pc">64%</div>
+            <div class="meter"><i style="width:64%"></i></div>
+          </div>
+          <div class="crow">
+            <div><div class="nm">Healthcare for Our Elders</div><div class="tg">TZS 5.8M of 10M</div></div>
+            <div class="pc">58%</div>
+            <div class="meter"><i style="width:58%"></i></div>
+          </div>
+          <div class="crow">
+            <div><div class="nm">Chapel Completion</div><div class="tg">TZS 2.5M of 8M</div></div>
+            <div class="pc">31%</div>
+            <div class="meter"><i style="width:31%"></i></div>
+          </div>
+          <div class="crow">
+            <div><div class="nm">Organic Farm &amp; Poultry</div><div class="tg">TZS 1.4M of 6M</div></div>
+            <div class="pc">23%</div>
+            <div class="meter"><i style="width:23%"></i></div>
+          </div>
+          <div class="crow">
+            <div><div class="nm">Furaha Day Programme</div><div class="tg">TZS 3.2M of 4M</div></div>
+            <div class="pc">80%</div>
+            <div class="meter"><i style="width:80%"></i></div>
+          </div>
+          <div class="crow">
+            <div><div class="nm">Emergency Elder Support</div><div class="tg">TZS 0.9M of 5M</div></div>
+            <div class="pc">18%</div>
+            <div class="meter"><i style="width:18%"></i></div>
+          </div>
+        </div>
+
+        <div class="sechead" style="padding-top:22px;">
+          <h2>Pledges due this week</h2>
+          <span class="mini">3 to follow up</span>
+        </div>
+        <div style="border-top:1px solid var(--hair);">
+          <div class="due"><div><div class="nm">Kirk Moen</div><div class="dt">Monday 13 July · PETRA-PL-000002</div></div><span class="amt">400,000</span></div>
+          <div class="due"><div><div class="nm">Watsica, Schimmel &amp; Crooks</div><div class="dt">Wednesday 15 July · PETRA-PL-000005</div></div><span class="amt">1,200,000</span></div>
+          <div class="due"><div><div class="nm">Dr. Rubye Sipes</div><div class="dt">Friday 17 July · PETRA-PL-000008</div></div><span class="amt">250,000</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>Petra Elderly Centre · Donor &amp; Centre Management</span>
+    <span>Figures in Tanzanian shillings unless stated</span>
+    <span>Page 01 · Overview</span>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Petra — Evergreen — Reconciliation</title>
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800|ibm-plex-mono:400,500&display=swap" rel="stylesheet">
+<style>
+*{ margin:0; padding:0; box-sizing:border-box; }
+:root{
+  --pine:#0E3D2F; --pine-2:#0B3226;
+  --canvas:#F4F7F5; --card:#FFFFFF; --border:#E3EAE6;
+  --ink:#182721; --body:#3D5248; --muted:#68806F; --faint:#93A69A;
+  --green:#147A5C; --green-700:#0F6249; --mint:#E3F1EA; --mint-2:#F0F7F3;
+  --sand:#B27C33; --sand-50:#F9F1E4; --coral:#B3402E; --coral-50:#F9EBE8;
+}
+html,body{ background:var(--canvas); color:var(--ink); font-family:'Plus Jakarta Sans',sans-serif; font-size:14px; line-height:1.5;
+  font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased; }
+.canvas{ width:1440px; height:1560px; margin:0 auto; overflow:hidden; display:flex; }
+
+.side{ width:240px; background:linear-gradient(180deg, var(--pine) 0%, var(--pine-2) 100%); color:#DCEAE2; display:flex; flex-direction:column; }
+.brand{ display:flex; align-items:center; gap:11px; padding:24px 22px 26px; }
+.bmark{ width:34px; height:34px; border-radius:10px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.18);
+  display:flex; align-items:center; justify-content:center; font-weight:800; font-size:15px; color:#fff; }
+.brand .bt{ font-weight:700; font-size:15px; color:#fff; letter-spacing:-.01em; }
+.brand .bs{ font-size:10.5px; color:#9DBBAC; margin-top:1px; }
+.nav{ padding:0 12px; flex:1; }
+.ngroup{ font-size:10.5px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:#7FA290; padding:16px 12px 7px; }
+.nitem{ display:flex; align-items:center; gap:11px; padding:8px 12px; border-radius:9px; color:#C5D8CD; font-size:13.5px; font-weight:600; text-decoration:none; margin-bottom:2px; }
+.nitem svg{ width:17px; height:17px; opacity:.75; }
+.nitem.on{ background:rgba(255,255,255,.1); color:#fff; }
+.nitem.on svg{ opacity:1; }
+.nitem .count{ margin-left:auto; font-size:11px; font-weight:700; background:var(--sand); color:#fff; border-radius:99px; padding:1px 8px; }
+.suser{ margin:12px; padding:12px; border-radius:12px; background:rgba(255,255,255,.07); display:flex; align-items:center; gap:10px; }
+.av{ width:32px; height:32px; border-radius:99px; background:var(--mint); color:var(--green-700); font-weight:700; font-size:12.5px; display:flex; align-items:center; justify-content:center; }
+.suser .un{ font-size:12.5px; font-weight:700; color:#fff; }
+.suser .ur{ font-size:11px; color:#9DBBAC; }
+
+.main{ flex:1; display:flex; flex-direction:column; min-width:0; padding:0 36px; }
+.top{ display:flex; align-items:flex-start; justify-content:space-between; padding:26px 0 18px; }
+.top h1{ font-size:22px; font-weight:800; letter-spacing:-.02em; }
+.top .sub{ font-size:13px; color:var(--muted); margin-top:3px; max-width:640px; }
+.top .sub b{ color:var(--body); font-weight:700; }
+.btn{ font:inherit; font-size:13.5px; font-weight:700; border-radius:99px; padding:9px 18px; cursor:pointer; border:1px solid transparent; }
+.btn.primary{ background:var(--green); color:#fff; box-shadow:0 2px 6px rgba(20,122,92,.25); }
+.btn.secondary{ background:var(--card); color:var(--body); border-color:var(--border); }
+.btn.ghost{ background:transparent; color:var(--muted); }
+.btn.sm{ font-size:12.5px; padding:8px 15px; }
+
+/* Stat tiles */
+.stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:18px; }
+.stat{ background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px 18px; display:flex; align-items:center; gap:13px; box-shadow:0 1px 3px rgba(24,39,33,.04); }
+.stat .ic{ width:38px; height:38px; border-radius:11px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:15px; }
+.stat.s1 .ic{ background:var(--coral-50); color:var(--coral); }
+.stat.s2 .ic{ background:var(--mint); color:var(--green-700); }
+.stat.s3 .ic{ background:var(--sand-50); color:var(--sand); }
+.stat.s4 .ic{ background:var(--mint); color:var(--green-700); }
+.stat .sv{ font-size:20px; font-weight:800; letter-spacing:-.01em; }
+.stat .sk{ font-size:12px; color:var(--muted); font-weight:600; }
+
+/* Cases */
+.list{ display:flex; flex-direction:column; gap:16px; flex:1; min-height:0; padding-bottom:2px; }
+.case{ background:var(--card); border:1px solid var(--border); border-radius:16px; box-shadow:0 1px 3px rgba(24,39,33,.04); display:flex; flex-direction:column; }
+.chd{ display:flex; align-items:center; gap:16px; padding:14px 22px; border-bottom:1px solid var(--mint-2); }
+.chd .amt{ font-size:19px; font-weight:800; color:var(--green-700); letter-spacing:-.01em; }
+.chd .amt small{ font-size:12px; font-weight:700; color:var(--muted); margin-right:3px; }
+.chd .meta{ font-size:12.5px; color:var(--muted); font-weight:500; }
+.chd .meta b{ color:var(--body); font-weight:700; }
+.tag{ margin-left:auto; font-size:11.5px; font-weight:700; border-radius:99px; padding:4px 12px; }
+.tag.md{ background:var(--sand-50); color:var(--sand); }
+.tag.lo{ background:var(--coral-50); color:var(--coral); }
+.tag.none{ background:#EEF2EF; color:var(--muted); }
+.cbody{ display:grid; grid-template-columns:56px 1.3fr 1fr; gap:0; flex:1; }
+.ring{ padding:18px 0 0 20px; }
+.ring svg{ display:block; }
+.cnar{ padding:16px 22px 16px 16px; }
+.klabel{ font-size:10.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--faint); margin-bottom:7px; }
+.narr{ background:var(--mint-2); border-radius:10px; padding:11px 14px; font-family:'IBM Plex Mono',monospace; font-size:12px; line-height:1.7; color:var(--body); }
+.narr mark{ background:var(--mint); color:var(--green-700); border-radius:4px; padding:0 4px; font-weight:600; }
+.why{ font-size:12.5px; color:var(--body); margin-top:10px; }
+.why b{ font-weight:700; }
+.cmatch{ padding:16px 22px; border-left:1px solid var(--mint-2); }
+.kv{ display:flex; justify-content:space-between; align-items:baseline; padding:6px 0; border-bottom:1px solid var(--mint-2); font-size:13px; }
+.kv:last-child{ border-bottom:none; }
+.kv .k{ color:var(--muted); font-size:12px; font-weight:600; }
+.kv .v{ font-weight:700; text-align:right; }
+.kv .v small{ display:block; font-weight:500; font-size:11px; color:var(--muted); }
+.cft{ display:flex; align-items:center; gap:8px; padding:11px 22px; border-top:1px solid var(--mint-2); background:#FBFDFC; border-radius:0 0 16px 16px; }
+.cft .note{ margin-left:auto; font-size:11.5px; color:var(--muted); font-weight:500; }
+.nomatch{ display:flex; align-items:center; justify-content:center; height:100%; padding:16px; }
+.nomatch .in{ text-align:center; max-width:270px; }
+.nomatch .t{ font-size:13px; font-weight:800; color:var(--body); }
+.nomatch .s{ font-size:12px; color:var(--muted); margin-top:3px; }
+
+.foot{ padding:14px 0 18px; display:flex; justify-content:space-between; font-size:11.5px; font-weight:600; color:var(--faint); }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <aside class="side">
+    <div class="brand">
+      <div class="bmark">P</div>
+      <div><div class="bt">Petra</div><div class="bs">Donor &amp; Centre Management</div></div>
+    </div>
+    <nav class="nav">
+      <div class="ngroup">Overview</div>
+      <a class="nitem" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75"/></svg>Dashboard</a>
+      <a class="nitem" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>Reports</a>
+      <div class="ngroup">Donations</div>
+      <a class="nitem" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>Donors</a>
+      <a class="nitem" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/></svg>Donation ledger</a>
+      <a class="nitem" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v17.25m0 0c-1.472 0-2.882.265-4.185.75M12 20.25c1.472 0 2.882.265 4.185.75M18.75 4.97A48.416 48.416 0 0012 4.5c-2.291 0-4.545.16-6.75.47m13.5 0c1.01.143 2.01.317 3 .52m-3-.52l2.62 10.726c.122.499-.106 1.028-.589 1.202a5.988 5.988 0 01-2.031.352 5.988 5.988 0 01-2.031-.352c-.483-.174-.711-.703-.59-1.202L18.75 4.971zm-16.5.52c.99-.203 1.99-.377 3-.52m0 0l2.62 10.726c.122.499-.106 1.028-.589 1.202a5.989 5.989 0 01-2.031.352 5.989 5.989 0 01-2.031-.352c-.483-.174-.711-.703-.59-1.202L5.25 4.971z"/></svg>Pledges</a>
+      <a class="nitem" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3.75 3v18M3.75 4.5h12.9l-2.4 4.5 2.4 4.5H3.75"/></svg>Campaigns</a>
+      <div class="ngroup">Finance</div>
+      <a class="nitem on" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/></svg>Reconciliation<span class="count">313</span></a>
+      <a class="nitem" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>Receipts</a>
+      <a class="nitem" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>Grants</a>
+    </nav>
+    <div class="suser">
+      <div class="av">AM</div>
+      <div><div class="un">Amina Mwakasege</div><div class="ur">Finance Officer</div></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="top">
+      <div>
+        <h1>Bank reconciliation</h1>
+        <div class="sub"><b>CRDB-statement-July.pdf</b> · imported 10 Jul 2026, 07:04 · 314 lines. Confirm what looks right — a second officer approves every match before it posts to the ledger.</div>
+      </div>
+      <button class="btn secondary">Import statement</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat s1"><div class="ic">311</div><div><div class="sk">Unmatched lines</div><div class="sv">Need attention</div></div></div>
+      <div class="stat s2"><div class="ic">2</div><div><div class="sk">Suggested matches</div><div class="sv">Ready to review</div></div></div>
+      <div class="stat s3"><div class="ic">0</div><div><div class="sk">Awaiting approval</div><div class="sv">With checker</div></div></div>
+      <div class="stat s4"><div class="ic">1</div><div><div class="sk">Matched &amp; posted</div><div class="sv">On the ledger</div></div></div>
+    </div>
+
+    <div class="list">
+      <!-- Case 1 -->
+      <div class="case">
+        <div class="chd">
+          <span class="amt"><small>TZS</small>+150,000</span>
+          <span class="meta"><b>FT26184BBB22\BNK</b> · line 2 · 3 July 2026 · C2B M-Pesa</span>
+          <span class="tag md">Medium confidence</span>
+        </div>
+        <div class="cbody">
+          <div class="ring">
+            <svg width="52" height="52" viewBox="0 0 52 52">
+              <circle cx="26" cy="26" r="22" fill="none" stroke="#F0F7F3" stroke-width="5"/>
+              <circle cx="26" cy="26" r="22" fill="none" stroke="#B27C33" stroke-width="5" stroke-linecap="round"
+                      stroke-dasharray="103.7 138.2" transform="rotate(-90 26 26)"/>
+              <text x="26" y="30" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="12.5" font-weight="800" fill="#182721">75%</text>
+            </svg>
+          </div>
+          <div class="cnar">
+            <div class="klabel">Bank narration</div>
+            <div class="narr">C2BMPESA DEPOSIT FROM <mark>255748748469</mark> TO ACC 0150XXXXXX PETRA ELDERLY HOME mchango N/A</div>
+            <p class="why">Phone <b>…748 748 469</b> belongs to this donor, who holds an open pledge covering this amount.</p>
+          </div>
+          <div class="cmatch">
+            <div class="klabel">Proposed match</div>
+            <div class="kv"><span class="k">Donor</span><span class="v">Lockman LLC<small>PETRA-D-787261</small></span></div>
+            <div class="kv"><span class="k">Pledge</span><span class="v">PETRA-PL-000001<small>balance TZS 400,000</small></span></div>
+            <div class="kv"><span class="k">Last gift</span><span class="v">TZS 150,000<small>PETRA-DN-000642 · 12 Jun 2026</small></span></div>
+            <div class="kv"><span class="k">Rule</span><span class="v">Phone found in narration</span></div>
+          </div>
+        </div>
+        <div class="cft">
+          <button class="btn primary sm">Confirm match</button>
+          <button class="btn secondary sm">Match manually</button>
+          <button class="btn ghost sm">Anonymous</button>
+          <button class="btn ghost sm">Ignore</button>
+          <span class="note">A second officer approves after you confirm.</span>
+        </div>
+      </div>
+
+      <!-- Case 2 -->
+      <div class="case">
+        <div class="chd">
+          <span class="amt"><small>TZS</small>+1,200,000</span>
+          <span class="meta"><b>FT26185CCC33\BNK</b> · line 3 · 4 July 2026 · Funds transfer</span>
+          <span class="tag lo">Low confidence</span>
+        </div>
+        <div class="cbody">
+          <div class="ring">
+            <svg width="52" height="52" viewBox="0 0 52 52">
+              <circle cx="26" cy="26" r="22" fill="none" stroke="#F0F7F3" stroke-width="5"/>
+              <circle cx="26" cy="26" r="22" fill="none" stroke="#B3402E" stroke-width="5" stroke-linecap="round"
+                      stroke-dasharray="76 138.2" transform="rotate(-90 26 26)"/>
+              <text x="26" y="30" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="12.5" font-weight="800" fill="#182721">55%</text>
+            </svg>
+          </div>
+          <div class="cnar">
+            <div class="klabel">Bank narration</div>
+            <div class="narr">FUNDS TRANSFER FROM <mark>KIRK MOEN</mark> REF:19c0dd44ee55ff66 SIMAPP FT FROM KIRK MOEN TO PETRA ELDERLY HOME ahadi yangu N/A</div>
+            <p class="why">Payer name matches this donor exactly and the amount equals his pledge balance — but name similarity is the weakest rule. <b>Verify before confirming.</b></p>
+          </div>
+          <div class="cmatch">
+            <div class="klabel">Proposed match</div>
+            <div class="kv"><span class="k">Donor</span><span class="v">Kirk Moen<small>PETRA-D-214918</small></span></div>
+            <div class="kv"><span class="k">Pledge</span><span class="v">PETRA-PL-000002<small>balance TZS 1,200,000</small></span></div>
+            <div class="kv"><span class="k">Last gift</span><span class="v">None on record<small>first payment against this pledge</small></span></div>
+            <div class="kv"><span class="k">Rule</span><span class="v">Name similarity</span></div>
+          </div>
+        </div>
+        <div class="cft">
+          <button class="btn primary sm">Confirm match</button>
+          <button class="btn secondary sm">Match manually</button>
+          <button class="btn ghost sm">Anonymous</button>
+          <button class="btn ghost sm">Ignore</button>
+          <span class="note">Low confidence — check the payer before confirming.</span>
+        </div>
+      </div>
+
+      <!-- Case 3 -->
+      <div class="case">
+        <div class="chd">
+          <span class="amt"><small>TZS</small>+1,100,000</span>
+          <span class="meta"><b>FT26002P2HL3\KJT</b> · line 1 · 1 January 2026 · Funds transfer</span>
+          <span class="tag none">No match found</span>
+        </div>
+        <div class="cbody" style="grid-template-columns:1.35fr 1fr;">
+          <div class="cnar" style="padding-left:22px;">
+            <div class="klabel">Bank narration</div>
+            <div class="narr">FUNDS TRANSFER FROM SAID SALUM MATOPE REF:19b79ec3db80389a SIMAPP FT — SCHOOL FEES FOR LUQMAN SAID MATOPE .P3. N/A</div>
+          </div>
+          <div class="cmatch">
+            <div class="nomatch"><div class="in">
+              <div class="t">No donor matched this line</div>
+              <div class="s">No phone number, reference or donor name on record matches. It stays off the ledger until matched or ignored.</div>
+            </div></div>
+          </div>
+        </div>
+        <div class="cft">
+          <button class="btn secondary sm">Match manually</button>
+          <button class="btn ghost sm">Anonymous</button>
+          <button class="btn ghost sm">Ignore</button>
+          <span class="note">Unmatched lines never post to the ledger.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot">
+      <span>Petra Elderly Centre · Reconciliation</span>
+      <span>Maker proposes · checker approves</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>

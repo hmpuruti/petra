@@ -11,6 +11,7 @@ use App\Models\Grant;
 use App\Models\GrantMilestone;
 use App\Models\User;
 use App\Services\GrantService;
+use App\Support\ActivityFeed;
 use App\Support\Enums;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -75,6 +76,7 @@ class GrantController extends Controller
                 $grant->status->allowedTransitions(),
             ),
             'milestoneTypes' => Enums::options(GrantMilestoneType::class),
+            'activities' => ActivityFeed::for($grant),
         ]);
     }
 

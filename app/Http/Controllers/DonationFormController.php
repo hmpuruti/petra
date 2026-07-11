@@ -9,6 +9,7 @@ use App\Enum\RecognitionPreference;
 use App\Models\DonationForm;
 use App\Models\Donor;
 use App\Services\ReferenceGenerator;
+use App\Support\ActivityFeed;
 use App\Support\Enums;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -113,6 +114,7 @@ class DonationFormController extends Controller
                 'status' => Enums::present($donationForm->status),
                 'created_at' => $donationForm->created_at?->toDateTimeString(),
             ],
+            'activities' => ActivityFeed::for($donationForm),
         ]);
     }
 

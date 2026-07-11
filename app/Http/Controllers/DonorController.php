@@ -12,6 +12,7 @@ use App\Models\Tag;
 use App\Models\User;
 use App\Services\DuplicateDetector;
 use App\Services\ReferenceGenerator;
+use App\Support\ActivityFeed;
 use App\Support\Enums;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -123,6 +124,7 @@ class DonorController extends Controller
 
         return Inertia::render('Donors/Show', [
             'donor' => $this->presentDonor($donor),
+            'activities' => ActivityFeed::for($donor),
         ]);
     }
 

@@ -4,6 +4,7 @@ import { Link } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/UI/PageHeader.vue';
 import Card from '@/Components/UI/Card.vue';
+import ActivityLog from '@/Components/UI/ActivityLog.vue';
 import Badge from '@/Components/UI/Badge.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
@@ -11,6 +12,7 @@ import { useI18n } from '@/composables/useI18n';
 
 const props = defineProps({
     form: { type: Object, required: true },
+    activities: { type: Object, default: () => ({ entries: [], total: 0 }) },
 });
 
 const { t } = useI18n();
@@ -70,6 +72,8 @@ const copyReference = async () => {
             </Card>
 
             <p class="mt-4 text-sm text-neutral-500">{{ t('donations.reference.pay_instructions') }}</p>
+
+            <ActivityLog :activities="activities" class="mt-6" />
         </div>
     </AppLayout>
 </template>

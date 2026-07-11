@@ -11,6 +11,7 @@ use App\Models\Fund;
 use App\Models\InKindDonation;
 use App\Models\Project;
 use App\Services\InKindService;
+use App\Support\ActivityFeed;
 use App\Support\Enums;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -97,6 +98,7 @@ class InKindDonationController extends Controller
             'options' => [
                 'conditions' => Enums::options(ItemCondition::class),
             ],
+            'activities' => ActivityFeed::for($inKind),
         ]);
     }
 

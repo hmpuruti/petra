@@ -9,6 +9,7 @@ use App\Models\BankStatementImport;
 use App\Models\BankStatementLine;
 use App\Services\Bank\BankImportService;
 use App\Services\Bank\ReconciliationService;
+use App\Support\ActivityFeed;
 use App\Support\Enums;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -106,6 +107,7 @@ class BankImportController extends Controller
             'filterOptions' => [
                 'statuses' => Enums::options(BankLineStatus::class),
             ],
+            'activities' => ActivityFeed::for($bankImport),
         ]);
     }
 

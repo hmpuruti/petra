@@ -10,6 +10,7 @@ use App\Models\Pledge;
 use App\Models\User;
 use App\Services\PledgeService;
 use App\Services\ReferenceGenerator;
+use App\Support\ActivityFeed;
 use App\Support\Enums;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -101,6 +102,7 @@ class PledgeController extends Controller
 
         return Inertia::render('Pledges/Show', [
             'pledge' => $this->presentPledge($pledge),
+            'activities' => ActivityFeed::for($pledge),
         ]);
     }
 

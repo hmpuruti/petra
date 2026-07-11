@@ -4,6 +4,7 @@ import { Link, router, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/UI/PageHeader.vue';
 import Card from '@/Components/UI/Card.vue';
+import ActivityLog from '@/Components/UI/ActivityLog.vue';
 import GiveCard from '@/Components/UI/GiveCard.vue';
 import EmptyState from '@/Components/UI/EmptyState.vue';
 import Badge from '@/Components/UI/Badge.vue';
@@ -22,6 +23,7 @@ const props = defineProps({
     liveUrl: { type: String, default: '' },
     giveUrl: { type: String, default: '' },
     giveQrUrl: { type: String, default: '' },
+    activities: { type: Object, default: () => ({ entries: [], total: 0 }) },
 });
 
 const { t } = useI18n();
@@ -241,6 +243,8 @@ const submitExpense = () => {
                     <GiveCard :give-url="giveUrl" :qr-url="giveQrUrl" />
                 </div>
             </div>
+
+            <ActivityLog :activities="activities" class="mt-6" />
         </div>
     </AppLayout>
 </template>

@@ -6,6 +6,8 @@ use App\Enum\PaymentRequestStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 /**
  * A single mobile-money push attempt. Never trusts a callback payload — its
@@ -15,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class PaymentRequest extends Model
 {
     use HasFactory;
+    use LogsActivity;
 
     protected $fillable = [
         'reference',
@@ -58,5 +61,13 @@ class PaymentRequest extends Model
     public function event(): BelongsTo
     {
         return $this->belongsTo(Event::class);
+    }
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logOnly(['reference', 'amount', 'phone', 'carrier', 'status', 'donation_id', 'gateway_payment_id', 'response_message'])
+            ->logOnlyDirty()
+            ->dontSubmitEmptyLogs();
     }
 }

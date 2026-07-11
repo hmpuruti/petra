@@ -4,6 +4,7 @@ import { Link, router, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/UI/PageHeader.vue';
 import Card from '@/Components/UI/Card.vue';
+import ActivityLog from '@/Components/UI/ActivityLog.vue';
 import EmptyState from '@/Components/UI/EmptyState.vue';
 import Badge from '@/Components/UI/Badge.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
@@ -19,6 +20,7 @@ const props = defineProps({
     grant: { type: Object, required: true },
     transitions: { type: Array, default: () => [] },
     milestoneTypes: { type: Array, default: () => [] },
+    activities: { type: Object, default: () => ({ entries: [], total: 0 }) },
 });
 
 const { t } = useI18n();
@@ -228,6 +230,8 @@ const completeMilestone = (m) =>
                     </Card>
                 </div>
             </div>
+
+            <ActivityLog :activities="activities" class="mt-6" />
         </div>
     </AppLayout>
 </template>

@@ -12,6 +12,7 @@ use App\Models\Event;
 use App\Models\EventGuest;
 use App\Models\User;
 use App\Services\ReferenceGenerator;
+use App\Support\ActivityFeed;
 use App\Support\Enums;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -154,6 +155,7 @@ class EventController extends Controller
                 ['event' => $event->id],
             ),
             'giveQrUrl' => route('give-qr.event', $event->id),
+            'activities' => ActivityFeed::for($event),
         ]);
     }
 

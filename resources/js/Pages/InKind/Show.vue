@@ -4,6 +4,7 @@ import { Link, router, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/UI/PageHeader.vue';
 import Card from '@/Components/UI/Card.vue';
+import ActivityLog from '@/Components/UI/ActivityLog.vue';
 import Badge from '@/Components/UI/Badge.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
@@ -17,6 +18,7 @@ import { usePermissions } from '@/composables/usePermissions';
 const props = defineProps({
     gift: { type: Object, required: true },
     options: { type: Object, required: true },
+    activities: { type: Object, default: () => ({ entries: [], total: 0 }) },
 });
 
 const { t } = useI18n();
@@ -214,6 +216,8 @@ const submitDispose = () => {
                     </div>
                 </dl>
             </Card>
+
+            <ActivityLog :activities="activities" class="mt-6" />
         </div>
     </AppLayout>
 </template>

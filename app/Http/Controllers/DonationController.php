@@ -8,6 +8,7 @@ use App\Models\Donation;
 use App\Models\Donor;
 use App\Models\Pledge;
 use App\Services\DonationService;
+use App\Support\ActivityFeed;
 use App\Support\Enums;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -123,6 +124,7 @@ class DonationController extends Controller
                 'isOwnEntry' => $donation->created_by === $request->user()->id
                     && ! $request->user()->isSuperAdmin(),
             ],
+            'activities' => ActivityFeed::for($donation),
         ]);
     }
 

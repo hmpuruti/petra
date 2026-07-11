@@ -6,6 +6,7 @@ use App\Enum\ProjectMilestone;
 use App\Models\Campaign;
 use App\Models\Project;
 use App\Models\User;
+use App\Support\ActivityFeed;
 use App\Support\Enums;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -66,6 +67,7 @@ class ProjectController extends Controller
         return Inertia::render('Projects/Show', [
             'project' => $this->presentProject($project),
             'milestones' => Enums::options(ProjectMilestone::class),
+            'activities' => ActivityFeed::for($project),
         ]);
     }
 

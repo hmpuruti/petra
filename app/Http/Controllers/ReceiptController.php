@@ -6,6 +6,7 @@ use App\Enum\ReceiptStatus;
 use App\Models\Donation;
 use App\Models\Receipt;
 use App\Services\ReceiptService;
+use App\Support\ActivityFeed;
 use App\Support\Enums;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -69,6 +70,7 @@ class ReceiptController extends Controller
                 'tagline' => __('receipts.print.tagline'),
                 'contact' => config('petra.org.contact'),
             ],
+            'activities' => ActivityFeed::for($receipt),
         ]);
     }
 

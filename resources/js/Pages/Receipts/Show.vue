@@ -4,6 +4,7 @@ import { Link, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/UI/PageHeader.vue';
 import Card from '@/Components/UI/Card.vue';
+import ActivityLog from '@/Components/UI/ActivityLog.vue';
 import EmptyState from '@/Components/UI/EmptyState.vue';
 import Badge from '@/Components/UI/Badge.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
@@ -16,6 +17,7 @@ import { usePermissions } from '@/composables/usePermissions';
 const props = defineProps({
     receipt: { type: Object, required: true },
     org: { type: Object, required: true },
+    activities: { type: Object, default: () => ({ entries: [], total: 0 }) },
 });
 
 const { t } = useI18n();
@@ -166,6 +168,8 @@ const submitVoid = () => {
                     </ul>
                 </Card>
             </div>
+
+            <ActivityLog :activities="activities" class="mt-6" />
         </div>
     </AppLayout>
 </template>

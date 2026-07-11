@@ -7,6 +7,7 @@ use App\Enum\CampaignType;
 use App\Models\Campaign;
 use App\Models\Fund;
 use App\Models\User;
+use App\Support\ActivityFeed;
 use App\Support\Enums;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -81,6 +82,7 @@ class CampaignController extends Controller
                 ['campaign' => $campaign->id],
             ),
             'giveQrUrl' => route('give-qr.campaign', $campaign->id),
+            'activities' => ActivityFeed::for($campaign),
         ]);
     }
 

@@ -9,6 +9,7 @@ use App\Models\Donor;
 use App\Models\Event;
 use App\Models\Volunteer;
 use App\Services\ReferenceGenerator;
+use App\Support\ActivityFeed;
 use App\Support\Enums;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -101,6 +102,7 @@ class VolunteerController extends Controller
                 ]),
             ],
             'events' => Event::orderByDesc('event_date')->limit(50)->get(['id', 'name', 'code']),
+            'activities' => ActivityFeed::for($volunteer),
         ]);
     }
 

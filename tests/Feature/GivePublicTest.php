@@ -148,15 +148,29 @@ class GivePublicTest extends TestCase
         $this->get(route('give-qr.campaign', $campaign->id))->assertRedirect(route('login'));
     }
 
-    public function test_campaign_qr_returns_svg_for_authenticated_user(): void
+    public function test_campaign_qr_returns_svg_for_comms_capable_user(): void
     {
         $campaign = Campaign::factory()->create();
 
-        $response = $this->actingAs($this->verifiedUser())
+        $fundraiser = User::factory()->create([
+            'role' => Role::FundraisingOfficer,
+            'email_verified_at' => now(),
+        ]);
+
+        $response = $this->actingAs($fundraiser)
             ->get(route('give-qr.campaign', $campaign->id))
             ->assertOk();
 
         $this->assertSame('image/svg+xml', $response->headers->get('Content-Type'));
         $this->assertStringContainsString('<svg', $response->getContent());
+    }
+
+    public function test_campaign_qr_is_forbidden_without_send_comms_capability(): void
+    {
+        $campaign = Campaign::factory()->create();
+
+        $this->actingAs($this->verifiedUser())
+            ->get(route('give-qr.campaign', $campaign->id))
+            ->assertForbidden();
     }
 }

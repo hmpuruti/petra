@@ -79,15 +79,21 @@ Route::middleware([
         ->name('donations.void')
         ->middleware('capability:void_donations');
     Route::resource('donations', DonationController::class)->only(['index', 'show']);
-    Route::get('donations-ledger', [DonationLedgerController::class, 'index'])->name('donations.ledger');
+    Route::get('donations-ledger', [DonationLedgerController::class, 'index'])
+        ->name('donations.ledger')
+        ->middleware('capability:view_reports');
 
     // ── Campaigns & funds ────────────────────────────────────────────────────
     Route::resource('campaigns', CampaignController::class)
         ->only(['create', 'store', 'edit', 'update', 'destroy'])
         ->middleware('capability:manage_campaigns');
     Route::resource('campaigns', CampaignController::class)->only(['index', 'show']);
-    Route::get('give-qr/campaign/{campaign}', [GiveLinkController::class, 'campaign'])->name('give-qr.campaign');
-    Route::get('give-qr/event/{event}', [GiveLinkController::class, 'event'])->name('give-qr.event');
+    Route::get('give-qr/campaign/{campaign}', [GiveLinkController::class, 'campaign'])
+        ->name('give-qr.campaign')
+        ->middleware('capability:send_comms');
+    Route::get('give-qr/event/{event}', [GiveLinkController::class, 'event'])
+        ->name('give-qr.event')
+        ->middleware('capability:send_comms');
 
     Route::get('funds', [FundController::class, 'index'])->name('funds.index');
     Route::resource('funds', FundController::class)
@@ -115,7 +121,9 @@ Route::middleware([
         ->middleware('capability:issue_receipts');
     Route::get('receipts', [ReceiptController::class, 'index'])->name('receipts.index');
     Route::get('receipts/{receipt}', [ReceiptController::class, 'show'])->name('receipts.show');
-    Route::get('receipts/{receipt}/print', [ReceiptController::class, 'print'])->name('receipts.print');
+    Route::get('receipts/{receipt}/print', [ReceiptController::class, 'print'])
+        ->name('receipts.print')
+        ->middleware('capability:view_reports');
 
     // ── Bank statement imports ───────────────────────────────────────────────
     Route::resource('bank-imports', BankImportController::class)

@@ -10,6 +10,7 @@ use App\Services\Payment\PaymentRequestService;
 use App\Services\Payment\PhoneCarrier;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -100,6 +101,28 @@ class GiveController extends Controller
      */
     public function status(PaymentRequest $paymentRequest): JsonResponse
     {
+        // The webhook is the primary settlement trigger, but it can never reach a
+        // localhost/sandbox or firewalled host — so a genuinely-approved push
+        // would poll "Pending" forever. When the gateway is live and the request
+        // is still open, re-verify here (the same trigger-only seam the webhook
+        // uses) so an approved payment settles on the next poll. This runs BEFORE
+        // the virtual-Expired check so a late confirmation still lands as
+        // Succeeded rather than being masked as Expired.
+        if (! $paymentRequest->isTerminal() && $this->payments->enabled()) {
+            try {
+                $this->payments->verifyAndSettle($paymentRequest);
+            } catch (\Throwable $e) {
+                // Swallow: a failed verify must not 500 the poll or leak gateway
+                // detail. We degrade to today's behaviour — report the local row.
+                Log::warning('Give status poll settlement failed', [
+                    'reference' => $paymentRequest->reference,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+
+            $paymentRequest->refresh();
+        }
+
         $status = $paymentRequest->status;
 
         // A still-pending push whose expiry has passed is reported as Expired so

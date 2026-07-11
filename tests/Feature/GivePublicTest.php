@@ -5,9 +5,11 @@ namespace Tests\Feature;
 use App\Enum\PaymentRequestStatus;
 use App\Enum\Role;
 use App\Models\Campaign;
+use App\Models\Donation;
 use App\Models\PaymentRequest;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\URL;
@@ -30,6 +32,44 @@ class GivePublicTest extends TestCase
             'role' => Role::FinanceOfficer,
             'is_super_admin' => false,
             'email_verified_at' => now(),
+        ]);
+    }
+
+    /**
+     * Turn the gateway on with dummy (test-only) credentials so enabled() is
+     * true and the status poll re-verifies. These never leave the test process.
+     */
+    private function enableGateway(): void
+    {
+        Config::set('services.digicash.enabled', true);
+        Config::set('services.digicash.client_id', 'test-client');
+        Config::set('services.digicash.client_secret', 'test-secret');
+        Config::set('services.digicash.base_url', 'https://gw.test');
+        Config::set('services.digicash.service_ids', [
+            'mpesa' => 101, 'tigo' => 102, 'airtel' => 103, 'halopesa' => 104,
+        ]);
+        Cache::flush();
+    }
+
+    /** A verify-by-reference response for a given reference and gateway status. */
+    private function fakeGateway(string $reference, string $status, array $overrides = []): void
+    {
+        Http::fake([
+            'https://gw.test/api/client/authenticate' => Http::response([
+                'data' => ['id_token' => 'tok-123', 'expiryTime' => 3600],
+            ]),
+            "https://gw.test/api/client/payments/transactions/reference/{$reference}" => Http::response([
+                'data' => array_merge([
+                    'id' => 'gw-pay-1',
+                    'referenceId' => $reference,
+                    'status' => $status,
+                    'amount' => 50_000,
+                    'phone' => '255745000111',
+                    'partnerTransactionId' => 'MPESA-XYZ-1',
+                    'paymentMethod' => 'mpesa',
+                    'message' => 'ok',
+                ], $overrides),
+            ]),
         ]);
     }
 
@@ -90,6 +130,170 @@ class GivePublicTest extends TestCase
 
         // Virtual only — the DB row stays Pending so a late settlement can land.
         $this->assertSame(PaymentRequestStatus::Pending, $request->fresh()->status);
+    }
+
+    public function test_status_poll_settles_a_gateway_confirmed_success(): void
+    {
+        $this->enableGateway();
+
+        $request = PaymentRequest::factory()->create([
+            'reference' => 'PETRA-PAY-2026-100001',
+            'amount' => 50_000,
+            'phone' => '255745000111',
+            'carrier' => 'mpesa',
+            'status' => PaymentRequestStatus::Pending->value,
+        ]);
+
+        $this->fakeGateway('PETRA-PAY-2026-100001', 'SUCCESSFUL');
+
+        $url = URL::signedRoute('give.status', ['paymentRequest' => $request->reference]);
+
+        $this->getJson($url)
+            ->assertOk()
+            ->assertJson(['status' => 'Success', 'message' => null]);
+
+        // Settles exactly as via the webhook: request Success, donation recorded.
+        $request->refresh();
+        $this->assertSame(PaymentRequestStatus::Success, $request->status);
+        $this->assertNotNull($request->donation_id);
+        $this->assertSame(1, Donation::count());
+        $this->assertSame(50000.0, (float) Donation::find($request->donation_id)->amount);
+
+        // Idempotent — a second poll (or a late webhook) records no second gift.
+        $this->getJson($url)->assertOk()->assertJson(['status' => 'Success']);
+        $this->assertSame(1, Donation::count());
+    }
+
+    public function test_status_poll_leaves_a_gateway_pending_request_untouched(): void
+    {
+        $this->enableGateway();
+
+        $request = PaymentRequest::factory()->create([
+            'reference' => 'PETRA-PAY-2026-100002',
+            'amount' => 50_000,
+            'phone' => '255745000111',
+            'carrier' => 'mpesa',
+            'status' => PaymentRequestStatus::Pending->value,
+        ]);
+
+        // Gateway still processing — verify settles nothing.
+        $this->fakeGateway('PETRA-PAY-2026-100002', 'PENDING');
+
+        $url = URL::signedRoute('give.status', ['paymentRequest' => $request->reference]);
+
+        $this->getJson($url)
+            ->assertOk()
+            ->assertJson(['status' => 'Pending', 'message' => null]);
+
+        $request->refresh();
+        $this->assertSame(PaymentRequestStatus::Pending, $request->status);
+        $this->assertNull($request->donation_id);
+        $this->assertSame(0, Donation::count());
+    }
+
+    public function test_status_poll_degrades_gracefully_on_gateway_error(): void
+    {
+        $this->enableGateway();
+
+        $request = PaymentRequest::factory()->create([
+            'reference' => 'PETRA-PAY-2026-100003',
+            'amount' => 50_000,
+            'phone' => '255745000111',
+            'carrier' => 'mpesa',
+            'status' => PaymentRequestStatus::Pending->value,
+        ]);
+
+        // Every gateway call errors — the poll must still answer 200 with the
+        // current status and never touch the row.
+        Http::fake(['*' => Http::response('gateway down', 500)]);
+
+        $url = URL::signedRoute('give.status', ['paymentRequest' => $request->reference]);
+
+        $this->getJson($url)
+            ->assertOk()
+            ->assertJson(['status' => 'Pending', 'message' => null]);
+
+        $request->refresh();
+        $this->assertSame(PaymentRequestStatus::Pending, $request->status);
+        $this->assertNull($request->donation_id);
+        $this->assertSame(0, Donation::count());
+    }
+
+    public function test_status_poll_settles_a_confirmed_success_past_expiry(): void
+    {
+        $this->enableGateway();
+
+        // Push expired an hour ago; the gateway confirms success. The verify runs
+        // BEFORE the virtual-Expired short-circuit, so this settles, not Expired.
+        $request = PaymentRequest::factory()->create([
+            'reference' => 'PETRA-PAY-2026-100004',
+            'amount' => 50_000,
+            'phone' => '255745000111',
+            'carrier' => 'mpesa',
+            'status' => PaymentRequestStatus::Pending->value,
+            'expires_at' => now()->subHour(),
+        ]);
+
+        $this->fakeGateway('PETRA-PAY-2026-100004', 'SUCCESSFUL');
+
+        $url = URL::signedRoute('give.status', ['paymentRequest' => $request->reference]);
+
+        $this->getJson($url)
+            ->assertOk()
+            ->assertJson(['status' => 'Success', 'message' => null]);
+
+        $request->refresh();
+        $this->assertSame(PaymentRequestStatus::Success, $request->status);
+        $this->assertNotNull($request->donation_id);
+        $this->assertSame(1, Donation::count());
+    }
+
+    public function test_status_poll_still_reports_expired_when_gateway_stays_pending(): void
+    {
+        $this->enableGateway();
+
+        // Expired and the gateway is still pending → virtual Expired, row intact.
+        $request = PaymentRequest::factory()->create([
+            'reference' => 'PETRA-PAY-2026-100005',
+            'amount' => 50_000,
+            'phone' => '255745000111',
+            'carrier' => 'mpesa',
+            'status' => PaymentRequestStatus::Pending->value,
+            'expires_at' => now()->subMinute(),
+        ]);
+
+        $this->fakeGateway('PETRA-PAY-2026-100005', 'PENDING');
+
+        $url = URL::signedRoute('give.status', ['paymentRequest' => $request->reference]);
+
+        $this->getJson($url)
+            ->assertOk()
+            ->assertJson([
+                'status' => 'Expired',
+                'message' => __('give.status.expired_public'),
+            ]);
+
+        $this->assertSame(PaymentRequestStatus::Pending, $request->fresh()->status);
+    }
+
+    public function test_status_poll_makes_no_http_call_when_payments_disabled(): void
+    {
+        // Gateway off (the test-env default) — the poll must never call out, so
+        // the zero-outbound guarantee holds on the public give page.
+        Config::set('services.digicash.enabled', false);
+        Http::fake();
+
+        $request = PaymentRequest::factory()->create([
+            'status' => PaymentRequestStatus::Pending->value,
+        ]);
+
+        $url = URL::signedRoute('give.status', ['paymentRequest' => $request->reference]);
+
+        $this->getJson($url)
+            ->assertOk()
+            ->assertJson(['status' => 'Pending', 'message' => null]);
+
+        Http::assertNothingSent();
     }
 
     public function test_push_records_request_and_sends_no_http_when_disabled(): void

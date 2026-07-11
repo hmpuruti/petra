@@ -38,13 +38,13 @@ const form = useForm({
     notes: '',
     tag_ids: [],
     contacts: [],
-    force: false,
+    confirmed_duplicate: false,
 });
 
 const duplicates = computed(() => page.props.flash?.duplicateCandidates || []);
 
-const submit = (force = false) => {
-    form.force = force;
+const submit = (confirmedDuplicate = false) => {
+    form.confirmed_duplicate = confirmedDuplicate;
     form.post(route('donors.store'), { preserveScroll: true });
 };
 </script>
@@ -66,19 +66,44 @@ const submit = (force = false) => {
 
             <!-- Duplicate warning -->
             <div v-if="duplicates.length" class="mt-6 rounded-lg border border-warning-500/40 bg-warning-50 p-4">
-                <p class="text-sm font-semibold text-warning-700">{{ t('donors.duplicates.warning') }}</p>
-                <ul class="mt-2 space-y-1">
-                    <li v-for="d in duplicates" :key="d.donor.id" class="flex items-center gap-2 text-sm text-warning-700">
-                        <Link :href="route('donors.show', d.donor.id)" class="font-medium underline">
-                            {{ d.donor.name }} ({{ d.donor.donor_code }})
-                        </Link>
-                        <span class="text-warning-700">· {{ d.reasons.join(', ') }}</span>
-                        <Badge color="amber" :label="`${d.confidence}%`" />
+                <p class="text-sm font-semibold text-warning-700">{{ t('donors.duplicates.existing_title') }}</p>
+                <p class="mt-1 text-sm text-warning-700/90">{{ t('donors.duplicates.existing_help') }}</p>
+
+                <ul class="mt-3 space-y-2">
+                    <li
+                        v-for="d in duplicates"
+                        :key="d.donor.id"
+                        class="flex flex-col gap-2 rounded-md border border-warning-500/30 bg-white p-3 sm:flex-row sm:items-center sm:justify-between"
+                    >
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <a
+                                    :href="route('donors.show', d.donor.id)"
+                                    target="_blank"
+                                    rel="noopener"
+                                    class="font-medium text-neutral-800 underline"
+                                    :title="t('donors.duplicates.open_in_new_tab')"
+                                >
+                                    {{ d.donor.name }}
+                                </a>
+                                <span class="text-xs font-medium text-neutral-500">{{ d.donor.donor_code }}</span>
+                            </div>
+                            <div class="mt-1 flex flex-wrap items-center gap-2 text-xs text-neutral-500">
+                                <span v-if="d.donor.primary_phone">{{ d.donor.primary_phone }}</span>
+                                <Badge v-for="reason in d.reasons" :key="reason" color="amber" :label="reason" />
+                            </div>
+                        </div>
+                        <div class="shrink-0">
+                            <Link :href="route('donors.show', d.donor.id)">
+                                <SecondaryButton type="button">{{ t('donors.duplicates.use_existing') }}</SecondaryButton>
+                            </Link>
+                        </div>
                     </li>
                 </ul>
-                <div class="mt-3">
+
+                <div class="mt-3 flex justify-end">
                     <PrimaryButton :disabled="form.processing" @click="submit(true)">
-                        {{ t('donors.duplicates.save_anyway') }}
+                        {{ t('donors.duplicates.create_anyway') }}
                     </PrimaryButton>
                 </div>
             </div>

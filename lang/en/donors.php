@@ -87,11 +87,17 @@ return [
         'warning' => 'A donor with similar details already exists:',
         'match_phone' => 'Same phone number',
         'match_email' => 'Same email',
-        'match_name' => 'Similar name',
+        'match_name' => 'Same name',
+        'match_bank_account' => 'Same bank account',
         'confidence' => 'Match confidence',
         'review' => 'Review',
         'merge_into' => 'Merge into this donor',
         'save_anyway' => 'Not a duplicate — save anyway',
+        'existing_title' => 'Possible existing donors',
+        'existing_help' => 'One or more donors already match the details you entered. Open a record to check, use an existing donor, or create a new one anyway.',
+        'use_existing' => 'Use existing donor',
+        'create_anyway' => 'Create anyway',
+        'open_in_new_tab' => 'Open donor profile in a new tab',
     ],
 
     'merge' => [

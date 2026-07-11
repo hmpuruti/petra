@@ -163,7 +163,14 @@ class DonationService
             return null;
         }
 
-        $existing = Donor::where('name', $name)->first();
+        // Reuse an existing donor whose name matches after normalisation
+        // (case/whitespace-insensitive). Stored names keep their original
+        // casing; only the comparison is normalised.
+        $normalized = \App\Support\DonorName::normalize($name);
+        $existing = Donor::query()
+            ->orderBy('id')
+            ->get(['id', 'name'])
+            ->first(fn (Donor $donor) => \App\Support\DonorName::normalize($donor->name) === $normalized);
         if ($existing) {
             return $existing->id;
         }

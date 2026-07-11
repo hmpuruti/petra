@@ -118,6 +118,77 @@ class DonorCrmTest extends TestCase
         $this->assertSame(2, Donor::where('name', 'John Doe')->count());
     }
 
+    public function test_store_warns_on_normalized_name_duplicate_then_confirms(): void
+    {
+        Donor::factory()->create(['name' => 'John Doe']);
+
+        // Same name, different casing and whitespace — a normalised match.
+        $payload = [
+            'type' => DonorType::Individual->value,
+            'status' => DonorStatus::NewLead->value,
+            'name' => '  john   DOE ',
+            'language' => Language::English->value,
+            'recognition_preference' => RecognitionPreference::ShowName->value,
+            'tag_ids' => [],
+            'contacts' => [],
+        ];
+
+        // Bounced back with the existing donor as a candidate, nothing created.
+        $this->actingAs($this->admin())
+            ->post(route('donors.store'), $payload)
+            ->assertRedirect()
+            ->assertSessionHas('duplicateCandidates');
+        $this->assertSame(1, Donor::count());
+
+        // Confirming the duplicate creates the second record.
+        $this->actingAs($this->admin())
+            ->post(route('donors.store'), [...$payload, 'confirmed_duplicate' => true])
+            ->assertRedirect();
+        $this->assertSame(2, Donor::count());
+    }
+
+    public function test_store_creates_immediately_for_unique_name(): void
+    {
+        Donor::factory()->create(['name' => 'John Doe']);
+
+        $this->actingAs($this->admin())
+            ->post(route('donors.store'), [
+                'type' => DonorType::Individual->value,
+                'status' => DonorStatus::NewLead->value,
+                'name' => 'Fatuma Said',
+                'language' => Language::English->value,
+                'recognition_preference' => RecognitionPreference::ShowName->value,
+                'tag_ids' => [],
+                'contacts' => [],
+            ])
+            ->assertRedirect()
+            ->assertSessionMissing('duplicateCandidates');
+
+        $this->assertNotNull(Donor::firstWhere('name', 'Fatuma Said'));
+    }
+
+    public function test_store_detects_phone_duplicate_across_formatting(): void
+    {
+        Donor::factory()->create(['name' => 'Existing Donor', 'primary_phone' => '+255 744 123 456']);
+
+        // A differently formatted number that shares the last 9 digits.
+        $this->actingAs($this->admin())
+            ->post(route('donors.store'), [
+                'type' => DonorType::Individual->value,
+                'status' => DonorStatus::NewLead->value,
+                'name' => 'Someone Else',
+                'primary_phone' => '0744123456',
+                'language' => Language::English->value,
+                'recognition_preference' => RecognitionPreference::ShowName->value,
+                'tag_ids' => [],
+                'contacts' => [],
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('duplicateCandidates');
+
+        $this->assertNull(Donor::firstWhere('name', 'Someone Else'));
+    }
+
     public function test_donation_form_generates_reference(): void
     {
         $this->actingAs($this->admin())

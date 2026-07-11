@@ -71,19 +71,29 @@ class DonorController extends Controller
     {
         $validated = $this->validateDonor($request);
 
-        if (! $request->boolean('force')) {
-            $candidates = $detector->candidatesFor(
+        // Soft duplicate confirmation: unless the officer has already confirmed
+        // (or explicitly forced past) the warning, surface likely existing
+        // donors — matched on normalised name, phone (last 9) or bank account —
+        // so they can pick the existing record or consciously create anyway.
+        // Nothing is ever merged or modified here.
+        if (! $request->boolean('confirmed_duplicate') && ! $request->boolean('force')) {
+            $candidates = $detector->likelyDuplicatesFor(
                 $validated['name'],
                 $validated['primary_phone'] ?? null,
-                $validated['email'] ?? null,
+                $validated['bank_account'] ?? null,
             );
 
             if ($candidates->isNotEmpty()) {
                 return back()
                     ->withInput()
                     ->with('duplicateCandidates', $candidates->map(fn ($m) => [
-                        'donor' => $this->presentRow($m['donor']),
-                        'confidence' => $m['confidence'],
+                        'donor' => [
+                            'id' => $m['donor']->id,
+                            'name' => $m['donor']->name,
+                            'donor_code' => $m['donor']->donor_code,
+                            'primary_phone' => $m['donor']->primary_phone,
+                            'total_received' => $m['donor']->total_received,
+                        ],
                         'reasons' => $m['reasons'],
                     ])->all());
             }
@@ -91,7 +101,7 @@ class DonorController extends Controller
 
         $donor = DB::transaction(function () use ($validated, $request, $references) {
             $donor = Donor::create([
-                ...collect($validated)->except(['tag_ids', 'contacts', 'force'])->all(),
+                ...collect($validated)->except(['tag_ids', 'contacts', 'force', 'confirmed_duplicate'])->all(),
                 'donor_code' => $references->donorCode(),
                 'created_by' => $request->user()->id,
             ]);
@@ -131,7 +141,7 @@ class DonorController extends Controller
         $validated = $this->validateDonor($request);
 
         DB::transaction(function () use ($donor, $validated) {
-            $donor->update(collect($validated)->except(['tag_ids', 'contacts', 'force'])->all());
+            $donor->update(collect($validated)->except(['tag_ids', 'contacts', 'force', 'confirmed_duplicate'])->all());
             $donor->tags()->sync($validated['tag_ids'] ?? []);
             $this->syncContacts($donor, $validated['contacts'] ?? []);
         });
@@ -236,6 +246,7 @@ class DonorController extends Controller
             'contacts.*.label' => ['nullable', 'string', 'max:100'],
             'contacts.*.is_primary' => ['boolean'],
             'force' => ['boolean'],
+            'confirmed_duplicate' => ['boolean'],
         ]);
     }
 

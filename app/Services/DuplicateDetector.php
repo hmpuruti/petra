@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Donor;
+use App\Support\DonorName;
 use Illuminate\Support\Collection;
 
 /**
@@ -66,6 +67,46 @@ class DuplicateDetector
 
         return collect($matches)
             ->sortByDesc('confidence')
+            ->values();
+    }
+
+    /**
+     * Likely duplicates for the manual "New Donor" form: donors whose name
+     * matches after normalisation, whose phone matches on the last 9 digits,
+     * or whose bank account matches exactly. This is a deterministic soft
+     * warning — staff can still create the donor consciously. Never merges or
+     * modifies existing donors.
+     *
+     * @return Collection<int, array{donor: Donor, reasons: array<int, string>}>
+     */
+    public function likelyDuplicatesFor(?string $name, ?string $phone, ?string $bankAccount = null, ?int $excludeId = null): Collection
+    {
+        $normalizedName = $name !== null && trim($name) !== '' ? DonorName::normalize($name) : null;
+        $normalizedPhone = DonorName::normalizePhone($phone);
+        $bankAccount = filled($bankAccount) ? trim($bankAccount) : null;
+
+        if ($normalizedName === null && $normalizedPhone === null && $bankAccount === null) {
+            return collect();
+        }
+
+        $matches = [];
+
+        foreach (Donor::query()->when($excludeId, fn ($q) => $q->whereKeyNot($excludeId))->get() as $donor) {
+            if ($normalizedName !== null && DonorName::normalize($donor->name) === $normalizedName) {
+                $this->record($matches, $donor, self::NAME_STRONG, __('donors.duplicates.match_name'));
+            }
+
+            if ($normalizedPhone !== null && DonorName::normalizePhone($donor->primary_phone) === $normalizedPhone) {
+                $this->record($matches, $donor, self::PHONE, __('donors.duplicates.match_phone'));
+            }
+
+            if ($bankAccount !== null && filled($donor->bank_account) && trim($donor->bank_account) === $bankAccount) {
+                $this->record($matches, $donor, self::PHONE, __('donors.duplicates.match_bank_account'));
+            }
+        }
+
+        return collect($matches)
+            ->map(fn ($m) => ['donor' => $m['donor'], 'reasons' => $m['reasons']])
             ->values();
     }
 

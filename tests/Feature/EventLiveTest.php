@@ -52,6 +52,23 @@ class EventLiveTest extends TestCase
         $this->get(URL::signedRoute('events.live', $event).'x')->assertForbidden();
     }
 
+    public function test_expired_live_link_is_rejected(): void
+    {
+        $event = $this->makeEvent();
+
+        $url = URL::temporarySignedRoute(
+            'events.live',
+            now()->addDays(config('petra.live_link_ttl_days')),
+            $event,
+        );
+
+        $this->get($url)->assertOk();
+
+        // Past the TTL the temporary signature no longer validates.
+        $this->travel(config('petra.live_link_ttl_days') + 1)->days();
+        $this->get($url)->assertForbidden();
+    }
+
     public function test_aggregates_only_count_effective_donations(): void
     {
         $event = $this->makeEvent();

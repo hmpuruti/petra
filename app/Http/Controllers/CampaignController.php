@@ -75,7 +75,11 @@ class CampaignController extends Controller
 
         return Inertia::render('Campaigns/Show', [
             'campaign' => $this->presentCampaign($campaign),
-            'giveUrl' => URL::signedRoute('give.show', ['campaign' => $campaign->id]),
+            'giveUrl' => URL::temporarySignedRoute(
+                'give.show',
+                now()->addDays(config('petra.give_link_ttl_days')),
+                ['campaign' => $campaign->id],
+            ),
             'giveQrUrl' => route('give-qr.campaign', $campaign->id),
         ]);
     }

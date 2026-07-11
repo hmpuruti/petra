@@ -54,6 +54,44 @@ class GivePublicTest extends TestCase
         $this->get(route('give.show'))->assertForbidden();
     }
 
+    public function test_expired_give_link_is_rejected(): void
+    {
+        $campaign = Campaign::factory()->create();
+
+        $url = URL::temporarySignedRoute(
+            'give.show',
+            now()->addDays(config('petra.give_link_ttl_days')),
+            ['campaign' => $campaign->id],
+        );
+
+        // Valid now.
+        $this->get($url)->assertOk();
+
+        // A day past the TTL, the temporary signature is rejected.
+        $this->travel(config('petra.give_link_ttl_days') + 1)->days();
+        $this->get($url)->assertForbidden();
+    }
+
+    public function test_status_reports_expired_for_pending_request_past_expiry(): void
+    {
+        $request = PaymentRequest::factory()->create([
+            'status' => PaymentRequestStatus::Pending->value,
+            'expires_at' => now()->subMinute(),
+        ]);
+
+        $url = URL::signedRoute('give.status', ['paymentRequest' => $request->reference]);
+
+        $this->getJson($url)
+            ->assertOk()
+            ->assertJson([
+                'status' => 'Expired',
+                'message' => __('give.status.expired_public'),
+            ]);
+
+        // Virtual only — the DB row stays Pending so a late settlement can land.
+        $this->assertSame(PaymentRequestStatus::Pending, $request->fresh()->status);
+    }
+
     public function test_push_records_request_and_sends_no_http_when_disabled(): void
     {
         Config::set('services.digicash.enabled', false);

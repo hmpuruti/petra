@@ -44,7 +44,13 @@ class GiveController extends Controller
                 'suggested_amount' => $amount,
             ],
             'enabled' => $this->payments->enabled(),
-            'pushUrl' => URL::signedRoute('give.push', $this->contextParams($campaignId, $eventId, $amount)),
+            // Page-session artifact — minted fresh on each page load, so a short
+            // one-day window is plenty for the visitor to submit the form.
+            'pushUrl' => URL::temporarySignedRoute(
+                'give.push',
+                now()->addDay(),
+                $this->contextParams($campaignId, $eventId, $amount),
+            ),
         ]);
     }
 
@@ -77,7 +83,13 @@ class GiveController extends Controller
         return response()->json([
             'reference' => $paymentRequest->reference,
             'status' => $paymentRequest->status->name,
-            'status_url' => URL::signedRoute('give.status', ['paymentRequest' => $paymentRequest->reference]),
+            // Page-session artifact, minted per push — a one-day poll window
+            // comfortably outlasts the ~2-minute client-side polling loop.
+            'status_url' => URL::temporarySignedRoute(
+                'give.status',
+                now()->addDay(),
+                ['paymentRequest' => $paymentRequest->reference],
+            ),
             'enabled' => $this->payments->enabled(),
         ]);
     }
@@ -89,6 +101,19 @@ class GiveController extends Controller
     public function status(PaymentRequest $paymentRequest): JsonResponse
     {
         $status = $paymentRequest->status;
+
+        // A still-pending push whose expiry has passed is reported as Expired so
+        // the page stops polling. This is a virtual status only — the DB row is
+        // left untouched, because a genuine late gateway confirmation must still
+        // be able to settle it.
+        if ($status === PaymentRequestStatus::Pending
+            && $paymentRequest->expires_at !== null
+            && $paymentRequest->expires_at->isPast()) {
+            return response()->json([
+                'status' => 'Expired',
+                'message' => __('give.status.expired_public'),
+            ]);
+        }
 
         return response()->json([
             'status' => $status->name,

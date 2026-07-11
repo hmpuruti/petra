@@ -60,6 +60,14 @@ return [
     // exposes the raw gateway response_message.
     'status' => [
         'failed_public' => 'The payment could not be completed.',
+        'expired_public' => 'This request has expired. Please start again.',
+    ],
+
+    // Shown when a pending request is no longer being polled because its window
+    // has elapsed. The visitor can start over.
+    'expired' => [
+        'title' => 'This request has expired',
+        'body' => 'No money has left your account. Please start again to give.',
     ],
 
     'footer' => 'Petra Elderly Centre',

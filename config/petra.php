@@ -30,4 +30,18 @@ return [
         'address' => env('PETRA_ORG_ADDRESS', 'P.O. Box 1000, Morogoro, Tanzania'),
     ],
 
+    // Lifetimes for the signed public links Petra mints. Give links are printed
+    // on posters and QR codes, so they stay valid for a long window; the
+    // big-screen live link is shorter-lived (it is refreshed per event).
+    'give_link_ttl_days' => (int) env('GIVE_LINK_TTL_DAYS', 365),
+    'live_link_ttl_days' => (int) env('LIVE_LINK_TTL_DAYS', 30),
+
+    // A mobile-money push is only worth polling for a short window — after
+    // payment_request_ttl_minutes the request is treated as Expired for the
+    // supporter's UI. Settlement stays tolerant: a genuine late gateway
+    // confirmation always books, but one arriving after the grace window is
+    // additionally logged so finance can review it.
+    'payment_request_ttl_minutes' => (int) env('PAYMENT_REQUEST_TTL_MINUTES', 30),
+    'payment_request_grace_minutes' => (int) env('PAYMENT_REQUEST_GRACE_MINUTES', 1440),
+
 ];

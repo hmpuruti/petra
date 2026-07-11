@@ -20,12 +20,20 @@ class GiveLinkController extends Controller
 {
     public function campaign(Campaign $campaign): Response
     {
-        return $this->svg(URL::signedRoute('give.show', ['campaign' => $campaign->id]));
+        return $this->svg(URL::temporarySignedRoute(
+            'give.show',
+            now()->addDays(config('petra.give_link_ttl_days')),
+            ['campaign' => $campaign->id],
+        ));
     }
 
     public function event(Event $event): Response
     {
-        return $this->svg(URL::signedRoute('give.show', ['event' => $event->id]));
+        return $this->svg(URL::temporarySignedRoute(
+            'give.show',
+            now()->addDays(config('petra.give_link_ttl_days')),
+            ['event' => $event->id],
+        ));
     }
 
     /**

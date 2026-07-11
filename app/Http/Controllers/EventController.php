@@ -143,8 +143,16 @@ class EventController extends Controller
                 ]),
             ],
             'guestStatuses' => Enums::options(GuestStatus::class),
-            'liveUrl' => URL::signedRoute('events.live', $event),
-            'giveUrl' => URL::signedRoute('give.show', ['event' => $event->id]),
+            'liveUrl' => URL::temporarySignedRoute(
+                'events.live',
+                now()->addDays(config('petra.live_link_ttl_days')),
+                $event,
+            ),
+            'giveUrl' => URL::temporarySignedRoute(
+                'give.show',
+                now()->addDays(config('petra.give_link_ttl_days')),
+                ['event' => $event->id],
+            ),
             'giveQrUrl' => route('give-qr.event', $event->id),
         ]);
     }

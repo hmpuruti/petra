@@ -13,6 +13,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Http;
+use Spatie\Activitylog\Models\Activity;
 use Tests\TestCase;
 
 class DigiCashPaymentTest extends TestCase
@@ -289,6 +290,70 @@ class DigiCashPaymentTest extends TestCase
         $donation = Donation::find($request->donation_id);
         $this->assertNotNull($donation);
         $this->assertNull($donation->donor_id);
+    }
+
+    public function test_expired_request_still_settles_a_confirmed_gateway_success(): void
+    {
+        $this->enableGateway();
+
+        // Push expired an hour ago, but still within the grace window.
+        $request = PaymentRequest::factory()->create([
+            'reference' => 'PETRA-PAY-2026-000020',
+            'amount' => 50_000,
+            'phone' => '255745000111',
+            'carrier' => 'mpesa',
+            'status' => PaymentRequestStatus::Pending->value,
+            'expires_at' => now()->subHour(),
+        ]);
+
+        $this->fakeGateway('PETRA-PAY-2026-000020', 'SUCCESSFUL');
+
+        $this->postJson(route('webhooks.digicash'), [
+            'data' => ['referenceId' => 'PETRA-PAY-2026-000020'],
+        ])->assertOk();
+
+        $request->refresh();
+        // Money is never dropped — the confirmed gift settles despite expiry.
+        $this->assertSame(PaymentRequestStatus::Success, $request->status);
+        $this->assertNotNull($request->donation_id);
+        $this->assertSame(1, Donation::count());
+
+        // Within grace → no late-confirmation flag.
+        $this->assertSame(0, Activity::where('description', 'late_gateway_confirmation')->count());
+    }
+
+    public function test_settlement_after_grace_window_settles_and_logs_a_warning(): void
+    {
+        $this->enableGateway();
+
+        $grace = (int) config('petra.payment_request_grace_minutes');
+
+        // Expired, and well past the grace window too.
+        $request = PaymentRequest::factory()->create([
+            'reference' => 'PETRA-PAY-2026-000021',
+            'amount' => 50_000,
+            'phone' => '255745000111',
+            'carrier' => 'mpesa',
+            'status' => PaymentRequestStatus::Pending->value,
+            'expires_at' => now()->subMinutes($grace + 60),
+        ]);
+
+        $this->fakeGateway('PETRA-PAY-2026-000021', 'SUCCESSFUL');
+
+        $this->postJson(route('webhooks.digicash'), [
+            'data' => ['referenceId' => 'PETRA-PAY-2026-000021'],
+        ])->assertOk();
+
+        $request->refresh();
+        // Still settles — never reject genuine money.
+        $this->assertSame(PaymentRequestStatus::Success, $request->status);
+        $this->assertNotNull($request->donation_id);
+
+        // Past grace → a late-confirmation activity entry is recorded for review.
+        $activity = Activity::where('description', 'late_gateway_confirmation')->first();
+        $this->assertNotNull($activity);
+        $this->assertSame($request->id, $activity->subject_id);
+        $this->assertSame(PaymentRequest::class, $activity->subject_type);
     }
 
     public function test_webhook_failure_marks_failed_with_no_donation(): void

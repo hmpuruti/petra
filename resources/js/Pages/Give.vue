@@ -91,6 +91,14 @@ const checkStatus = async () => {
             view.value = 'failed';
             return;
         }
+
+        // The request window has elapsed — stop polling and let the visitor
+        // start over. A late settlement is still possible server-side.
+        if (data.status === 'Expired') {
+            teardown();
+            view.value = 'expired';
+            return;
+        }
     } catch (e) {
         // A transient poll error is not terminal — the next tick retries.
     }
@@ -261,6 +269,20 @@ onUnmounted(teardown);
                     </div>
                     <h2 class="mt-4 text-base font-semibold text-neutral-900">{{ t('give.failed.title') }}</h2>
                     <p class="mt-1 text-sm text-neutral-500">{{ failureMessage || t('give.failed.body') }}</p>
+                    <PrimaryButton type="button" class="mt-5 w-full justify-center py-2.5" @click="reset">
+                        {{ t('give.actions.try_again') }}
+                    </PrimaryButton>
+                </div>
+
+                <!-- Expired -->
+                <div v-else-if="view === 'expired'" class="py-4 text-center">
+                    <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-danger-50">
+                        <svg class="h-7 w-7 text-danger-600" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+                        </svg>
+                    </div>
+                    <h2 class="mt-4 text-base font-semibold text-neutral-900">{{ t('give.expired.title') }}</h2>
+                    <p class="mt-1 text-sm text-neutral-500">{{ t('give.expired.body') }}</p>
                     <PrimaryButton type="button" class="mt-5 w-full justify-center py-2.5" @click="reset">
                         {{ t('give.actions.try_again') }}
                     </PrimaryButton>

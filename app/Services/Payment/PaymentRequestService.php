@@ -52,7 +52,7 @@ class PaymentRequestService
      * gateway. A gateway failure never surfaces to the public caller: the row is
      * marked Failed with a message instead.
      *
-     * @param  array<string, mixed>  $data  amount, phone, campaign_id?, event_id?, expires_at?
+     * @param  array<string, mixed>  $data  amount, phone, campaign_id?, event_id?
      */
     public function initiate(array $data): PaymentRequest
     {
@@ -64,7 +64,10 @@ class PaymentRequestService
             'status' => PaymentRequestStatus::Pending->value,
             'campaign_id' => $data['campaign_id'] ?? null,
             'event_id' => $data['event_id'] ?? null,
-            'expires_at' => $data['expires_at'] ?? null,
+            // The push is only worth polling for a short window; after this the
+            // supporter's UI treats it as expired. Settlement stays tolerant of
+            // late gateway confirmations regardless of this deadline.
+            'expires_at' => now()->addMinutes(config('petra.payment_request_ttl_minutes')),
         ]);
 
         if (! $this->enabled()) {
@@ -189,6 +192,11 @@ class PaymentRequestService
                     'response_message' => $payment->getMessage(),
                 ]);
 
+                // Money is never dropped: a confirmed success always settles.
+                // But a confirmation arriving after the grace window is unusual —
+                // flag it (log + activity trail) so finance can review it.
+                $this->flagIfLate($locked->fresh());
+
                 return $locked->fresh();
             }
 
@@ -204,6 +212,40 @@ class PaymentRequestService
             // Still pending at the gateway — nothing settles yet.
             return $locked->fresh();
         });
+    }
+
+    /**
+     * A confirmed success always settles — money is never rejected for being
+     * late. When it lands after expires_at + the grace window, though, record a
+     * warning and an activity-log entry so finance can review the tail case.
+     */
+    private function flagIfLate(PaymentRequest $request): void
+    {
+        if ($request->expires_at === null) {
+            return;
+        }
+
+        $grace = (int) config('petra.payment_request_grace_minutes');
+        $deadline = $request->expires_at->copy()->addMinutes($grace);
+
+        if (now()->lessThanOrEqualTo($deadline)) {
+            return;
+        }
+
+        Log::warning('Gateway confirmed success after the grace window; settled anyway', [
+            'reference' => $request->reference,
+            'expires_at' => $request->expires_at->toIso8601String(),
+            'grace_minutes' => $grace,
+        ]);
+
+        activity()
+            ->performedOn($request)
+            ->withProperties([
+                'reference' => $request->reference,
+                'expires_at' => $request->expires_at->toIso8601String(),
+                'grace_minutes' => $grace,
+            ])
+            ->log('late_gateway_confirmation');
     }
 
     /**

@@ -12,6 +12,7 @@ use App\Models\Donor;
 use App\Models\Pledge;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class DonationDonorPickerTest extends TestCase
@@ -25,6 +26,22 @@ class DonationDonorPickerTest extends TestCase
             'is_super_admin' => false,
             'email_verified_at' => now(),
         ]);
+    }
+
+    public function test_donation_create_page_exposes_bank_account_in_donor_options(): void
+    {
+        $finance = $this->user(Role::FinanceOfficer);
+        Donor::factory()->create([
+            'name' => 'Zawadi Kimaro',
+            'bank_account' => 'TZ8940000000000000000999',
+        ]);
+
+        $this->actingAs($finance)
+            ->get(route('donations.create'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Donations/Create')
+                ->where('options.donors.0.bank_account', 'TZ8940000000000000000999'));
     }
 
     public function test_donation_with_donor_name_creates_the_donor_and_the_donation(): void

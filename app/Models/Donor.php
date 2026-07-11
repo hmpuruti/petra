@@ -32,6 +32,7 @@ class Donor extends Model
         'salutation',
         'primary_phone',
         'email',
+        'bank_account',
         'address',
         'country',
         'language',

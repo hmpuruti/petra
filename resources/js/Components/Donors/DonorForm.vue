@@ -84,6 +84,11 @@ const consentFields = [
                     <InputError :message="form.errors.email" class="mt-1" />
                 </div>
                 <div>
+                    <InputLabel :value="t('donors.fields.bank_account')" />
+                    <TextInput v-model="form.bank_account" type="text" class="mt-1 block w-full" />
+                    <InputError :message="form.errors.bank_account" class="mt-1" />
+                </div>
+                <div>
                     <InputLabel :value="t('donors.fields.country')" />
                     <TextInput v-model="form.country" type="text" class="mt-1 block w-full" />
                     <InputError :message="form.errors.country" class="mt-1" />

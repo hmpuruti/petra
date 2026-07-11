@@ -35,6 +35,7 @@ return [
         'salutation' => 'Salutation',
         'primary_phone' => 'Primary phone',
         'email' => 'Email',
+        'bank_account' => 'Bank account number',
         'address' => 'Address',
         'country' => 'Country',
         'language' => 'Preferred language',

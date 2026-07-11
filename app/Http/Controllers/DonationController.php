@@ -59,7 +59,7 @@ class DonationController extends Controller
 
         return Inertia::render('Donations/Create', [
             'options' => [
-                'donors' => Donor::orderBy('name')->limit(500)->get(['id', 'name', 'donor_code', 'primary_phone']),
+                'donors' => Donor::orderBy('name')->limit(500)->get(['id', 'name', 'donor_code', 'primary_phone', 'bank_account']),
                 'channels' => Enums::options(DonationChannel::class),
                 'campaigns' => \App\Models\Campaign::active()->orderBy('title')->get(['id', 'title', 'fund_id']),
                 'funds' => \App\Models\Fund::where('is_active', true)->orderBy('name')->get(['id', 'name']),

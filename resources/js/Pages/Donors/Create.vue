@@ -24,6 +24,7 @@ const form = useForm({
     salutation: '',
     primary_phone: '',
     email: '',
+    bank_account: '',
     address: '',
     country: 'Tanzania',
     language: props.options.languages[0].value,

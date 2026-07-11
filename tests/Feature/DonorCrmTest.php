@@ -69,6 +69,27 @@ class DonorCrmTest extends TestCase
         $this->assertMatchesRegularExpression('/^PETRA-D-\d{6}$/', $donor->donor_code);
     }
 
+    public function test_store_persists_bank_account(): void
+    {
+        $this->actingAs($this->admin())
+            ->post(route('donors.store'), [
+                'type' => DonorType::Individual->value,
+                'status' => DonorStatus::NewLead->value,
+                'name' => 'Baraka Mnyika',
+                'bank_account' => 'TZ8940000000000000000123',
+                'language' => Language::English->value,
+                'recognition_preference' => RecognitionPreference::ShowName->value,
+                'force' => true,
+                'tag_ids' => [],
+                'contacts' => [],
+            ])
+            ->assertRedirect();
+
+        $donor = Donor::firstWhere('name', 'Baraka Mnyika');
+        $this->assertNotNull($donor);
+        $this->assertSame('TZ8940000000000000000123', $donor->bank_account);
+    }
+
     public function test_duplicate_detection_blocks_then_allows_force(): void
     {
         Donor::factory()->create(['name' => 'John Doe', 'primary_phone' => '255713000111']);

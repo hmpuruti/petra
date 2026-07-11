@@ -49,6 +49,7 @@ const donorOptions = computed(() =>
         name: `${d.name} (${d.donor_code})`,
         primary_phone: d.primary_phone,
         donor_code: d.donor_code,
+        bank_account: d.bank_account,
     })));
 
 const needsApproval = computed(() => Number(form.amount || 0) >= props.approvalThreshold);
@@ -96,7 +97,7 @@ const submit = () => {
                                 option-value="id"
                                 option-label="name"
                                 :options="donorOptions"
-                                :search-keys="['donor_code', 'primary_phone']"
+                                :search-keys="['donor_code', 'primary_phone', 'bank_account']"
                                 :placeholder="t('donations.ledger.fields.donor_search_placeholder')"
                                 allow-create
                             />

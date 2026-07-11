@@ -22,6 +22,7 @@ const form = useForm({
     salutation: props.donor.salutation ?? '',
     primary_phone: props.donor.primary_phone ?? '',
     email: props.donor.email ?? '',
+    bank_account: props.donor.bank_account ?? '',
     address: props.donor.address ?? '',
     country: props.donor.country ?? 'Tanzania',
     language: props.donor.language.value,

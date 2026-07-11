@@ -240,7 +240,7 @@ class PledgeController extends Controller
     protected function formOptions(): array
     {
         return [
-            'donors' => Donor::orderBy('name')->limit(500)->get(['id', 'name', 'donor_code', 'primary_phone']),
+            'donors' => Donor::orderBy('name')->limit(500)->get(['id', 'name', 'donor_code', 'primary_phone', 'bank_account']),
             'types' => Enums::options(PledgeType::class),
             'statuses' => Enums::options(PledgeStatus::class),
             'channels' => Enums::options(DonationChannel::class),

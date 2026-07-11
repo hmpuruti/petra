@@ -9,6 +9,7 @@ use App\Enum\LineDirection;
 use App\Models\BankStatementImport;
 use App\Models\BankStatementLine;
 use App\Models\User;
+use App\Support\MpesaNumbers;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Throwable;
@@ -23,6 +24,7 @@ class BankImportService
 {
     public function __construct(
         protected CrdbStatementParser $crdbParser,
+        protected MpesaStatementParser $mpesaParser,
         protected ReconciliationMatcher $matcher,
     ) {}
 
@@ -89,7 +91,7 @@ class BankImportService
                     'amount' => $line->amount,
                     'balance' => $line->balance,
                     'extracted_reference' => $this->extractPetraReference($line->narration),
-                    'extracted_phone' => $this->extractPhone($line->narration),
+                    'extracted_phone' => $this->phoneFor($line),
                     'dedupe_hash' => $hash,
                     'status' => $existing
                         ? BankLineStatus::Duplicate->value
@@ -135,6 +137,10 @@ class BankImportService
             return $this->crdbParser;
         }
 
+        if ($this->mpesaParser->supports($bank, $extension)) {
+            return $this->mpesaParser;
+        }
+
         throw new \RuntimeException("No parser available for {$bank} .{$extension} statements yet.");
     }
 
@@ -148,6 +154,18 @@ class BankImportService
         }
 
         return null;
+    }
+
+    /**
+     * The donor phone for a parsed line. A parser that already knows the phone
+     * from the row structure (M-Pesa) supplies it; otherwise fall back to mining
+     * the narration (CRDB). Petra's own M-Pesa numbers are never a donor phone.
+     */
+    protected function phoneFor(ParsedLine $line): ?string
+    {
+        $phone = $line->phone ?? $this->extractPhone($line->narration);
+
+        return ($phone !== null && MpesaNumbers::isSelf($phone)) ? null : $phone;
     }
 
     /**

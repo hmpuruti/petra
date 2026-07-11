@@ -8,11 +8,18 @@ import InputLabel from '@/Components/InputLabel.vue';
 import InputError from '@/Components/InputError.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
+import Select from '@/Components/UI/Select.vue';
 import { useI18n } from '@/composables/useI18n';
 
 const { t } = useI18n();
 
+const bankOptions = [
+    { value: 'CRDB', label: t('bank.banks.crdb') },
+    { value: 'M-Pesa', label: t('bank.banks.mpesa') },
+];
+
 const form = useForm({
+    bank: 'CRDB',
     statement: null,
 });
 
@@ -46,6 +53,16 @@ const submit = () => form.post(route('bank-imports.store'));
                 <Card :title="t('bank.create_title')">
                     <p class="text-sm text-neutral-500 mb-4">{{ t('bank.create_help') }}</p>
 
+                    <div class="mb-4">
+                        <InputLabel :value="t('bank.fields.bank')" />
+                        <Select
+                            v-model="form.bank"
+                            :options="bankOptions"
+                            class="mt-2"
+                        />
+                        <InputError :message="form.errors.bank" class="mt-2" />
+                    </div>
+
                     <InputLabel :value="t('bank.fields.file')" />
                     <label
                         class="mt-2 flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-neutral-300 px-6 py-10 cursor-pointer hover:border-brand-400 hover:bg-brand-50/30 transition"
@@ -54,7 +71,7 @@ const submit = () => form.post(route('bank-imports.store'));
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
                         </svg>
                         <span class="text-sm text-neutral-600">
-                            {{ fileName || 'PDF · CRDB' }}
+                            {{ fileName || `PDF · ${form.bank}` }}
                         </span>
                         <input type="file" accept="application/pdf" class="hidden" @change="onFile" />
                     </label>

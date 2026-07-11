@@ -15,9 +15,15 @@ return [
     'create_help' => 'Upload a CRDB bank statement PDF. The statement is parsed, every line is validated against the running balance, and duplicates from earlier imports are flagged automatically.',
     'empty' => 'No statements imported yet.',
 
+    'banks' => [
+        'crdb' => 'CRDB',
+        'mpesa' => 'M-Pesa',
+    ],
+
     'fields' => [
         'bank' => 'Bank',
         'file' => 'Statement file (PDF)',
+        'bank_help' => 'Which bank issued this statement.',
         'filename' => 'File',
         'account_no' => 'Account',
         'period' => 'Period',

@@ -13,6 +13,7 @@ use App\Models\Donation;
 use App\Models\DonationForm;
 use App\Models\Donor;
 use App\Models\Pledge;
+use App\Support\MpesaNumbers;
 
 /**
  * Suggestion engine (spec 5F rule order). For each open CREDIT line it
@@ -149,7 +150,7 @@ class ReconciliationMatcher
      */
     protected function byPhone(BankStatementLine $line): ?array
     {
-        if (! $line->extracted_phone) {
+        if (! $line->extracted_phone || MpesaNumbers::isSelf($line->extracted_phone)) {
             return null;
         }
 

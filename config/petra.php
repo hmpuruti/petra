@@ -44,4 +44,16 @@ return [
     'payment_request_ttl_minutes' => (int) env('PAYMENT_REQUEST_TTL_MINUTES', 30),
     'payment_request_grace_minutes' => (int) env('PAYMENT_REQUEST_GRACE_MINUTES', 1440),
 
+    // Petra's own M-Pesa numbers. These identify the organisation on its own
+    // statement, so a counterparty equal to one of them is Petra itself — never
+    // a donor. Kept here (not hardcoded in the parser/matchers) so they are
+    // configured in one place. They are account identifiers, not secrets.
+    //   account_number    — the till/collection MSISDN transactions settle into
+    //   collection_number — a secondary collection line, if used
+    // Read them through App\Support\MpesaNumbers (de-duplicated, normalised).
+    'mpesa' => [
+        'account_number' => env('MPESA_ACCOUNT_NUMBER', '255747282029'),
+        'collection_number' => env('MPESA_COLLECTION_NUMBER', '255749999111'),
+    ],
+
 ];

@@ -154,7 +154,7 @@ class BankReconciliationTest extends TestCase
         $upload = fn () => new UploadedFile($path, 'statement.pdf', 'application/pdf', null, true);
 
         $this->actingAs($finance)
-            ->post(route('bank-imports.store'), ['statement' => $upload()])
+            ->post(route('bank-imports.store'), ['statement' => $upload(), 'bank' => 'CRDB'])
             ->assertRedirect();
 
         $import = BankStatementImport::first();
@@ -165,7 +165,7 @@ class BankReconciliationTest extends TestCase
 
         // Re-uploading the same statement marks every line a duplicate.
         $this->actingAs($finance)
-            ->post(route('bank-imports.store'), ['statement' => $upload()])
+            ->post(route('bank-imports.store'), ['statement' => $upload(), 'bank' => 'CRDB'])
             ->assertRedirect();
 
         $second = BankStatementImport::latest('id')->first();

@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Services\DonationService;
 use App\Services\Payment\DigiCash\DigiCashDriver;
 use App\Services\ReferenceGenerator;
+use App\Support\MpesaNumbers;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -280,6 +281,11 @@ class PaymentRequestService
     {
         $digits = preg_replace('/\D/', '', (string) $phone);
         if ($digits === '' || strlen($digits) < 9) {
+            return null;
+        }
+
+        // Petra's own M-Pesa numbers are never a donor.
+        if (MpesaNumbers::isSelf($digits)) {
             return null;
         }
 

@@ -52,11 +52,12 @@ class BankImportController extends Controller
 
     public function store(Request $request, BankImportService $service): RedirectResponse
     {
-        $request->validate([
+        $validated = $request->validate([
             'statement' => ['required', 'file', 'mimes:pdf', 'max:20480'],
+            'bank' => ['required', Rule::in(['CRDB', 'M-Pesa'])],
         ]);
 
-        $import = $service->import($request->file('statement'), $request->user());
+        $import = $service->import($request->file('statement'), $request->user(), $validated['bank']);
 
         $flash = match ($import->status) {
             BankImportStatus::Failed => ['error', __('bank.flash.failed')],

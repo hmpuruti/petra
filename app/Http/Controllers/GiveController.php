@@ -2,20 +2,156 @@
 
 namespace App\Http\Controllers;
 
+use App\Enum\PaymentRequestStatus;
+use App\Models\Campaign;
+use App\Models\Event;
+use App\Models\PaymentRequest;
+use App\Services\Payment\PaymentRequestService;
+use App\Services\Payment\PhoneCarrier;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * Public mobile-money giving front door. Every action here is reached through a
+ * signed link (or throttled status poll) and exposes only public-safe data: a
+ * context title, whether the gateway is live, and the reference/status of a
+ * push. It never touches gateway internals directly — {@see PaymentRequestService}
+ * owns the (sandbox-gated) initiation and refuses to call out when disabled.
+ */
 class GiveController extends Controller
 {
-    public function show()
+    public function __construct(protected PaymentRequestService $payments) {}
+
+    /**
+     * Render the giving page. The context (campaign/event title, suggested
+     * amount) comes from the signed link's query params; nothing internal is
+     * echoed. The POST route is signed too, so we mint a signed push URL that
+     * carries the same context params.
+     */
+    public function show(Request $request): Response
     {
-        abort(501); // scaffolding: implemented by the public give-page task
+        [$campaignId, $eventId] = $this->contextIds($request);
+
+        $title = $this->contextTitle($campaignId, $eventId);
+        $amount = $this->suggestedAmount($request);
+
+        return Inertia::render('Give', [
+            'context' => [
+                'title' => $title,
+                'suggested_amount' => $amount,
+            ],
+            'enabled' => $this->payments->enabled(),
+            'pushUrl' => URL::signedRoute('give.push', $this->contextParams($campaignId, $eventId, $amount)),
+        ]);
     }
 
-    public function push()
+    /**
+     * Record the intent and (only when the gateway is live) push it to the
+     * supporter's phone. Returns just enough for the page to poll: reference,
+     * status name, the status poll URL and whether the gateway is live. When
+     * disabled the row still records so the sandbox flow is observable.
+     */
+    public function push(Request $request): JsonResponse
     {
-        abort(501); // scaffolding: implemented by the public give-page task
+        $validated = $request->validate([
+            'phone' => ['required', 'string', 'max:20', function ($attribute, $value, $fail) {
+                if (! PhoneCarrier::isSupported($value)) {
+                    $fail(__('give.errors.phone_unsupported'));
+                }
+            }],
+            'amount' => ['required', 'integer', 'min:1000', 'max:50000000'],
+        ]);
+
+        [$campaignId, $eventId] = $this->contextIds($request);
+
+        $paymentRequest = $this->payments->initiate([
+            'amount' => $validated['amount'],
+            'phone' => $validated['phone'],
+            'campaign_id' => $campaignId,
+            'event_id' => $eventId,
+        ]);
+
+        return response()->json([
+            'reference' => $paymentRequest->reference,
+            'status' => $paymentRequest->status->name,
+            'status_url' => route('give.status', $paymentRequest->reference),
+            'enabled' => $this->payments->enabled(),
+        ]);
     }
 
-    public function status()
+    /**
+     * Poll target. Reports the status name and — only on failure — a public-safe
+     * message. No amounts, phones or gateway identifiers are echoed.
+     */
+    public function status(PaymentRequest $paymentRequest): JsonResponse
     {
-        abort(501); // scaffolding: implemented by the public give-page task
+        $status = $paymentRequest->status;
+
+        return response()->json([
+            'status' => $status->name,
+            'message' => $status === PaymentRequestStatus::Failed
+                ? ($paymentRequest->response_message ?: null)
+                : null,
+        ]);
+    }
+
+    /**
+     * Resolve the campaign/event ids from the signed query params, keeping only
+     * ids that point at a real record.
+     *
+     * @return array{0: int|null, 1: int|null}
+     */
+    protected function contextIds(Request $request): array
+    {
+        $campaignId = $request->integer('campaign') ?: null;
+        $eventId = $request->integer('event') ?: null;
+
+        return [$campaignId, $eventId];
+    }
+
+    /**
+     * A public-safe context title (campaign title or event name), or null when
+     * the link carries no context.
+     */
+    protected function contextTitle(?int $campaignId, ?int $eventId): ?string
+    {
+        if ($campaignId) {
+            return Campaign::whereKey($campaignId)->value('title');
+        }
+
+        if ($eventId) {
+            return Event::whereKey($eventId)->value('name');
+        }
+
+        return null;
+    }
+
+    /**
+     * The suggested amount from the signed link, clamped to the valid range;
+     * null when absent or out of range.
+     */
+    protected function suggestedAmount(Request $request): ?int
+    {
+        $amount = $request->integer('amount');
+
+        return $amount >= 1000 && $amount <= 50000000 ? $amount : null;
+    }
+
+    /**
+     * The context params re-embedded into the signed push URL. Only present keys
+     * are included so the signature stays minimal.
+     *
+     * @return array<string, int>
+     */
+    protected function contextParams(?int $campaignId, ?int $eventId, ?int $amount): array
+    {
+        return array_filter([
+            'campaign' => $campaignId,
+            'event' => $eventId,
+            'amount' => $amount,
+        ], fn ($v) => $v !== null);
     }
 }

@@ -2,15 +2,47 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Campaign;
+use App\Models\Event;
+use BaconQrCode\Renderer\Image\SvgImageBackEnd;
+use BaconQrCode\Renderer\ImageRenderer;
+use BaconQrCode\Renderer\RendererStyle\RendererStyle;
+use BaconQrCode\Writer;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\URL;
+
+/**
+ * Authenticated QR endpoints. Each returns an SVG QR code that encodes the
+ * signed public give URL for a campaign or event, so staff can print or share
+ * it. Only the record id travels in the link — no internal codes or amounts.
+ */
 class GiveLinkController extends Controller
 {
-    public function campaign()
+    public function campaign(Campaign $campaign): Response
     {
-        abort(501); // scaffolding: implemented by the public give-page task
+        return $this->svg(URL::signedRoute('give.show', ['campaign' => $campaign->id]));
     }
 
-    public function event()
+    public function event(Event $event): Response
     {
-        abort(501); // scaffolding: implemented by the public give-page task
+        return $this->svg(URL::signedRoute('give.show', ['event' => $event->id]));
+    }
+
+    /**
+     * Render the give URL as an SVG QR code with a small quiet zone, and return
+     * it with the SVG content type plus short-lived caching (the signed URL is
+     * stable for its lifetime, so a browser may reuse the image).
+     */
+    protected function svg(string $url): Response
+    {
+        $writer = new Writer(new ImageRenderer(
+            new RendererStyle(256, 1),
+            new SvgImageBackEnd,
+        ));
+
+        return response($writer->writeString($url), 200, [
+            'Content-Type' => 'image/svg+xml',
+            'Cache-Control' => 'private, max-age=300',
+        ]);
     }
 }

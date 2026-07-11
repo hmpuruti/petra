@@ -4,6 +4,7 @@ import { Link, router, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/UI/PageHeader.vue';
 import Card from '@/Components/UI/Card.vue';
+import GiveCard from '@/Components/GiveCard.vue';
 import EmptyState from '@/Components/UI/EmptyState.vue';
 import Badge from '@/Components/UI/Badge.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
@@ -19,6 +20,8 @@ const props = defineProps({
     event: { type: Object, required: true },
     guestStatuses: { type: Array, default: () => [] },
     liveUrl: { type: String, default: '' },
+    giveUrl: { type: String, default: '' },
+    giveQrUrl: { type: String, default: '' },
 });
 
 const { t } = useI18n();
@@ -234,6 +237,8 @@ const submitExpense = () => {
                     <Card v-if="event.description" :title="t('events.fields.description')">
                         <p class="text-sm text-neutral-700 whitespace-pre-line">{{ event.description }}</p>
                     </Card>
+
+                    <GiveCard :give-url="giveUrl" :qr-url="giveQrUrl" />
                 </div>
             </div>
         </div>

@@ -1,0 +1,69 @@
+<?php
+
+/*
+|--------------------------------------------------------------------------
+| Public mobile-giving strings (English)
+|--------------------------------------------------------------------------
+|
+| Covers the public /give page and the "Mobile giving" cards on the campaign
+| and event screens. Campaign/event card strings live here too so the shared
+| lang files stay untouched.
+*/
+
+return [
+
+    'title' => 'Give by phone',
+    'intro' => 'Enter your phone number and an amount, and we will send a payment request to your phone to approve.',
+    'supporting' => 'Supporting: :name',
+
+    'fields' => [
+        'amount' => 'Amount (TZS)',
+        'phone' => 'Phone number',
+    ],
+
+    'phone_placeholder' => '07XX XXX XXX',
+    'quick_pick' => 'Quick amounts',
+
+    'actions' => [
+        'send' => 'Send request to my phone',
+        'try_again' => 'Try again',
+    ],
+
+    'sandbox' => 'Mobile payments are in sandbox mode — no request will reach your phone yet.',
+
+    'waiting' => [
+        'title' => 'Approve the request on your phone',
+        'hint' => 'A payment prompt is on its way. Enter your PIN to complete the gift.',
+    ],
+
+    'success' => [
+        'title' => 'Thank you for your gift',
+        'body' => 'Your gift has been received. May it bring warmth to those we care for.',
+        'reference' => 'Reference: :reference',
+    ],
+
+    'failed' => [
+        'title' => 'The request did not go through',
+        'body' => 'No money has left your account. Please check your details and try again.',
+    ],
+
+    'timeout' => [
+        'title' => 'Still waiting for approval',
+        'body' => 'We have not heard back yet. If you approved the request, your gift may still be processing.',
+    ],
+
+    'errors' => [
+        'phone_unsupported' => 'Enter a valid Tanzanian mobile number (Vodacom, Tigo, Airtel or Halotel).',
+    ],
+
+    'footer' => 'Petra Elderly Centre',
+
+    // Strings for the "Mobile giving" cards on the campaign and event screens.
+    'card' => [
+        'title' => 'Mobile giving',
+        'caption' => 'Scan to give by phone',
+        'link_label' => 'Give link',
+        'copy' => 'Copy link',
+        'copied' => 'Copied',
+    ],
+];

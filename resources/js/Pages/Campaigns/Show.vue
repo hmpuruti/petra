@@ -3,6 +3,7 @@ import { Link, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/UI/PageHeader.vue';
 import Card from '@/Components/UI/Card.vue';
+import GiveCard from '@/Components/GiveCard.vue';
 import EmptyState from '@/Components/UI/EmptyState.vue';
 import Badge from '@/Components/UI/Badge.vue';
 import ProgressBar from '@/Components/UI/ProgressBar.vue';
@@ -13,6 +14,8 @@ import { usePermissions } from '@/composables/usePermissions';
 
 const props = defineProps({
     campaign: { type: Object, required: true },
+    giveUrl: { type: String, default: '' },
+    giveQrUrl: { type: String, default: '' },
 });
 
 const { t } = useI18n();
@@ -139,6 +142,8 @@ const money = (v) => `${props.campaign.currency} ` + Number(v ?? 0).toLocaleStri
                             {{ campaign.description }}
                         </div>
                     </Card>
+
+                    <GiveCard :give-url="giveUrl" :qr-url="giveQrUrl" />
                 </div>
             </div>
         </div>

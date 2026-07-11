@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Support\Enums;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -74,6 +75,8 @@ class CampaignController extends Controller
 
         return Inertia::render('Campaigns/Show', [
             'campaign' => $this->presentCampaign($campaign),
+            'giveUrl' => URL::signedRoute('give.show', ['campaign' => $campaign->id]),
+            'giveQrUrl' => route('give-qr.campaign', $campaign->id),
         ]);
     }
 

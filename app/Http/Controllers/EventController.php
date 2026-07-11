@@ -144,6 +144,8 @@ class EventController extends Controller
             ],
             'guestStatuses' => Enums::options(GuestStatus::class),
             'liveUrl' => URL::signedRoute('events.live', $event),
+            'giveUrl' => URL::signedRoute('give.show', ['event' => $event->id]),
+            'giveQrUrl' => route('give-qr.event', $event->id),
         ]);
     }
 

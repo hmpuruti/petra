@@ -1,0 +1,146 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enum\PaymentRequestStatus;
+use App\Enum\Role;
+use App\Models\Campaign;
+use App\Models\PaymentRequest;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\URL;
+use Inertia\Testing\AssertableInertia as Assert;
+use Tests\TestCase;
+
+/**
+ * Public mobile-giving front door: the signed /give page, the phone push, the
+ * status poll, and the authenticated QR endpoints. The gateway is off in the
+ * test environment, so a push must record the intent without any outbound HTTP.
+ */
+class GivePublicTest extends TestCase
+{
+    use RefreshDatabase;
+
+    /** Any verified user may fetch the QR image (no extra capability required). */
+    protected function verifiedUser(): User
+    {
+        return User::factory()->create([
+            'role' => Role::FinanceOfficer,
+            'is_super_admin' => false,
+            'email_verified_at' => now(),
+        ]);
+    }
+
+    public function test_signed_give_page_loads_publicly_with_public_props(): void
+    {
+        $campaign = Campaign::factory()->create(['title' => 'Winter Warmth Appeal']);
+
+        $url = URL::signedRoute('give.show', ['campaign' => $campaign->id, 'amount' => 25_000]);
+
+        $this->get($url)
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Give')
+                ->where('context.title', 'Winter Warmth Appeal')
+                ->where('context.suggested_amount', 25000)
+                ->where('enabled', false)
+                ->has('pushUrl'));
+    }
+
+    public function test_unsigned_give_page_is_rejected(): void
+    {
+        $this->get(route('give.show'))->assertForbidden();
+    }
+
+    public function test_push_records_request_and_sends_no_http_when_disabled(): void
+    {
+        Config::set('services.digicash.enabled', false);
+        Http::fake();
+
+        $campaign = Campaign::factory()->create();
+        $url = URL::signedRoute('give.push', ['campaign' => $campaign->id]);
+
+        $response = $this->postJson($url, [
+            'phone' => '255745000111',
+            'amount' => 25_000,
+        ])->assertOk();
+
+        Http::assertNothingSent();
+
+        $request = PaymentRequest::first();
+        $this->assertNotNull($request);
+        $this->assertSame($campaign->id, $request->campaign_id);
+        $this->assertSame(PaymentRequestStatus::Pending, $request->status);
+
+        $response->assertJson([
+            'reference' => $request->reference,
+            'status' => 'Pending',
+            'enabled' => false,
+        ])->assertJsonStructure(['reference', 'status', 'status_url', 'enabled']);
+    }
+
+    public function test_push_rejects_unsupported_phone(): void
+    {
+        $url = URL::signedRoute('give.push');
+
+        $this->postJson($url, [
+            'phone' => '255999000111', // no supported carrier prefix
+            'amount' => 25_000,
+        ])->assertStatus(422)->assertJsonValidationErrors('phone');
+
+        $this->assertSame(0, PaymentRequest::count());
+    }
+
+    public function test_status_returns_status_name_without_leaking_details(): void
+    {
+        $request = PaymentRequest::factory()->create([
+            'phone' => '255745000111',
+            'amount' => 25_000,
+            'status' => PaymentRequestStatus::Pending->value,
+        ]);
+
+        $response = $this->getJson(route('give.status', $request->reference))
+            ->assertOk()
+            ->assertJson(['status' => 'Pending', 'message' => null]);
+
+        $encoded = $response->getContent();
+        $this->assertStringNotContainsString('255745000111', $encoded);
+        $this->assertStringNotContainsString('25000', $encoded);
+    }
+
+    public function test_status_exposes_message_only_on_failure(): void
+    {
+        $request = PaymentRequest::factory()->create([
+            'status' => PaymentRequestStatus::Failed->value,
+            'response_message' => 'The payment could not be initiated.',
+        ]);
+
+        $this->getJson(route('give.status', $request->reference))
+            ->assertOk()
+            ->assertJson([
+                'status' => 'Failed',
+                'message' => 'The payment could not be initiated.',
+            ]);
+    }
+
+    public function test_qr_endpoints_require_authentication(): void
+    {
+        $campaign = Campaign::factory()->create();
+
+        $this->get(route('give-qr.campaign', $campaign->id))->assertRedirect(route('login'));
+    }
+
+    public function test_campaign_qr_returns_svg_for_authenticated_user(): void
+    {
+        $campaign = Campaign::factory()->create();
+
+        $response = $this->actingAs($this->verifiedUser())
+            ->get(route('give-qr.campaign', $campaign->id))
+            ->assertOk();
+
+        $this->assertSame('image/svg+xml', $response->headers->get('Content-Type'));
+        $this->assertStringContainsString('<svg', $response->getContent());
+    }
+}

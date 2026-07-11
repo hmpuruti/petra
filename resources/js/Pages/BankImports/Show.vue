@@ -209,6 +209,8 @@ const postLines = () => {
             </div>
 
             <Pagination :links="lines.links" :meta="lines.meta ?? lines" />
+
+            <ActivityLog :activities="activities" class="mt-6" />
         </div>
 
         <!-- Post bar: shown only while there is at least one unprocessed credit. -->
@@ -224,8 +226,6 @@ const postLines = () => {
                     {{ t('bank.post.action') }}
                 </PrimaryButton>
             </div>
-
-            <ActivityLog :activities="activities" class="mt-6" />
         </div>
     </AppLayout>
 </template>

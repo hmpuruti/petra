@@ -24,3 +24,5 @@ yarn-error.log
 /.vscode
 /.zed
 .DS_Store
+/storage/clockwork
+/storage/.clockwork_trash

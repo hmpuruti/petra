@@ -42,7 +42,7 @@ return [
         'heading' => 'Your payment reference',
         'help' => 'Please quote this reference when you pay by M-Pesa or CRDB bank transfer. It lets us match your gift to your name.',
         'copied' => 'Reference copied',
-        'pay_instructions' => 'Pay to Petra Elderly Home via M-Pesa or CRDB and use the reference above.',
+        'pay_instructions' => 'Pay to Petra Elderly Centre via M-Pesa or CRDB and use the reference above.',
     ],
 
     'flash' => [
@@ -64,6 +64,7 @@ return [
             'channel' => 'Channel',
             'reference' => 'Donor-quoted reference (optional)',
             'reference_help' => 'Leave blank to auto-generate a payment reference.',
+            'reference_placeholder' => 'PETRA-2026-000123',
             'external_txn_id' => 'M-Pesa / bank transaction ID',
             'paid_at' => 'Date paid',
             'recorded_at' => 'Recorded',

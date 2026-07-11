@@ -93,6 +93,15 @@ class GivePublicTest extends TestCase
         $this->assertSame(0, PaymentRequest::count());
     }
 
+    public function test_status_without_signature_is_rejected(): void
+    {
+        $request = PaymentRequest::factory()->create([
+            'status' => PaymentRequestStatus::Pending->value,
+        ]);
+
+        $this->getJson(route('give.status', $request->reference))->assertForbidden();
+    }
+
     public function test_status_returns_status_name_without_leaking_details(): void
     {
         $request = PaymentRequest::factory()->create([
@@ -101,7 +110,9 @@ class GivePublicTest extends TestCase
             'status' => PaymentRequestStatus::Pending->value,
         ]);
 
-        $response = $this->getJson(route('give.status', $request->reference))
+        $url = URL::signedRoute('give.status', ['paymentRequest' => $request->reference]);
+
+        $response = $this->getJson($url)
             ->assertOk()
             ->assertJson(['status' => 'Pending', 'message' => null]);
 
@@ -110,19 +121,24 @@ class GivePublicTest extends TestCase
         $this->assertStringNotContainsString('25000', $encoded);
     }
 
-    public function test_status_exposes_message_only_on_failure(): void
+    public function test_status_exposes_generic_public_message_only_on_failure(): void
     {
         $request = PaymentRequest::factory()->create([
             'status' => PaymentRequestStatus::Failed->value,
-            'response_message' => 'The payment could not be initiated.',
+            // A raw gateway message that must never reach the public.
+            'response_message' => 'amount mismatch: requested 50000, gateway confirmed 40000',
         ]);
 
-        $this->getJson(route('give.status', $request->reference))
+        $url = URL::signedRoute('give.status', ['paymentRequest' => $request->reference]);
+
+        $response = $this->getJson($url)
             ->assertOk()
             ->assertJson([
                 'status' => 'Failed',
-                'message' => 'The payment could not be initiated.',
+                'message' => __('give.status.failed_public'),
             ]);
+
+        $this->assertStringNotContainsString('amount mismatch', $response->getContent());
     }
 
     public function test_qr_endpoints_require_authentication(): void

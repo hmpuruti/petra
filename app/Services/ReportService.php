@@ -177,24 +177,10 @@ class ReportService
      */
     public function monthlyTrend(int $months = 12): array
     {
-        $start = Carbon::now()->startOfMonth()->subMonths($months - 1);
+        $end = Carbon::now()->startOfMonth();
+        $start = $end->copy()->subMonths($months - 1);
 
-        $rows = $this->effectiveDonations()
-            ->whereNotNull('paid_at')
-            ->whereDate('paid_at', '>=', $start->toDateString())
-            ->get(['paid_at', 'amount'])
-            ->groupBy(fn (Donation $d) => $d->paid_at->format('Y-m'));
-
-        $categories = [];
-        $totals = [];
-        for ($i = 0; $i < $months; $i++) {
-            $month = $start->copy()->addMonths($i);
-            $key = $month->format('Y-m');
-            $categories[] = $month->format('M y');
-            $totals[] = round((float) ($rows->get($key)?->sum('amount') ?? 0), 2);
-        }
-
-        return ['categories' => $categories, 'totals' => $totals];
+        return $this->monthlyBuckets($start, $end);
     }
 
     /**

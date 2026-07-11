@@ -65,9 +65,9 @@ class ReceiptController extends Controller
         return Inertia::render('Receipts/Show', [
             'receipt' => $this->presentReceipt($receipt),
             'org' => [
-                'name' => 'Petra Elderly Centre',
+                'name' => config('petra.org.name'),
                 'tagline' => __('receipts.print.tagline'),
-                'contact' => 'petraelderlycentre.or.tz',
+                'contact' => config('petra.org.contact'),
             ],
         ]);
     }
@@ -172,9 +172,9 @@ class ReceiptController extends Controller
             'amountWords' => $this->amountInWords((int) $receipt->amount),
             'isVoided' => $receipt->isVoided(),
             'org' => [
-                'name' => 'Petra Elderly Centre',
-                'address' => __('receipts.print.org_address'),
-                'contact' => 'petraelderlycentre.or.tz',
+                'name' => config('petra.org.name'),
+                'address' => config('petra.org.address'),
+                'contact' => config('petra.org.contact'),
             ],
         ]);
     }

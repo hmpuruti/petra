@@ -401,11 +401,14 @@ class BankReconciliationTest extends TestCase
                 ->has('lines.data', 3));
 
         // Search matches narration/bank ref — "AMINA" hits the small + big lines.
+        // The unmatched stat badge counts the same filtered universe: both lines
+        // are Unmatched, so the count matches the visible list length.
         $this->actingAs($finance)
             ->get(route('reconciliation.index', ['search' => 'AMINA']))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->has('lines.data', 2)
+                ->where('stats.unmatched', 2)
                 ->where('filters.search', 'AMINA'));
 
         // Amount band filters to a single line.

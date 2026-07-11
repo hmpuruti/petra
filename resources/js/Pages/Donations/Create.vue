@@ -119,7 +119,7 @@ const submit = () => {
                         </div>
                         <div>
                             <InputLabel :value="t('donations.ledger.fields.reference')" />
-                            <TextInput v-model="form.reference" type="text" class="mt-1 block w-full" placeholder="PETRA-2026-000123" />
+                            <TextInput v-model="form.reference" type="text" class="mt-1 block w-full" :placeholder="t('donations.ledger.fields.reference_placeholder')" />
                             <p class="mt-1 text-xs text-neutral-500">{{ t('donations.ledger.fields.reference_help') }}</p>
                             <InputError :message="form.errors.reference" class="mt-1" />
                         </div>

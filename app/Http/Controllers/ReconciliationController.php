@@ -47,6 +47,25 @@ class ReconciliationController extends Controller
             'sort' => $sort,
         ];
 
+        // Shared search/amount-band filter so the stat badges count exactly the
+        // universe the list shows. The status dimension stays per-context (the
+        // list applies the selected status/open scope; each stat its own status).
+        $applyFilters = function ($q) use ($search, $amountBand) {
+            return $q
+                ->when(
+                    $search,
+                    fn ($q, $v) => $q->where(
+                        fn ($w) => $w->where('narration', 'like', '%'.$v.'%')
+                            ->orWhere('bank_ref', 'like', '%'.$v.'%')
+                            ->orWhere('extracted_reference', 'like', '%'.$v.'%')
+                            ->orWhere('extracted_phone', 'like', '%'.$v.'%'),
+                    ),
+                )
+                ->when($amountBand === 'under_100k', fn ($q) => $q->where('amount', '<', 100_000))
+                ->when($amountBand === '100k_1m', fn ($q) => $q->whereBetween('amount', [100_000, 1_000_000]))
+                ->when($amountBand === 'over_1m', fn ($q) => $q->where('amount', '>', 1_000_000));
+        };
+
         $lines = BankStatementLine::query()
             ->credits()
             ->with([
@@ -59,29 +78,20 @@ class ReconciliationController extends Controller
                 fn ($q, $v) => $q->where('status', $v),
                 fn ($q) => $q->open(),
             )
-            ->when(
-                $search,
-                fn ($q, $v) => $q->where(
-                    fn ($w) => $w->where('narration', 'like', '%'.$v.'%')
-                        ->orWhere('bank_ref', 'like', '%'.$v.'%')
-                        ->orWhere('extracted_reference', 'like', '%'.$v.'%')
-                        ->orWhere('extracted_phone', 'like', '%'.$v.'%'),
-                ),
-            )
-            ->when($amountBand === 'under_100k', fn ($q) => $q->where('amount', '<', 100_000))
-            ->when($amountBand === '100k_1m', fn ($q) => $q->whereBetween('amount', [100_000, 1_000_000]))
-            ->when($amountBand === 'over_1m', fn ($q) => $q->where('amount', '>', 1_000_000))
+            ->tap($applyFilters)
             ->when($sort === 'amount', fn ($q) => $q->orderByDesc('amount'))
             ->when($sort === 'newest', fn ($q) => $q->orderByDesc('txn_date')->orderByDesc('id'))
             ->when(
                 $sort === null || $sort === 'confidence',
                 // Confidence is the default: highest-confidence active suggestion first,
-                // lines without a suggestion fall to the bottom, then oldest-first.
+                // lines without a suggestion fall to the bottom, then oldest-first,
+                // and finally by id so pagination is stable across pages.
                 fn ($q) => $q
                     ->orderByRaw('(select max(confidence) from reconciliation_matches
                         where reconciliation_matches.bank_statement_line_id = bank_statement_lines.id
                         and reconciliation_matches.state in (?, ?)) desc', [MatchState::Suggested->value, MatchState::Proposed->value])
-                    ->orderBy('txn_date'),
+                    ->orderBy('txn_date')
+                    ->orderBy('id'),
             )
             ->paginate(15)
             ->withQueryString()
@@ -92,10 +102,10 @@ class ReconciliationController extends Controller
             'filters' => $filters,
             'filterOptions' => ['statuses' => Enums::options(BankLineStatus::class)],
             'stats' => [
-                'unmatched' => BankStatementLine::credits()->where('status', BankLineStatus::Unmatched->value)->count(),
-                'suggested' => BankStatementLine::credits()->where('status', BankLineStatus::Suggested->value)->count(),
-                'proposed' => BankStatementLine::credits()->where('status', BankLineStatus::Proposed->value)->count(),
-                'matched' => BankStatementLine::credits()->where('status', BankLineStatus::Matched->value)->count(),
+                'unmatched' => BankStatementLine::credits()->tap($applyFilters)->where('status', BankLineStatus::Unmatched->value)->count(),
+                'suggested' => BankStatementLine::credits()->tap($applyFilters)->where('status', BankLineStatus::Suggested->value)->count(),
+                'proposed' => BankStatementLine::credits()->tap($applyFilters)->where('status', BankLineStatus::Proposed->value)->count(),
+                'matched' => BankStatementLine::credits()->tap($applyFilters)->where('status', BankLineStatus::Matched->value)->count(),
             ],
             'targets' => [
                 'forms' => DonationForm::whereIn('status', [DonationFormStatus::Submitted->value, DonationFormStatus::AwaitingPayment->value])

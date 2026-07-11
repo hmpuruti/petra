@@ -83,7 +83,12 @@ return [
         'form' => 'Donation form',
         'pledge' => 'Pledge',
         'donation' => 'Donation',
-        'none' => '—',
+    ],
+
+    'confidence' => [
+        'high' => 'High',
+        'medium' => 'Medium',
+        'low' => 'Low',
     ],
 
     'manual_reason' => 'Manually matched by :name.',

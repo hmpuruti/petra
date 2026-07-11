@@ -23,7 +23,7 @@ class ReferenceGenerator
         protected string $prefix = 'PETRA',
         protected int $pad = 6,
     ) {
-        $this->prefix = (string) config('app.reference_prefix', $this->prefix);
+        $this->prefix = (string) config('petra.reference_prefix', $this->prefix);
     }
 
     /**
@@ -103,9 +103,14 @@ class ReferenceGenerator
 
     /**
      * Atomically allocate and return the next integer for a (prefix, year) key.
+     * Unscoped schemes pass null; they are stored under the sentinel year 0 so
+     * the unique (prefix, year) index can enforce a single row (a NULL year is
+     * distinct under MariaDB's unique index and admits a duplicate-row race).
      */
     public function nextNumber(string $prefix, ?int $year): int
     {
+        $year ??= 0;
+
         return DB::transaction(function () use ($prefix, $year) {
             $row = DB::table('reference_sequences')
                 ->where('prefix', $prefix)

@@ -3,7 +3,7 @@ import { Link, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/UI/PageHeader.vue';
 import Card from '@/Components/UI/Card.vue';
-import GiveCard from '@/Components/GiveCard.vue';
+import GiveCard from '@/Components/UI/GiveCard.vue';
 import EmptyState from '@/Components/UI/EmptyState.vue';
 import Badge from '@/Components/UI/Badge.vue';
 import ProgressBar from '@/Components/UI/ProgressBar.vue';

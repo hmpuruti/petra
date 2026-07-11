@@ -170,7 +170,7 @@ watch(
         >
             <button
                 v-for="(option, index) in options"
-                :key="index"
+                :key="valueOf(option)"
                 type="button"
                 :data-index="index"
                 role="option"

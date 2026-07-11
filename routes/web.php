@@ -225,12 +225,13 @@ Route::middleware(['signed', 'throttle:give'])->group(function () {
 });
 Route::get('give/status/{paymentRequest:reference}', [GiveController::class, 'status'])
     ->name('give.status')
-    ->middleware('throttle:give-status');
+    ->middleware(['signed', 'throttle:give-status']);
 
 // Gateway webhook: treated as a trigger only; settlement re-verifies with the gateway.
-Route::post('webhooks/digicash', DigiCashWebhookController::class)->name('webhooks.digicash');
+Route::post('webhooks/digicash', DigiCashWebhookController::class)->name('webhooks.digicash')->middleware('throttle:webhook');
 
 // Public, signed big-screen view for fundraising events (no auth; link is generated in-app).
 Route::get('events/{event}/live', [EventController::class, 'live'])
     ->name('events.live')
     ->middleware('signed');
+

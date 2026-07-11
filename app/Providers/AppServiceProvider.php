@@ -24,6 +24,7 @@ class AppServiceProvider extends ServiceProvider
     {
         RateLimiter::for('give', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
         RateLimiter::for('give-status', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
+        RateLimiter::for('webhook', fn (Request $request) => Limit::perMinute(60)->by($request->ip()));
 
         //
     }

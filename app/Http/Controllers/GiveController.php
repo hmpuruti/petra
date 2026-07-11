@@ -77,7 +77,7 @@ class GiveController extends Controller
         return response()->json([
             'reference' => $paymentRequest->reference,
             'status' => $paymentRequest->status->name,
-            'status_url' => route('give.status', $paymentRequest->reference),
+            'status_url' => URL::signedRoute('give.status', ['paymentRequest' => $paymentRequest->reference]),
             'enabled' => $this->payments->enabled(),
         ]);
     }
@@ -92,8 +92,10 @@ class GiveController extends Controller
 
         return response()->json([
             'status' => $status->name,
+            // Never echo the raw gateway message — it can carry internal detail
+            // (amount mismatches, gateway codes). A single generic public string.
             'message' => $status === PaymentRequestStatus::Failed
-                ? ($paymentRequest->response_message ?: null)
+                ? __('give.status.failed_public')
                 : null,
         ]);
     }

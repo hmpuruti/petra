@@ -129,9 +129,9 @@ const statCards = [
 // Confidence tiers: high (>=85) reads safe, medium (65-84) needs a look,
 // low (<65) is a hint at best.
 const tier = (confidence) => {
-    if (confidence >= 85) return { label: 'High', text: 'text-success-600', bg: 'bg-success-50' };
-    if (confidence >= 65) return { label: 'Medium', text: 'text-warning-600', bg: 'bg-warning-50' };
-    return { label: 'Low', text: 'text-danger-600', bg: 'bg-danger-50' };
+    if (confidence >= 85) return { label: t('reconciliation.confidence.high'), text: 'text-success-600', bg: 'bg-success-50' };
+    if (confidence >= 65) return { label: t('reconciliation.confidence.medium'), text: 'text-warning-600', bg: 'bg-warning-50' };
+    return { label: t('reconciliation.confidence.low'), text: 'text-danger-600', bg: 'bg-danger-50' };
 };
 
 // Maker-checker stepper states for a line's card footer.

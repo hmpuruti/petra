@@ -82,7 +82,7 @@ class DigiCashDriver implements ChannelPaymentInterface
 
         Log::error('DigiCash authentication failed', [
             'status' => $response->status(),
-            'body' => $response->json(),
+            ...$this->safeResponseFields($response),
         ]);
 
         throw new \RuntimeException('DigiCash authentication failed.');
@@ -141,7 +141,7 @@ class DigiCashDriver implements ChannelPaymentInterface
             Log::warning('DigiCash payment init rejected', [
                 'reference' => $request->reference,
                 'status' => $response->status(),
-                'body' => $response->json(),
+                ...$this->safeResponseFields($response),
             ]);
         } catch (\Exception $exception) {
             Log::error('DigiCash payment init failed', [
@@ -190,6 +190,33 @@ class DigiCashDriver implements ChannelPaymentInterface
         }
 
         return null;
+    }
+
+    /**
+     * A whitelisted, log-safe view of a gateway error response. The raw body may
+     * carry PII (phone numbers) or credentials — only the gateway's own `code`
+     * and `message` fields are surfaced, and only when present.
+     *
+     * @return array<string, mixed>
+     */
+    private function safeResponseFields(Response $response): array
+    {
+        $body = $response->json();
+        $fields = [];
+
+        if (is_array($body)) {
+            $code = data_get($body, 'code') ?? data_get($body, 'data.code');
+            $message = data_get($body, 'message') ?? data_get($body, 'data.message');
+
+            if ($code !== null) {
+                $fields['code'] = $code;
+            }
+            if ($message !== null) {
+                $fields['message'] = $message;
+            }
+        }
+
+        return $fields;
     }
 
     private function serviceIdForCarrier(string $carrier): int

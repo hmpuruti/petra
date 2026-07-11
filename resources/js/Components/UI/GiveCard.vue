@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, onUnmounted } from 'vue';
 import Card from '@/Components/UI/Card.vue';
 import { useI18n } from '@/composables/useI18n';
 
@@ -27,6 +27,9 @@ const copy = async () => {
         // Clipboard unavailable (e.g. insecure context) — leave state untouched.
     }
 };
+
+// Clear a pending "copied" flash timer if the card unmounts mid-flash.
+onUnmounted(() => clearTimeout(flash));
 </script>
 
 <template>

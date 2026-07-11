@@ -160,21 +160,21 @@ onUnmounted(() => {
 }
 
 .live-dot {
-    box-shadow: 0 0 0 0 rgb(217 45 32 / 0.7);
+    box-shadow: 0 0 0 0 theme('colors.danger.500 / 0.7');
     animation: live-pulse 1.6s ease-out infinite;
 }
 
 @keyframes live-pulse {
     0% {
-        box-shadow: 0 0 0 0 rgb(217 45 32 / 0.7);
+        box-shadow: 0 0 0 0 theme('colors.danger.500 / 0.7');
         opacity: 1;
     }
     70% {
-        box-shadow: 0 0 0 14px rgb(217 45 32 / 0);
+        box-shadow: 0 0 0 14px theme('colors.danger.500 / 0');
         opacity: 0.85;
     }
     100% {
-        box-shadow: 0 0 0 0 rgb(217 45 32 / 0);
+        box-shadow: 0 0 0 0 theme('colors.danger.500 / 0');
         opacity: 1;
     }
 }

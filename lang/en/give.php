@@ -56,6 +56,12 @@ return [
         'phone_unsupported' => 'Enter a valid Tanzanian mobile number (Vodacom, Tigo, Airtel or Halotel).',
     ],
 
+    // Public-safe status message shown when a payment request fails. Never
+    // exposes the raw gateway response_message.
+    'status' => [
+        'failed_public' => 'The payment could not be completed.',
+    ],
+
     'footer' => 'Petra Elderly Centre',
 
     // Strings for the "Mobile giving" cards on the campaign and event screens.

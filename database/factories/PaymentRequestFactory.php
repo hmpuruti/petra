@@ -16,7 +16,10 @@ class PaymentRequestFactory extends Factory
 
     public function definition(): array
     {
-        $phone = '2557'.fake()->numerify('########');
+        // Draw from the two-digit prefixes DigiCash can actually collect from so
+        // the detected carrier always agrees with the generated number.
+        $prefix = fake()->randomElement(['74', '75', '76', '65', '71', '67', '68', '69', '78', '61', '62']);
+        $phone = '255'.$prefix.fake()->numerify('#######');
 
         return [
             'reference' => 'PETRA-PAY-'.now()->year.'-'.fake()->unique()->numerify('######'),

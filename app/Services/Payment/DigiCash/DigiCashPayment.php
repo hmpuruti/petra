@@ -19,16 +19,6 @@ class DigiCashPayment implements PaymentInterface
         return data_get($this->attributes, "data.{$key}") ?? data_get($this->attributes, $key);
     }
 
-    public function getId(): string
-    {
-        return (string) ($this->get('id') ?? '');
-    }
-
-    public function getPaymentId(): string
-    {
-        return (string) ($this->get('partnerTransactionId') ?? '');
-    }
-
     public function getStatus(): PaymentRequestStatus
     {
         return match (strtoupper((string) $this->get('status'))) {
@@ -51,13 +41,6 @@ class DigiCashPayment implements PaymentInterface
     public function getAmount(): float
     {
         return (float) ($this->get('amount') ?? 0);
-    }
-
-    public function getMobile(): string
-    {
-        $mobile = (string) ($this->get('phone') ?? '');
-
-        return $mobile === '' ? '' : '0'.substr($mobile, -9);
     }
 
     public function getChannelReference(): ?string

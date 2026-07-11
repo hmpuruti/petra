@@ -12,6 +12,7 @@ use App\Services\Bank\ReconciliationService;
 use App\Support\Enums;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -163,23 +164,30 @@ class BankImportController extends Controller
 
         $skipIds = array_values(array_unique($validated['skip'] ?? []));
 
-        $lines = $bankImport->lines()
-            ->credits()
-            ->open()
-            ->whereIn('id', $skipIds)
-            ->get();
+        // Ignore the skipped lines and count what remains open atomically, so the
+        // reported figures reflect a single consistent view (a concurrent post
+        // can never make skipped + posted disagree with the ledger).
+        [$skipped, $posted] = DB::transaction(function () use ($bankImport, $skipIds, $reconciliation, $request) {
+            $lines = $bankImport->lines()
+                ->credits()
+                ->open()
+                ->whereIn('id', $skipIds)
+                ->get();
 
-        foreach ($lines as $line) {
-            $reconciliation->ignore($line, $request->user());
-        }
+            foreach ($lines as $line) {
+                $reconciliation->ignore($line, $request->user());
+            }
 
-        $posted = $bankImport->lines()->credits()->open()->count();
+            // skipped = lines actually transitioned this call; posted = the open
+            // credits still remaining after the ignores landed.
+            return [$lines->count(), $bankImport->lines()->credits()->open()->count()];
+        });
 
         return redirect()
             ->route('bank-imports.show', $bankImport)
             ->with('success', __('bank.flash.posted', [
                 'posted' => $posted,
-                'skipped' => $lines->count(),
+                'skipped' => $skipped,
             ]));
     }
 }

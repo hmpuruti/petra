@@ -149,7 +149,37 @@ class PaymentRequestService
             $status = $payment->getStatus();
 
             if ($status === PaymentRequestStatus::Success) {
-                $donation = $this->recordDonation($locked, $payment);
+                $gatewayAmount = $payment->getAmount();
+
+                // The gateway is the sole oracle for the money moved. A verify
+                // that carries no amount is insufficient to settle: leave the
+                // request Pending so a later trigger/poll can retry.
+                if (empty($gatewayAmount)) {
+                    Log::warning('Gateway confirmed success without an amount; leaving request Pending', [
+                        'reference' => $locked->reference,
+                    ]);
+
+                    return $locked->fresh();
+                }
+
+                // The confirmed amount must match what was requested. A mismatch
+                // means the supporter paid a different sum than the ledger would
+                // record — fail the request and record NO donation.
+                if (abs((float) $gatewayAmount - (float) $locked->amount) > 0.009) {
+                    $locked->update([
+                        'status' => PaymentRequestStatus::Failed->value,
+                        'response_message' => sprintf(
+                            'amount mismatch: requested %s, gateway confirmed %s',
+                            $locked->amount,
+                            $gatewayAmount,
+                        ),
+                    ]);
+
+                    return $locked->fresh();
+                }
+
+                // Record against the GATEWAY amount — the authoritative figure.
+                $donation = $this->recordDonation($locked, $payment, (float) $gatewayAmount);
 
                 $locked->update([
                     'status' => PaymentRequestStatus::Success->value,
@@ -181,13 +211,13 @@ class PaymentRequestService
      * user is the recorder, so gifts at/above the approval threshold still land
      * Pending for a human checker — the gateway never bypasses maker-checker.
      */
-    private function recordDonation(PaymentRequest $request, PaymentInterface $payment): \App\Models\Donation
+    private function recordDonation(PaymentRequest $request, PaymentInterface $payment, float $amount): \App\Models\Donation
     {
         $donorId = $this->matchDonorByPhone($request->phone);
 
         return $this->donations->record([
             'donor_id' => $donorId,
-            'amount' => $request->amount,
+            'amount' => $amount,
             'channel' => PhoneCarrier::toDonationChannel($request->carrier)->value,
             'reference' => $request->reference,
             'external_txn_id' => $payment->getChannelReference() ?: $payment->getExternalReference(),
@@ -198,16 +228,32 @@ class PaymentRequestService
     }
 
     /**
-     * Exact match on donors.primary_phone; null (anonymous gift) when none.
+     * Match a donor by the last 9 digits of their phone (both sides normalised
+     * to digits only), so a stored '+255 744 123 456' matches a push phone of
+     * '0744123456'. Returns null (anonymous gift) when no donor matches, and
+     * also when more than one donor shares the number — an ambiguous match must
+     * not silently attribute the gift to the wrong person.
      */
     private function matchDonorByPhone(?string $phone): ?int
     {
-        $phone = trim((string) $phone);
-        if ($phone === '') {
+        $digits = preg_replace('/\D/', '', (string) $phone);
+        if ($digits === '' || strlen($digits) < 9) {
             return null;
         }
 
-        return Donor::where('primary_phone', $phone)->value('id');
+        $last9 = substr($digits, -9);
+
+        // Normalise on the PHP side so the match is identical across the SQLite
+        // test database and the MariaDB runtime (a portable digits-only REGEXP is
+        // not available in both). Stored numbers carry separators/country codes,
+        // so the comparison strips non-digits on each candidate. This is a rare
+        // settlement-time lookup over a modest donor set.
+        $ids = Donor::whereNotNull('primary_phone')
+            ->pluck('primary_phone', 'id')
+            ->filter(fn ($stored) => substr(preg_replace('/\D/', '', (string) $stored), -9) === $last9)
+            ->keys();
+
+        return $ids->count() === 1 ? (int) $ids->first() : null;
     }
 
     /**
@@ -217,13 +263,13 @@ class PaymentRequestService
      */
     private function systemRecorder(): User
     {
-        return User::firstOrCreate(
+        return User::updateOrCreate(
             ['email' => 'system@petra.local'],
             [
                 'name' => 'DigiCash Gateway',
                 'password' => bcrypt(bin2hex(random_bytes(16))),
-                'role' => Role::SystemAdmin->value,
-                'is_super_admin' => true,
+                'role' => Role::FinanceOfficer->value,
+                'is_super_admin' => false,
                 'status' => 1,
             ],
         );

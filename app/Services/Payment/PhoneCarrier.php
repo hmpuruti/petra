@@ -46,7 +46,6 @@ class PhoneCarrier
     {
         return match ($carrier) {
             'mpesa' => DonationChannel::Mpesa,
-            'tigo', 'airtel', 'halopesa' => DonationChannel::OtherMobileMoney,
             default => DonationChannel::OtherMobileMoney,
         };
     }

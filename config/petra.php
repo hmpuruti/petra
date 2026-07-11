@@ -22,4 +22,12 @@ return [
     // entry is posted directly.
     'approval_threshold' => (float) env('PETRA_APPROVAL_THRESHOLD', 1_000_000),
 
+    // Organisation identity printed on receipts. Kept here (not hardcoded in the
+    // controller) so the name/contact/address are configured in one place.
+    'org' => [
+        'name' => env('PETRA_ORG_NAME', 'Petra Elderly Centre'),
+        'contact' => env('PETRA_ORG_CONTACT', 'petraelderlycentre.or.tz'),
+        'address' => env('PETRA_ORG_ADDRESS', 'P.O. Box 1000, Morogoro, Tanzania'),
+    ],
+
 ];

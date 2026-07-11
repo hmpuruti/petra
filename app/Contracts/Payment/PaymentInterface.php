@@ -12,10 +12,6 @@ use App\Enum\PaymentRequestStatus;
  */
 interface PaymentInterface
 {
-    public function getId(): string;
-
-    public function getPaymentId(): string;
-
     public function getStatus(): PaymentRequestStatus;
 
     public function getReference(): string;
@@ -23,8 +19,6 @@ interface PaymentInterface
     public function getExternalReference(): ?string;
 
     public function getAmount(): float;
-
-    public function getMobile(): string;
 
     public function getChannelReference(): ?string;
 

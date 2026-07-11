@@ -70,9 +70,6 @@ return [
     'send_history' => [
         'title' => 'Send history',
         'empty' => 'Not sent yet.',
-        'channel' => 'Channel',
-        'by' => 'By',
-        'at' => 'When',
     ],
 
     'errors' => [

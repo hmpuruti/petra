@@ -278,7 +278,7 @@ watch(
 
             <button
                 v-for="(option, index) in filteredOptions"
-                :key="index"
+                :key="valueOf(option)"
                 type="button"
                 :data-index="index"
                 role="option"

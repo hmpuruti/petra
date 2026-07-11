@@ -161,6 +161,136 @@ class DigiCashPaymentTest extends TestCase
         $this->assertSame(1, PaymentRequest::where('status', PaymentRequestStatus::Success->value)->count());
     }
 
+    public function test_webhook_settles_donation_at_the_gateway_amount(): void
+    {
+        $this->enableGateway();
+
+        // Request and gateway agree — the donation records the gateway figure.
+        $request = PaymentRequest::factory()->create([
+            'reference' => 'PETRA-PAY-2026-000010',
+            'amount' => 50_000,
+            'phone' => '255745000111',
+            'carrier' => 'mpesa',
+            'status' => PaymentRequestStatus::Pending->value,
+        ]);
+
+        $this->fakeGateway('PETRA-PAY-2026-000010', 'SUCCESSFUL', ['amount' => 50_000]);
+
+        $this->postJson(route('webhooks.digicash'), [
+            'data' => ['referenceId' => 'PETRA-PAY-2026-000010'],
+        ])->assertOk();
+
+        $request->refresh();
+        $this->assertSame(PaymentRequestStatus::Success, $request->status);
+
+        $donation = Donation::find($request->donation_id);
+        $this->assertSame(50000.0, (float) $donation->amount);
+    }
+
+    public function test_webhook_amount_mismatch_fails_request_and_records_no_donation(): void
+    {
+        $this->enableGateway();
+
+        // The requester asked for 50k but the gateway confirms 40k — a mismatch.
+        $request = PaymentRequest::factory()->create([
+            'reference' => 'PETRA-PAY-2026-000011',
+            'amount' => 50_000,
+            'phone' => '255745000111',
+            'carrier' => 'mpesa',
+            'status' => PaymentRequestStatus::Pending->value,
+        ]);
+
+        $this->fakeGateway('PETRA-PAY-2026-000011', 'SUCCESSFUL', ['amount' => 40_000]);
+
+        $this->postJson(route('webhooks.digicash'), [
+            'data' => ['referenceId' => 'PETRA-PAY-2026-000011'],
+        ])->assertOk();
+
+        $request->refresh();
+        $this->assertSame(PaymentRequestStatus::Failed, $request->status);
+        $this->assertNull($request->donation_id);
+        $this->assertSame(0, Donation::count());
+        $this->assertStringContainsString('amount mismatch', (string) $request->response_message);
+    }
+
+    public function test_webhook_success_without_gateway_amount_stays_pending(): void
+    {
+        $this->enableGateway();
+
+        $request = PaymentRequest::factory()->create([
+            'reference' => 'PETRA-PAY-2026-000012',
+            'amount' => 50_000,
+            'phone' => '255745000111',
+            'carrier' => 'mpesa',
+            'status' => PaymentRequestStatus::Pending->value,
+        ]);
+
+        // Gateway reports SUCCESS but omits the amount — verification insufficient.
+        $this->fakeGateway('PETRA-PAY-2026-000012', 'SUCCESSFUL', ['amount' => null]);
+
+        $this->postJson(route('webhooks.digicash'), [
+            'data' => ['referenceId' => 'PETRA-PAY-2026-000012'],
+        ])->assertOk();
+
+        $request->refresh();
+        $this->assertSame(PaymentRequestStatus::Pending, $request->status);
+        $this->assertNull($request->donation_id);
+        $this->assertSame(0, Donation::count());
+    }
+
+    public function test_donor_matched_by_last_nine_digits_across_phone_formats(): void
+    {
+        $this->enableGateway();
+
+        // Stored with country code, spaces and a plus; push carries a leading 0.
+        $donor = Donor::factory()->create(['primary_phone' => '+255 744 123 456']);
+        $request = PaymentRequest::factory()->create([
+            'reference' => 'PETRA-PAY-2026-000013',
+            'amount' => 50_000,
+            'phone' => '0744123456',
+            'carrier' => 'mpesa',
+            'status' => PaymentRequestStatus::Pending->value,
+        ]);
+
+        $this->fakeGateway('PETRA-PAY-2026-000013', 'SUCCESSFUL', ['amount' => 50_000]);
+
+        $this->postJson(route('webhooks.digicash'), [
+            'data' => ['referenceId' => 'PETRA-PAY-2026-000013'],
+        ])->assertOk();
+
+        $request->refresh();
+        $donation = Donation::find($request->donation_id);
+        $this->assertSame($donor->id, $donation->donor_id);
+    }
+
+    public function test_ambiguous_phone_match_lands_donation_anonymous(): void
+    {
+        $this->enableGateway();
+
+        // Two donors share the same number — the gift must land anonymous.
+        Donor::factory()->create(['primary_phone' => '0744123456']);
+        Donor::factory()->create(['primary_phone' => '+255744123456']);
+
+        $request = PaymentRequest::factory()->create([
+            'reference' => 'PETRA-PAY-2026-000014',
+            'amount' => 50_000,
+            'phone' => '0744123456',
+            'carrier' => 'mpesa',
+            'status' => PaymentRequestStatus::Pending->value,
+        ]);
+
+        $this->fakeGateway('PETRA-PAY-2026-000014', 'SUCCESSFUL', ['amount' => 50_000]);
+
+        $this->postJson(route('webhooks.digicash'), [
+            'data' => ['referenceId' => 'PETRA-PAY-2026-000014'],
+        ])->assertOk();
+
+        $request->refresh();
+        $donation = Donation::find($request->donation_id);
+        $this->assertNotNull($donation);
+        $this->assertNull($donation->donor_id);
+    }
+
     public function test_webhook_failure_marks_failed_with_no_donation(): void
     {
         $this->enableGateway();

@@ -2,10 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Enum\DonationFormStatus;
 use App\Enum\PaymentRequestStatus;
 use App\Enum\Role;
 use App\Models\Campaign;
 use App\Models\Donation;
+use App\Models\DonationForm;
+use App\Models\Donor;
+use App\Models\Fund;
 use App\Models\PaymentRequest;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -71,6 +75,48 @@ class GivePublicTest extends TestCase
                 ], $overrides),
             ]),
         ]);
+    }
+
+    /** A submitted/awaiting donation form quoting a PETRA reference. */
+    private function makeForm(array $attrs = []): DonationForm
+    {
+        return DonationForm::create([
+            'reference' => 'PETRA-2026-000001',
+            'donor_name' => 'Form Donor',
+            'amount' => 50_000,
+            'currency' => 'TZS',
+            'purpose' => 1,
+            'status' => DonationFormStatus::AwaitingPayment->value,
+            ...$attrs,
+        ]);
+    }
+
+    /**
+     * Push (name/reference optional) and then settle the resulting request
+     * against a gateway-confirmed success. Returns the fresh PaymentRequest.
+     */
+    private function pushAndSettle(array $payload): PaymentRequest
+    {
+        // Push while disabled (no outbound HTTP), exactly like the sandbox flow,
+        // so the request records cleanly; then enable + fake for settlement.
+        Config::set('services.digicash.enabled', false);
+
+        $pushUrl = URL::signedRoute('give.push');
+        $response = $this->postJson($pushUrl, [
+            'phone' => '255745000111',
+            'amount' => 50_000,
+            ...$payload,
+        ])->assertOk();
+
+        $request = PaymentRequest::where('reference', $response->json('reference'))->firstOrFail();
+
+        $this->enableGateway();
+        $this->fakeGateway($request->reference, 'SUCCESSFUL');
+
+        $statusUrl = URL::signedRoute('give.status', ['paymentRequest' => $request->reference]);
+        $this->getJson($statusUrl)->assertOk()->assertJson(['status' => 'Success']);
+
+        return $request->fresh();
     }
 
     public function test_signed_give_page_loads_publicly_with_public_props(): void
@@ -381,6 +427,185 @@ class GivePublicTest extends TestCase
             ]);
 
         $this->assertStringNotContainsString('amount mismatch', $response->getContent());
+    }
+
+    public function test_push_accepts_name_and_reference_and_stores_both(): void
+    {
+        Config::set('services.digicash.enabled', false);
+        Http::fake();
+
+        $form = $this->makeForm();
+
+        $url = URL::signedRoute('give.push');
+
+        // A lower-case, whitespace-padded reference resolves after trim+uppercase.
+        $this->postJson($url, [
+            'phone' => '255745000111',
+            'amount' => 25_000,
+            'name' => 'Amina Hassan',
+            'reference' => '  petra-2026-000001 ',
+        ])->assertOk();
+
+        $request = PaymentRequest::firstOrFail();
+        $this->assertSame('Amina Hassan', $request->donor_name);
+        $this->assertSame($form->id, $request->donation_form_id);
+    }
+
+    public function test_push_rejects_unknown_reference(): void
+    {
+        $url = URL::signedRoute('give.push');
+
+        $this->postJson($url, [
+            'phone' => '255745000111',
+            'amount' => 25_000,
+            'reference' => 'PETRA-2026-999999',
+        ])->assertStatus(422)->assertJsonValidationErrors('reference');
+
+        $this->assertSame(0, PaymentRequest::count());
+    }
+
+    public function test_push_rejects_reference_to_a_closed_form(): void
+    {
+        $this->makeForm(['status' => DonationFormStatus::Matched->value]);
+
+        $url = URL::signedRoute('give.push');
+
+        $this->postJson($url, [
+            'phone' => '255745000111',
+            'amount' => 25_000,
+            'reference' => 'PETRA-2026-000001',
+        ])->assertStatus(422)->assertJsonValidationErrors('reference');
+
+        $this->assertSame(0, PaymentRequest::count());
+    }
+
+    public function test_settle_with_linked_form_carries_donor_fund_and_marks_matched(): void
+    {
+        $fund = Fund::factory()->create();
+        $donor = Donor::factory()->create();
+        $campaign = Campaign::factory()->create();
+
+        $form = $this->makeForm([
+            'donor_id' => $donor->id,
+            'fund_id' => $fund->id,
+            'campaign_id' => $campaign->id,
+        ]);
+
+        $request = $this->pushAndSettle(['reference' => 'PETRA-2026-000001']);
+
+        $donation = Donation::findOrFail($request->donation_id);
+        $this->assertSame($form->id, $donation->donation_form_id);
+        $this->assertSame($donor->id, $donation->donor_id);
+        $this->assertSame($fund->id, $donation->fund_id);
+        $this->assertSame($campaign->id, $donation->campaign_id);
+        // Gateway amount stays authoritative.
+        $this->assertSame(50000.0, (float) $donation->amount);
+
+        $this->assertSame(DonationFormStatus::Matched, $form->fresh()->status);
+    }
+
+    public function test_settle_with_donorless_form_and_name_creates_and_backfills_donor(): void
+    {
+        $form = $this->makeForm(['donor_id' => null]);
+
+        $request = $this->pushAndSettle([
+            'name' => 'Neema Mushi',
+            'reference' => 'PETRA-2026-000001',
+        ]);
+
+        $donation = Donation::findOrFail($request->donation_id);
+        $donor = Donor::findOrFail($donation->donor_id);
+        $this->assertSame('Neema Mushi', $donor->name);
+        $this->assertSame('255745000111', $donor->primary_phone);
+
+        // The form's donor_id is backfilled with the resolved donor.
+        $this->assertSame($donor->id, $form->fresh()->donor_id);
+        $this->assertSame(DonationFormStatus::Matched, $form->fresh()->status);
+    }
+
+    public function test_settle_with_name_and_no_match_creates_donor_and_reuses_it_next_time(): void
+    {
+        // Phone matches nobody (no donors), name attributes and creates a donor.
+        $request = $this->pushAndSettle(['name' => 'Baraka Juma']);
+
+        $donation = Donation::findOrFail($request->donation_id);
+        $donor = Donor::findOrFail($donation->donor_id);
+        $this->assertSame('Baraka Juma', $donor->name);
+        $this->assertSame('255745000111', $donor->primary_phone);
+        $this->assertSame(1, Donor::count());
+
+        // A later gift under the same normalised name reuses the donor — no dupe.
+        $second = $this->pushAndSettle(['name' => '  baraka   juma ']);
+        $this->assertSame($donor->id, Donation::findOrFail($second->donation_id)->donor_id);
+        $this->assertSame(1, Donor::where('name', 'like', '%araka%')->count());
+    }
+
+    public function test_settle_prefers_phone_match_over_name(): void
+    {
+        $existing = Donor::factory()->create([
+            'name' => 'Existing Donor',
+            'primary_phone' => '255745000111',
+        ]);
+
+        $request = $this->pushAndSettle(['name' => 'A Different Name']);
+
+        $this->assertSame($existing->id, Donation::findOrFail($request->donation_id)->donor_id);
+        // No donor created for the typed name — phone match wins.
+        $this->assertSame(1, Donor::count());
+    }
+
+    public function test_settle_without_name_or_match_is_anonymous(): void
+    {
+        $request = $this->pushAndSettle([]);
+
+        $this->assertNull(Donation::findOrFail($request->donation_id)->donor_id);
+        $this->assertSame(0, Donor::count());
+    }
+
+    public function test_settle_records_without_form_link_when_form_raced_to_matched(): void
+    {
+        Config::set('services.digicash.enabled', false);
+
+        $form = $this->makeForm();
+
+        // Push captures the (still-open) form...
+        $pushUrl = URL::signedRoute('give.push');
+        $reference = $this->postJson($pushUrl, [
+            'phone' => '255745000111',
+            'amount' => 50_000,
+            'reference' => 'PETRA-2026-000001',
+        ])->assertOk()->json('reference');
+
+        $request = PaymentRequest::where('reference', $reference)->firstOrFail();
+        $this->assertSame($form->id, $request->donation_form_id);
+
+        // ...but reconciliation settles the form before the gateway confirms.
+        $form->update(['status' => DonationFormStatus::Matched->value]);
+
+        $this->enableGateway();
+        $this->fakeGateway($request->reference, 'SUCCESSFUL');
+        $statusUrl = URL::signedRoute('give.status', ['paymentRequest' => $request->reference]);
+        $this->getJson($statusUrl)->assertOk()->assertJson(['status' => 'Success']);
+
+        // The gift is still recorded, just without the form link.
+        $donation = Donation::findOrFail($request->fresh()->donation_id);
+        $this->assertNull($donation->donation_form_id);
+        // The form is untouched by settlement.
+        $this->assertSame(DonationFormStatus::Matched, $form->fresh()->status);
+    }
+
+    public function test_settle_links_form_despite_amount_mismatch(): void
+    {
+        // Form asks for 40k; the gateway confirms 50k. Settlement uses the gateway
+        // figure and still settles the form.
+        $form = $this->makeForm(['amount' => 40_000]);
+
+        $request = $this->pushAndSettle(['reference' => 'PETRA-2026-000001']);
+
+        $donation = Donation::findOrFail($request->donation_id);
+        $this->assertSame($form->id, $donation->donation_form_id);
+        $this->assertSame(50000.0, (float) $donation->amount);
+        $this->assertSame(DonationFormStatus::Matched, $form->fresh()->status);
     }
 
     public function test_qr_endpoints_require_authentication(): void

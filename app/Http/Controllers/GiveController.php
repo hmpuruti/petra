@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Enum\DonationFormStatus;
 use App\Enum\PaymentRequestStatus;
 use App\Models\Campaign;
+use App\Models\DonationForm;
 use App\Models\Event;
 use App\Models\PaymentRequest;
 use App\Services\Payment\PaymentRequestService;
@@ -12,6 +14,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -70,13 +73,42 @@ class GiveController extends Controller
                 }
             }],
             'amount' => ['required', 'integer', 'min:1000', 'max:50000000'],
+            // Both optional and payer-supplied (UNTRUSTED). The name attributes
+            // the gift on settlement; the reference links a submitted donation
+            // form so it settles alongside the payment.
+            'name' => ['nullable', 'string', 'max:120'],
+            'reference' => ['nullable', 'string', 'max:40'],
         ]);
+
+        // A quoted reference must resolve to a still-open donation form. Normalise
+        // as donors quote it (trim + uppercase) before the lookup. The route is
+        // already throttled, so a plain found/not-found error leaks nothing useful.
+        $donationFormId = null;
+        if (filled($validated['reference'] ?? null)) {
+            $reference = strtoupper(trim($validated['reference']));
+
+            $donationFormId = DonationForm::query()
+                ->where('reference', $reference)
+                ->whereIn('status', [
+                    DonationFormStatus::Submitted->value,
+                    DonationFormStatus::AwaitingPayment->value,
+                ])
+                ->value('id');
+
+            if ($donationFormId === null) {
+                throw ValidationException::withMessages([
+                    'reference' => __('give.errors.reference_not_found'),
+                ]);
+            }
+        }
 
         [$campaignId, $eventId] = $this->contextIds($request);
 
         $paymentRequest = $this->payments->initiate([
             'amount' => $validated['amount'],
             'phone' => $validated['phone'],
+            'donor_name' => filled($validated['name'] ?? null) ? trim($validated['name']) : null,
+            'donation_form_id' => $donationFormId,
             'campaign_id' => $campaignId,
             'event_id' => $eventId,
         ]);

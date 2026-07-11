@@ -3,6 +3,9 @@
 namespace App\Services\Payment;
 
 use App\Contracts\Payment\PaymentInterface;
+use App\Enum\DonationFormStatus;
+use App\Enum\DonorStatus;
+use App\Enum\DonorType;
 use App\Enum\PaymentRequestStatus;
 use App\Enum\Role;
 use App\Models\Donor;
@@ -11,6 +14,7 @@ use App\Models\User;
 use App\Services\DonationService;
 use App\Services\Payment\DigiCash\DigiCashDriver;
 use App\Services\ReferenceGenerator;
+use App\Support\DonorName;
 use App\Support\MpesaNumbers;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -62,9 +66,11 @@ class PaymentRequestService
             'amount' => $data['amount'],
             'phone' => $data['phone'],
             'carrier' => PhoneCarrier::detect($data['phone'] ?? null) ?? 'unknown',
+            'donor_name' => $data['donor_name'] ?? null,
             'status' => PaymentRequestStatus::Pending->value,
             'campaign_id' => $data['campaign_id'] ?? null,
             'event_id' => $data['event_id'] ?? null,
+            'donation_form_id' => $data['donation_form_id'] ?? null,
             // The push is only worth polling for a short window; after this the
             // supporter's UI treats it as expired. Settlement stays tolerant of
             // late gateway confirmations regardless of this deadline.
@@ -182,8 +188,18 @@ class PaymentRequestService
                     return $locked->fresh();
                 }
 
+                // A quoted donation form is settled inside this same locked
+                // transaction: lock its row, and only link/settle it while it is
+                // still open. If reconciliation raced it to a terminal state, the
+                // gift is still recorded — just without the form link.
+                $form = $this->lockLinkableForm($locked);
+
                 // Record against the GATEWAY amount — the authoritative figure.
-                $donation = $this->recordDonation($locked, $payment, (float) $gatewayAmount);
+                $donation = $this->recordDonation($locked, $payment, (float) $gatewayAmount, $form);
+
+                if ($form !== null) {
+                    $this->settleForm($form, $donation);
+                }
 
                 $locked->update([
                     'status' => PaymentRequestStatus::Success->value,
@@ -250,13 +266,66 @@ class PaymentRequestService
     }
 
     /**
+     * Lock the linked donation form for update, if any, and return it only when
+     * it is still open (Submitted/AwaitingPayment). A form already Matched/
+     * Expired/Cancelled — e.g. raced to completion by reconciliation — is logged
+     * and treated as unlinked: the gift still settles, just without the form.
+     */
+    private function lockLinkableForm(PaymentRequest $request): ?\App\Models\DonationForm
+    {
+        if ($request->donation_form_id === null) {
+            return null;
+        }
+
+        /** @var \App\Models\DonationForm|null $form */
+        $form = \App\Models\DonationForm::whereKey($request->donation_form_id)->lockForUpdate()->first();
+
+        if ($form === null || ! $form->status->isOpen()) {
+            Log::warning('Linked donation form was not open at settlement; recording donation without the form link', [
+                'reference' => $request->reference,
+                'donation_form_id' => $request->donation_form_id,
+                'form_status' => $form?->status?->name,
+            ]);
+
+            return null;
+        }
+
+        return $form;
+    }
+
+    /**
+     * Settle a still-open form against the recorded donation: mark it Matched and
+     * backfill its donor from the resolved donor when the form had none. The
+     * gateway amount is authoritative, so a form/paid amount mismatch never
+     * blocks settlement — it is only logged for finance to review.
+     */
+    private function settleForm(\App\Models\DonationForm $form, \App\Models\Donation $donation): void
+    {
+        if ($form->amount !== null && abs((float) $form->amount - (float) $donation->amount) > 0.009) {
+            Log::info('Donation form amount differs from the gateway-confirmed amount; settling on the gateway figure', [
+                'donation_form_id' => $form->id,
+                'form_amount' => $form->amount,
+                'paid_amount' => $donation->amount,
+            ]);
+        }
+
+        $form->update([
+            'status' => DonationFormStatus::Matched->value,
+            'donor_id' => $form->donor_id ?? $donation->donor_id,
+        ]);
+    }
+
+    /**
      * Write the ledger entry via the maker-checker DonationService. The system
      * user is the recorder, so gifts at/above the approval threshold still land
      * Pending for a human checker — the gateway never bypasses maker-checker.
+     *
+     * When a form is linked, the donation carries its id, the form's fund and
+     * (when the request has none) the form's campaign.
      */
-    private function recordDonation(PaymentRequest $request, PaymentInterface $payment, float $amount): \App\Models\Donation
+    private function recordDonation(PaymentRequest $request, PaymentInterface $payment, float $amount, ?\App\Models\DonationForm $form = null): \App\Models\Donation
     {
-        $donorId = $this->matchDonorByPhone($request->phone);
+        $donorId = $this->resolveDonorId($request, $form);
 
         return $this->donations->record([
             'donor_id' => $donorId,
@@ -264,10 +333,60 @@ class PaymentRequestService
             'channel' => PhoneCarrier::toDonationChannel($request->carrier)->value,
             'reference' => $request->reference,
             'external_txn_id' => $payment->getChannelReference() ?: $payment->getExternalReference(),
-            'campaign_id' => $request->campaign_id,
+            'campaign_id' => $request->campaign_id ?? $form?->campaign_id,
             'event_id' => $request->event_id,
+            'donation_form_id' => $form?->id,
+            'fund_id' => $form?->fund_id,
             'paid_at' => now()->toDateString(),
         ], $this->systemRecorder());
+    }
+
+    /**
+     * Resolve the donor to attribute the gift to, in priority order:
+     *   1. the linked form's donor when it already has one;
+     *   2. an unambiguous phone match (self-numbers excluded);
+     *   3. the payer-typed name — reusing an existing donor with the same
+     *      normalised name, else creating a minimal Individual donor whose
+     *      primary_phone is seeded from the push (an existing donor's phone is
+     *      never touched);
+     *   4. otherwise null (anonymous), unchanged.
+     */
+    private function resolveDonorId(PaymentRequest $request, ?\App\Models\DonationForm $form): ?int
+    {
+        if ($form !== null && $form->donor_id !== null) {
+            return (int) $form->donor_id;
+        }
+
+        $byPhone = $this->matchDonorByPhone($request->phone);
+        if ($byPhone !== null) {
+            return $byPhone;
+        }
+
+        $name = trim((string) $request->donor_name);
+        if ($name === '') {
+            return null;
+        }
+
+        // Reuse an existing donor whose name matches after normalisation
+        // (case/whitespace-insensitive), mirroring DonationService. A reused
+        // donor keeps their own primary_phone — never overwrite it.
+        $normalized = DonorName::normalize($name);
+        $existing = Donor::query()
+            ->orderBy('id')
+            ->get(['id', 'name'])
+            ->first(fn (Donor $donor) => DonorName::normalize($donor->name) === $normalized);
+        if ($existing) {
+            return (int) $existing->id;
+        }
+
+        return Donor::create([
+            'donor_code' => $this->references->donorCode(),
+            'type' => DonorType::Individual->value,
+            'status' => DonorStatus::NewLead->value,
+            'name' => $name,
+            'primary_phone' => $request->phone,
+            'created_by' => $this->systemRecorder()->id,
+        ])->id;
     }
 
     /**

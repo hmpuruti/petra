@@ -19,9 +19,14 @@ return [
     'fields' => [
         'amount' => 'Amount (TZS)',
         'phone' => 'Phone number',
+        'name' => 'Your name (optional)',
+        'reference' => 'Payment reference (optional)',
     ],
 
     'phone_placeholder' => '07XX XXX XXX',
+    'name_placeholder' => 'e.g. Amina Hassan',
+    'reference_placeholder' => 'PETRA-2026-000001',
+    'reference_help' => 'If you have a reference from a donation form, enter it so we can match your gift.',
     'quick_pick' => 'Quick amounts',
 
     'actions' => [
@@ -61,6 +66,7 @@ return [
 
     'errors' => [
         'phone_unsupported' => 'Enter a valid Tanzanian mobile number (Vodacom, Tigo, Airtel or Halotel).',
+        'reference_not_found' => 'We could not find an open donation with that reference. Please check it and try again, or leave it blank.',
     ],
 
     // Public-safe status message shown when a payment request fails. Never

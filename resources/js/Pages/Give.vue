@@ -21,6 +21,10 @@ const QUICK_PICKS = [10000, 25000, 50000, 100000];
 
 const amount = ref(props.context.suggested_amount ?? '');
 const phone = ref('');
+// Optional donor attribution: the payer's name and a quoted donation-form
+// reference (e.g. PETRA-2026-000001). Both are surfaced back as 422 field errors.
+const name = ref('');
+const formReference = ref('');
 
 // Screen state machine: form → waiting → success | failed | timeout | expired,
 // or form → sandbox when the gateway is off (no prompt will ever arrive, so we
@@ -123,6 +127,8 @@ const submit = async () => {
         const { data } = await window.axios.post(props.pushUrl, {
             phone: phone.value,
             amount: Number(amount.value) || 0,
+            name: name.value,
+            reference: formReference.value,
         });
 
         reference.value = data.reference;
@@ -160,6 +166,8 @@ const teardown = () => {
 const reset = () => {
     teardown();
     reference.value = '';
+    name.value = '';
+    formReference.value = '';
     failureMessage.value = '';
     errors.value = {};
     view.value = 'form';
@@ -232,6 +240,33 @@ onUnmounted(teardown);
                             :error="!!errors.phone"
                         />
                         <InputError :message="errors.phone ? errors.phone[0] : ''" class="mt-1" />
+                    </div>
+
+                    <div class="mt-5">
+                        <InputLabel :value="t('give.fields.name')" />
+                        <TextInput
+                            v-model="name"
+                            type="text"
+                            maxlength="120"
+                            :placeholder="t('give.name_placeholder')"
+                            class="mt-1 block w-full"
+                            :error="!!errors.name"
+                        />
+                        <InputError :message="errors.name ? errors.name[0] : ''" class="mt-1" />
+                    </div>
+
+                    <div class="mt-5">
+                        <InputLabel :value="t('give.fields.reference')" />
+                        <TextInput
+                            v-model="formReference"
+                            type="text"
+                            maxlength="40"
+                            :placeholder="t('give.reference_placeholder')"
+                            class="mt-1 block w-full font-mono"
+                            :error="!!errors.reference"
+                        />
+                        <InputError :message="errors.reference ? errors.reference[0] : ''" class="mt-1" />
+                        <p class="mt-1 text-xs text-neutral-500">{{ t('give.reference_help') }}</p>
                     </div>
 
                     <PrimaryButton type="submit" :loading="sending" class="mt-6 w-full justify-center py-2.5">

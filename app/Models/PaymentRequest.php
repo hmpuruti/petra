@@ -24,9 +24,11 @@ class PaymentRequest extends Model
         'amount',
         'phone',
         'carrier',
+        'donor_name',
         'status',
         'campaign_id',
         'event_id',
+        'donation_form_id',
         'donation_id',
         'gateway_payment_id',
         'gateway_reference',
@@ -56,6 +58,11 @@ class PaymentRequest extends Model
     public function campaign(): BelongsTo
     {
         return $this->belongsTo(Campaign::class);
+    }
+
+    public function donationForm(): BelongsTo
+    {
+        return $this->belongsTo(DonationForm::class);
     }
 
     public function event(): BelongsTo

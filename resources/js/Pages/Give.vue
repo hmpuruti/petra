@@ -46,10 +46,30 @@ const pickAmount = (value) => {
     amount.value = value;
 };
 
+const startPolling = () => {
+    if (!poll && !document.hidden) {
+        poll = window.setInterval(checkStatus, POLL_MS);
+    }
+};
+
 const stopPolling = () => {
     if (poll) {
         window.clearInterval(poll);
         poll = null;
+    }
+};
+
+// Pause polling while the tab is backgrounded (saves needless requests), and
+// resume it on return — but only while we are still waiting for a result.
+const handleVisibility = () => {
+    if (view.value !== 'waiting') {
+        return;
+    }
+
+    if (document.hidden) {
+        stopPolling();
+    } else {
+        startPolling();
     }
 };
 
@@ -60,13 +80,13 @@ const checkStatus = async () => {
         const { data } = await window.axios.get(statusUrl);
 
         if (data.status === 'Success') {
-            stopPolling();
+            teardown();
             view.value = 'success';
             return;
         }
 
         if (data.status === 'Failed') {
-            stopPolling();
+            teardown();
             failureMessage.value = data.message ?? '';
             view.value = 'failed';
             return;
@@ -76,7 +96,7 @@ const checkStatus = async () => {
     }
 
     if (polls >= MAX_POLLS) {
-        stopPolling();
+        teardown();
         view.value = 'timeout';
     }
 };
@@ -101,7 +121,8 @@ const submit = async () => {
         view.value = 'waiting';
 
         stopPolling();
-        poll = window.setInterval(checkStatus, POLL_MS);
+        document.addEventListener('visibilitychange', handleVisibility);
+        startPolling();
     } catch (e) {
         if (e.response && e.response.status === 422) {
             errors.value = e.response.data.errors ?? {};
@@ -113,15 +134,22 @@ const submit = async () => {
     }
 };
 
-const reset = () => {
+// Stop polling and detach the visibility listener — the terminal transition for
+// every waiting → done path, plus component teardown.
+const teardown = () => {
     stopPolling();
+    document.removeEventListener('visibilitychange', handleVisibility);
+};
+
+const reset = () => {
+    teardown();
     reference.value = '';
     failureMessage.value = '';
     errors.value = {};
     view.value = 'form';
 };
 
-onUnmounted(stopPolling);
+onUnmounted(teardown);
 </script>
 
 <template>

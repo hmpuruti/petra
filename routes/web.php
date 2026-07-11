@@ -234,4 +234,3 @@ Route::post('webhooks/digicash', DigiCashWebhookController::class)->name('webhoo
 Route::get('events/{event}/live', [EventController::class, 'live'])
     ->name('events.live')
     ->middleware('signed');
-

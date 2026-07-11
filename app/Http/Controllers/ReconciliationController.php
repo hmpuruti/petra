@@ -97,15 +97,24 @@ class ReconciliationController extends Controller
             ->withQueryString()
             ->through(fn (BankStatementLine $l) => $this->presentLine($l));
 
+        // One grouped count over the shared filtered universe, keyed by status,
+        // instead of a COUNT per badge. Missing statuses default to 0 so the
+        // stats array keeps its exact shape.
+        $counts = BankStatementLine::credits()
+            ->tap($applyFilters)
+            ->groupBy('status')
+            ->selectRaw('status, count(*) as aggregate')
+            ->pluck('aggregate', 'status');
+
         return Inertia::render('Reconciliation/Index', [
             'lines' => $lines,
             'filters' => $filters,
             'filterOptions' => ['statuses' => Enums::options(BankLineStatus::class)],
             'stats' => [
-                'unmatched' => BankStatementLine::credits()->tap($applyFilters)->where('status', BankLineStatus::Unmatched->value)->count(),
-                'suggested' => BankStatementLine::credits()->tap($applyFilters)->where('status', BankLineStatus::Suggested->value)->count(),
-                'proposed' => BankStatementLine::credits()->tap($applyFilters)->where('status', BankLineStatus::Proposed->value)->count(),
-                'matched' => BankStatementLine::credits()->tap($applyFilters)->where('status', BankLineStatus::Matched->value)->count(),
+                'unmatched' => (int) $counts->get(BankLineStatus::Unmatched->value, 0),
+                'suggested' => (int) $counts->get(BankLineStatus::Suggested->value, 0),
+                'proposed' => (int) $counts->get(BankLineStatus::Proposed->value, 0),
+                'matched' => (int) $counts->get(BankLineStatus::Matched->value, 0),
             ],
             'targets' => [
                 'forms' => DonationForm::whereIn('status', [DonationFormStatus::Submitted->value, DonationFormStatus::AwaitingPayment->value])

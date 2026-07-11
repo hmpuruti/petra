@@ -265,6 +265,7 @@ const evidence = (line) => {
                                     +{{ money(line.amount, line.currency) }}
                                 </span>
                                 <Badge :color="line.status.color" :label="line.status.label" />
+                                <Badge v-if="line.channel" :color="line.channel.color" :label="line.channel.label" />
                             </div>
                             <div class="mt-1 text-xs text-neutral-500">
                                 {{ $fd(line.txn_date) }}

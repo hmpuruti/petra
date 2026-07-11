@@ -20,6 +20,14 @@ return [
         'mpesa' => 'M-Pesa',
     ],
 
+    // Source channel a statement line arrived through (M-Pesa exports).
+    'channels' => [
+        'mpesa' => 'M-Pesa',
+        'tips' => 'TIPS',
+        'paybill' => 'Pay Bill',
+        'internal' => 'Internal',
+    ],
+
     'fields' => [
         'bank' => 'Bank',
         'file' => 'Statement file (PDF)',

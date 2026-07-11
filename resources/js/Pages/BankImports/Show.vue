@@ -172,7 +172,11 @@ const postLines = () => {
                             <td class="px-3 py-2 font-mono text-xs text-neutral-500 break-all max-w-[10rem]">{{ l.bank_ref ?? '—' }}</td>
                             <td class="px-3 py-2 text-neutral-700 max-w-md">
                                 <span class="line-clamp-2">{{ l.narration }}</span>
-                                <span v-if="l.extracted_reference" class="mt-1 inline-block">
+                                <span v-if="l.channel" class="mt-1 inline-block">
+                                    <Badge :color="l.channel.color" :label="l.channel.label" />
+                                </span>
+                                <span v-if="l.counterparty_institution" class="mt-1 inline-block ms-1 text-xs text-neutral-500">{{ l.counterparty_institution }}</span>
+                                <span v-if="l.extracted_reference" class="mt-1 inline-block ms-1">
                                     <Badge color="emerald" :label="l.extracted_reference" />
                                 </span>
                                 <span v-if="l.extracted_phone" class="mt-1 inline-block ms-1">

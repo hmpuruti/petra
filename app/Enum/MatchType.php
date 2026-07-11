@@ -16,6 +16,7 @@ enum MatchType: int
     case NameAmountDate = 4;
     case Fuzzy = 5;
     case Manual = 6;
+    case AmountDate = 7;
 
     public function color(): string
     {
@@ -26,6 +27,7 @@ enum MatchType: int
             self::NameAmountDate => 'amber',
             self::Fuzzy => 'orange',
             self::Manual => 'violet',
+            self::AmountDate => 'slate',
         };
     }
 
@@ -38,6 +40,9 @@ enum MatchType: int
             self::NameAmountDate => 65,
             self::Fuzzy => 55,
             self::Manual => 100,
+            // Weakest last-resort rule: amount + date only, on a phone-less
+            // line. The sender must be human-verified before approval.
+            self::AmountDate => 50,
         };
     }
 }

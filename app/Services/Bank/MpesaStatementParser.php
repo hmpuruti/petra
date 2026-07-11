@@ -48,6 +48,11 @@ class MpesaStatementParser implements StatementParser
 
     protected const COL_DESC_MIN_X = 465;
 
+    // A wrapped description continuation sits ~10pt below the previous line;
+    // anything farther down in the description column is footer text (e.g. the
+    // page number), not part of the row.
+    protected const WRAP_MAX_GAP_Y = 14.0;
+
     public function supports(string $bank, string $extension): bool
     {
         return in_array(strtoupper($bank), ['MPESA', 'M-PESA'], true)
@@ -235,6 +240,8 @@ class MpesaStatementParser implements StatementParser
         $rows = [];
         /** @var ?int $currentIndex row still receiving wrapped DESCRIPTION fragments */
         $currentIndex = null;
+        /** @var ?float $lastY y of the last line joined into the current row */
+        $lastY = null;
         $inTable = false;
 
         foreach ($pages as $page) {
@@ -254,6 +261,7 @@ class MpesaStatementParser implements StatementParser
                 if ($spine !== null) {
                     $rows[] = $spine;
                     $currentIndex = array_key_last($rows);
+                    $lastY = $line['y'];
 
                     continue;
                 }
@@ -270,7 +278,12 @@ class MpesaStatementParser implements StatementParser
                 }
 
                 if ($descFrags !== [] && $currentIndex !== null) {
-                    array_push($rows[$currentIndex]['desc'], ...$descFrags);
+                    if ($lastY !== null && $lastY - $line['y'] > self::WRAP_MAX_GAP_Y) {
+                        $currentIndex = null;
+                    } else {
+                        array_push($rows[$currentIndex]['desc'], ...$descFrags);
+                        $lastY = $line['y'];
+                    }
                 }
             }
 
@@ -350,6 +363,8 @@ class MpesaStatementParser implements StatementParser
             $rowNo++;
             $isCredit = $this->isCredit($row['from'], $row['to']);
             $counterparty = $this->counterparty($row['from'], $row['to']);
+            $channel = $this->classifyChannel($row['from'], $row['to'], $counterparty, $row['desc']);
+            $institution = $channel === 'tips' ? $this->extractInstitution($row['desc']) : null;
 
             $lines[] = new ParsedLine(
                 rowNo: $rowNo,
@@ -361,7 +376,11 @@ class MpesaStatementParser implements StatementParser
                 amount: $row['amount'],
                 balance: $row['balance'],
                 phone: $isCredit ? $this->donorPhone($counterparty) : null,
-                name: $this->extractName($row['desc']),
+                // A TIPS row carries an institution label, not a payer name; the
+                // person-name tail must never absorb that label.
+                name: $this->extractName($row['desc'], $channel),
+                channel: $channel,
+                institution: $institution,
             );
         }
 
@@ -431,9 +450,21 @@ class MpesaStatementParser implements StatementParser
     /**
      * The payer name rides in the DESCRIPTION tail after "from <num> - NAME" or
      * "to <num> - NAME"; wrapped fragments are already joined into $desc.
+     *
+     * A real payer PERSON-name only appears on M-Pesa-to-M-Pesa transfers. On
+     * every other channel the tail after the dash is an institution / biller /
+     * loan label ("TIPS- CRDB", "M-pesa Visa Card", "SONGESHA - FINCA LOAN"),
+     * NOT a donor name — so name extraction is confined to the mpesa channel and
+     * an institution can never be persisted as a donor name. TIPS institutions
+     * are captured separately by extractInstitution(); a future TIPS variant that
+     * embeds a real payer name can extend this once such a pattern is confirmed.
      */
-    protected function extractName(array $desc): ?string
+    protected function extractName(array $desc, ?string $channel = null): ?string
     {
+        if ($channel !== 'mpesa') {
+            return null;
+        }
+
         $text = trim(implode(' ', array_filter(array_map('trim', $desc))));
         if ($text === '') {
             return null;
@@ -443,6 +474,54 @@ class MpesaStatementParser implements StatementParser
             $name = trim($m[1]);
 
             return $name === '' ? null : $name;
+        }
+
+        return null;
+    }
+
+    /**
+     * Classify the row's source channel from its FROM/TO numbers and
+     * description. Order matters: a self<->self fee/own row is internal; a TIPS
+     * "FSP Disburse Fund" / "TIPS-" credit is tips; a full non-self MSISDN
+     * counterparty is an M-Pesa person transfer; anything else with an outside
+     * short code is a PayBill (bill/loan/agent) movement.
+     *
+     * @param  array<int, string>  $desc
+     */
+    protected function classifyChannel(?string $from, ?string $to, ?string $counterparty, array $desc): string
+    {
+        if (MpesaNumbers::isSelf($from) && MpesaNumbers::isSelf($to)) {
+            return 'internal';
+        }
+
+        $text = trim(implode(' ', array_filter(array_map('trim', $desc))));
+
+        if (stripos($text, 'FSP Disburse Fund') !== false || preg_match('/\bTIPS-/i', $text)) {
+            return 'tips';
+        }
+
+        if ($counterparty !== null && preg_match('/^255[67]\d{8}$/', $counterparty)) {
+            return 'mpesa';
+        }
+
+        return 'paybill';
+    }
+
+    /**
+     * The sender institution on a TIPS row: the label after "TIPS-", trimmed
+     * (the space after the dash is inconsistent in the source). Untrusted text,
+     * displayed escaped. Returns null when no TIPS label is present.
+     *
+     * @param  array<int, string>  $desc
+     */
+    protected function extractInstitution(array $desc): ?string
+    {
+        $text = trim(implode(' ', array_filter(array_map('trim', $desc))));
+
+        if (preg_match('/\bTIPS-\s*(.+)$/i', $text, $m)) {
+            $institution = trim($m[1]);
+
+            return $institution === '' ? null : $institution;
         }
 
         return null;

@@ -18,5 +18,11 @@ class ParsedLine
         // BankImportService does not have to re-mine them from the narration.
         public ?string $phone = null,
         public ?string $name = null,
+        // Source-channel classification (M-Pesa exports): 'mpesa', 'tips',
+        // 'paybill', 'internal'. On TIPS rows the sender institution label rides
+        // in $institution; $name stays null unless a person-name is *also*
+        // present, so an institution can never be treated as a donor name.
+        public ?string $channel = null,
+        public ?string $institution = null,
     ) {}
 }

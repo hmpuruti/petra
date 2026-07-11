@@ -202,6 +202,9 @@ class ReconciliationController extends Controller
             'amount' => $l->amount,
             'extracted_reference' => $l->extracted_reference,
             'extracted_phone' => $l->extracted_phone,
+            'channel' => BankStatementLine::channelPresentation($l->source_channel),
+            'counterparty_name' => $l->counterparty_name,
+            'counterparty_institution' => $l->counterparty_institution,
             'status' => Enums::present($l->status),
             'match' => $match ? [
                 'id' => $match->id,

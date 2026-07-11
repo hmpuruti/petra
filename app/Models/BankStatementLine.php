@@ -26,6 +26,9 @@ class BankStatementLine extends Model
         'balance',
         'extracted_reference',
         'extracted_phone',
+        'source_channel',
+        'counterparty_name',
+        'counterparty_institution',
         'dedupe_hash',
         'status',
         'duplicate_of_line_id',
@@ -81,5 +84,33 @@ class BankStatementLine extends Model
     public static function hashFor(?string $bankRef, string $txnDate, string $amount, int $direction): string
     {
         return sha1(($bankRef ?? '').'|'.$txnDate.'|'.$amount.'|'.$direction);
+    }
+
+    /**
+     * Present the source channel for the front-end as {value, label, color},
+     * matching the Enums::present shape so the Badge component renders it like
+     * any other pill. Colours: TIPS informational, PayBill attention, M-Pesa
+     * positive, internal idle. Returns null for unclassified (e.g. CRDB) lines.
+     *
+     * @return array{value: string, label: string, color: string}|null
+     */
+    public static function channelPresentation(?string $channel): ?array
+    {
+        if ($channel === null || $channel === '') {
+            return null;
+        }
+
+        $colors = [
+            'mpesa' => 'green',
+            'tips' => 'blue',
+            'paybill' => 'amber',
+            'internal' => 'slate',
+        ];
+
+        return [
+            'value' => $channel,
+            'label' => __('bank.channels.'.$channel),
+            'color' => $colors[$channel] ?? 'slate',
+        ];
     }
 }

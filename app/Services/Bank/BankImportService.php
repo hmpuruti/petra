@@ -92,6 +92,9 @@ class BankImportService
                     'balance' => $line->balance,
                     'extracted_reference' => $this->extractPetraReference($line->narration),
                     'extracted_phone' => $this->phoneFor($line),
+                    'source_channel' => $line->channel,
+                    'counterparty_name' => $this->nameFor($line),
+                    'counterparty_institution' => $line->institution,
                     'dedupe_hash' => $hash,
                     'status' => $existing
                         ? BankLineStatus::Duplicate->value
@@ -166,6 +169,18 @@ class BankImportService
         $phone = $line->phone ?? $this->extractPhone($line->narration);
 
         return ($phone !== null && MpesaNumbers::isSelf($phone)) ? null : $phone;
+    }
+
+    /**
+     * The counterparty person-name a parser extracted from the row structure.
+     * Never a self number in name form — mirrors the phone guard so Petra's own
+     * numbers can never be persisted as a donor name.
+     */
+    protected function nameFor(ParsedLine $line): ?string
+    {
+        $name = $line->name;
+
+        return ($name !== null && MpesaNumbers::isSelf($name)) ? null : $name;
     }
 
     /**

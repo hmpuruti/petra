@@ -93,6 +93,7 @@ class MpesaImportTest extends TestCase
 
     /**
      * A statement with (newest-first, matching real reverse-chronological order):
+     *   - a TIPS credit (FSP Disburse Fund from an FSP short code, no phone/name)
      *   - a self->self "Pay Bill Charge" fee row (DEBIT)
      *   - a DEBIT out to a PayBill code
      *   - a CREDIT in from a full MSISDN donor (carries phone + name)
@@ -105,6 +106,12 @@ class MpesaImportTest extends TestCase
     {
         $y = 712;
         $line = function (array $frags) use (&$y) {
+            // Wrapped description continuations sit 10pt below the previous
+            // line on the real statement; new rows are 16pt apart. The parser
+            // rejects description fragments beyond its wrap gap (page footers).
+            if (! array_filter($frags, fn ($f) => $f[0] < 465)) {
+                $y += 6;
+            }
             $items = array_map(fn ($f) => [$f[0], $y, $f[1]], $frags);
             $y -= 16;
 
@@ -121,7 +128,12 @@ class MpesaImportTest extends TestCase
             // Header
             $line([[32, 'Transaction Date'], [121, 'From'], [210, 'To'], [300, 'Transaction Amount'], [389, 'Balance (Tsh)'], [478, 'Description']]),
 
-            // Newest row: self->self fee (DEBIT), shares a timestamp with the debit below.
+            // Newest row: TIPS credit from an FSP short code — no sender phone,
+            // no payer name, an institution label after "TIPS-" (desc wraps).
+            $line([[32, '09-06-2026 10:15AM'], [121, '922746'], [210, self::SELF_ACCOUNT], [300, '80,000'], [389, '689,900'], [478, 'FSP Disburse Fund']]),
+            $line([[478, 'from 922746 - TIPS- CRDB']]),
+
+            // self->self fee (DEBIT), shares a timestamp with the debit below.
             $line([[32, '08-06-2026 07:31PM'], [121, self::SELF_ACCOUNT], [210, self::SELF_ACCOUNT], [300, '100'], [389, '609,900'], [478, 'Pay Bill Charge']]),
 
             // DEBIT out to a short PayBill code.
@@ -142,7 +154,13 @@ class MpesaImportTest extends TestCase
             $line([[32, '05-06-2026 08:00AM'], [121, self::SELF_ACCOUNT], [210, self::SELF_COLLECTION], [300, '220,000'], [389, '220,000'], [478, 'Internal Transfer']]),
         ];
 
-        return $this->buildPdf(array_merge(...$rows));
+        $items = array_merge(...$rows);
+
+        // Page footer, far below the last row: a page number in the
+        // description column's x-range that must never join a row.
+        $items[] = [559.7, 15.0, '1'];
+
+        return $this->buildPdf($items);
     }
 
     // ── Parser ──────────────────────────────────────────────────────────────
@@ -151,34 +169,48 @@ class MpesaImportTest extends TestCase
     {
         $statement = (new MpesaStatementParser)->parse($this->fixturePdf());
 
-        $this->assertCount(5, $statement->lines);
+        $this->assertCount(6, $statement->lines);
 
-        [$fee, $debit, $creditA, $creditB, $internal] = $statement->lines;
+        [$tips, $fee, $debit, $creditA, $creditB, $internal] = $statement->lines;
 
-        // self->self fee row is a DEBIT.
+        // TIPS credit: institution extracted, no phone, no payer name.
+        $this->assertTrue($tips->isCredit);
+        $this->assertSame(80_000.0, $tips->amount);
+        $this->assertSame('tips', $tips->channel);
+        $this->assertSame('CRDB', $tips->institution);
+        $this->assertNull($tips->phone);
+        $this->assertNull($tips->name);
+
+        // self->self fee row is a DEBIT, classified internal.
         $this->assertFalse($fee->isCredit);
         $this->assertSame(100.0, $fee->amount);
         $this->assertNull($fee->phone);
+        $this->assertSame('internal', $fee->channel);
 
-        // out to PayBill code is a DEBIT, no donor phone.
+        // out to PayBill code is a DEBIT, no donor phone, classified paybill.
         $this->assertFalse($debit->isCredit);
         $this->assertSame(10_000.0, $debit->amount);
         $this->assertNull($debit->phone);
+        $this->assertSame('paybill', $debit->channel);
 
-        // in from a full MSISDN -> CREDIT carrying phone + name.
+        // in from a full MSISDN -> CREDIT carrying phone + name, classified mpesa.
         $this->assertTrue($creditA->isCredit);
         $this->assertSame(150_000.0, $creditA->amount);
         $this->assertSame('713111222', $creditA->phone);
         $this->assertSame('JUMA ALLY', $creditA->name);
+        $this->assertSame('mpesa', $creditA->channel);
 
-        // in to the collection number -> CREDIT, phone + name.
+        // in to the collection number -> CREDIT, phone + name, classified mpesa.
         $this->assertTrue($creditB->isCredit);
         $this->assertSame(250_000.0, $creditB->amount);
         $this->assertSame('755333444', $creditB->phone);
         $this->assertSame('NEEMA SAID', $creditB->name);
+        $this->assertSame('mpesa', $creditB->channel);
 
-        // internal transfer from the account number itself -> no donor phone.
+        // internal transfer from the account number itself -> no donor phone,
+        // and the page-footer number never joins the last row's description.
         $this->assertNull($internal->phone);
+        $this->assertStringEndsWith('Internal Transfer', $internal->narration);
     }
 
     public function test_self_numbers_never_extracted_as_donor_phone(): void
@@ -197,7 +229,7 @@ class MpesaImportTest extends TestCase
     {
         $statement = (new MpesaStatementParser)->parse($this->fixturePdf());
 
-        $internal = $statement->lines[4];
+        $internal = $statement->lines[5];
         $this->assertNull($internal->phone);
     }
 
@@ -217,7 +249,7 @@ class MpesaImportTest extends TestCase
         app(BankImportService::class)->persist($import, $statement);
 
         $import->refresh();
-        $this->assertSame(5, $import->lines_count);
+        $this->assertSame(6, $import->lines_count);
 
         $credit = $import->lines()->credits()->where('amount', 150_000)->first();
         $this->assertNotNull($credit);
@@ -288,6 +320,89 @@ class MpesaImportTest extends TestCase
         }
     }
 
+    // ── TIPS channel: institution persisted, never a donor name ─────────────
+
+    public function test_tips_line_persists_institution_and_no_name_or_phone(): void
+    {
+        $import = BankStatementImport::create([
+            'bank' => 'M-Pesa',
+            'original_filename' => 'mpesa.pdf',
+            'path' => 'bank-imports/mpesa.pdf',
+            'status' => BankImportStatus::Processing->value,
+            'currency' => 'TZS',
+        ]);
+
+        $statement = (new MpesaStatementParser)->parse($this->fixturePdf());
+        app(BankImportService::class)->persist($import, $statement);
+
+        $tips = $import->lines()->where('source_channel', 'tips')->first();
+        $this->assertNotNull($tips);
+        $this->assertSame(80_000.0, (float) $tips->amount);
+        $this->assertSame('CRDB', $tips->counterparty_institution);
+        $this->assertNull($tips->counterparty_name);
+        $this->assertNull($tips->extracted_phone);
+    }
+
+    public function test_donor_named_like_institution_gets_no_name_suggestion_from_tips_line(): void
+    {
+        // A donor literally named "CRDB Foundation" with an outstanding pledge
+        // must NOT be name-matched off a TIPS line whose only textual clue is
+        // the "TIPS- CRDB" institution label.
+        $donor = Donor::factory()->create(['name' => 'CRDB Foundation']);
+        Pledge::factory()->create([
+            'donor_id' => $donor->id,
+            'status' => PledgeStatus::Confirmed->value,
+            'amount' => 80_000,
+            'balance' => 80_000,
+            // The TIPS fixture row is dated 2026-06-09; keep the pledge inside
+            // the 30-day expected window so the amount+date rule can fire.
+            'expected_date' => '2026-06-09',
+        ]);
+
+        $import = BankStatementImport::create([
+            'bank' => 'M-Pesa',
+            'original_filename' => 'mpesa.pdf',
+            'path' => 'bank-imports/mpesa.pdf',
+            'status' => BankImportStatus::Processing->value,
+            'currency' => 'TZS',
+        ]);
+
+        $statement = (new MpesaStatementParser)->parse($this->fixturePdf());
+        app(BankImportService::class)->persist($import, $statement);
+
+        $tips = $import->lines()->where('source_channel', 'tips')->first();
+        app(ReconciliationMatcher::class)->suggestForLine($tips->fresh());
+
+        $match = $tips->matches()->first();
+        $this->assertNotNull($match);
+
+        // The institution label must never drive a name-based match. Amount +
+        // date line up here, so the weakest AmountDate rule fires instead.
+        $this->assertNotSame(MatchType::Fuzzy, $match->match_type);
+        $this->assertNotSame(MatchType::NameAmountDate, $match->match_type);
+        $this->assertSame(MatchType::AmountDate, $match->match_type);
+    }
+
+    public function test_import_and_suggestions_never_create_a_donor(): void
+    {
+        Donor::factory()->count(2)->create();
+        $before = Donor::count();
+
+        $import = BankStatementImport::create([
+            'bank' => 'M-Pesa',
+            'original_filename' => 'mpesa.pdf',
+            'path' => 'bank-imports/mpesa.pdf',
+            'status' => BankImportStatus::Processing->value,
+            'currency' => 'TZS',
+        ]);
+
+        $statement = (new MpesaStatementParser)->parse($this->fixturePdf());
+        app(BankImportService::class)->persist($import, $statement);
+        app(ReconciliationMatcher::class)->suggestFor($import);
+
+        $this->assertSame($before, Donor::count());
+    }
+
     // ── Upload endpoint routes the M-Pesa bank to the M-Pesa parser ─────────
 
     public function test_parser_supports_mpesa_variants(): void
@@ -310,7 +425,7 @@ class MpesaImportTest extends TestCase
 
         $import = BankStatementImport::latest('id')->first();
         $this->assertSame('M-Pesa', $import->bank);
-        $this->assertSame(5, $import->lines_count);
+        $this->assertSame(6, $import->lines_count);
     }
 
     public function test_upload_rejects_unknown_bank(): void

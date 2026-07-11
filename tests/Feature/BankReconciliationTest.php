@@ -259,6 +259,129 @@ class BankReconciliationTest extends TestCase
         $this->assertSame(85, $match->confidence); // 75 + exact-balance boost
     }
 
+    public function test_amount_date_rule_matches_unique_pledge_on_phoneless_tips_line(): void
+    {
+        $donor = Donor::factory()->create(['name' => 'Habari Trust']);
+        $pledge = Pledge::factory()->create([
+            'donor_id' => $donor->id,
+            'status' => PledgeStatus::Confirmed->value,
+            'amount' => 275_000,
+            'balance' => 275_000,
+            'expected_date' => now(),
+        ]);
+
+        // Phone-less TIPS line: no reference, no phone, no counterparty name,
+        // only an institution label. Amount + date match the pledge uniquely.
+        $line = $this->makeImportWithLine([
+            'amount' => 275_000,
+            'txn_date' => now()->toDateString(),
+            'narration' => 'FSP Disburse Fund from 922746 - TIPS- CRDB',
+            'source_channel' => 'tips',
+            'counterparty_institution' => 'CRDB',
+        ]);
+
+        app(ReconciliationMatcher::class)->suggestForLine($line);
+
+        $match = $line->matches()->first();
+        $this->assertNotNull($match);
+        $this->assertSame(MatchType::AmountDate, $match->match_type);
+        $this->assertSame($pledge->id, $match->pledge_id);
+        $this->assertSame(50, $match->confidence);
+
+        // Reasons must warn that the sender is unconfirmed.
+        $joined = strtolower(implode(' ', $match->reasons));
+        $this->assertStringContainsString('verify', $joined);
+    }
+
+    public function test_amount_date_rule_declines_when_two_candidates_share_the_amount(): void
+    {
+        foreach (['Donor One', 'Donor Two'] as $name) {
+            $donor = Donor::factory()->create(['name' => $name]);
+            Pledge::factory()->create([
+                'donor_id' => $donor->id,
+                'status' => PledgeStatus::Confirmed->value,
+                'amount' => 275_000,
+                'balance' => 275_000,
+                'expected_date' => now(),
+            ]);
+        }
+
+        $line = $this->makeImportWithLine([
+            'amount' => 275_000,
+            'txn_date' => now()->toDateString(),
+            'narration' => 'FSP Disburse Fund from 922746 - TIPS- NMB',
+            'source_channel' => 'tips',
+            'counterparty_institution' => 'NMB',
+        ]);
+
+        app(ReconciliationMatcher::class)->suggestForLine($line);
+
+        // Ambiguous amount → no suggestion at all.
+        $this->assertNull($line->matches()->first());
+    }
+
+    public function test_reference_rule_still_wins_when_narration_quotes_a_petra_reference(): void
+    {
+        // Even alongside an amount+date candidate, the PETRA reference must take
+        // precedence (rule order preserved).
+        $donor = Donor::factory()->create();
+        Pledge::factory()->create([
+            'donor_id' => $donor->id,
+            'status' => PledgeStatus::Confirmed->value,
+            'amount' => 320_000,
+            'balance' => 320_000,
+            'expected_date' => now(),
+        ]);
+
+        $form = DonationForm::create([
+            'reference' => 'PETRA-2026-000909',
+            'donor_name' => 'Quoted Donor',
+            'amount' => 320_000,
+            'currency' => 'TZS',
+            'purpose' => 1,
+            'status' => DonationFormStatus::AwaitingPayment->value,
+        ]);
+
+        $line = $this->makeImportWithLine([
+            'amount' => 320_000,
+            'txn_date' => now()->toDateString(),
+            'narration' => 'Payment quoting PETRA-2026-000909',
+            'extracted_reference' => 'PETRA-2026-000909',
+        ]);
+
+        app(ReconciliationMatcher::class)->suggestForLine($line);
+
+        $match = $line->matches()->first();
+        $this->assertSame(MatchType::PetraReference, $match->match_type);
+        $this->assertSame($form->id, $match->donation_form_id);
+    }
+
+    public function test_mpesa_person_credit_with_known_phone_still_gets_phone_match(): void
+    {
+        $donor = Donor::factory()->create(['primary_phone' => '255766111222']);
+        $pledge = Pledge::factory()->create([
+            'donor_id' => $donor->id,
+            'status' => PledgeStatus::Confirmed->value,
+            'amount' => 90_000,
+            'balance' => 90_000,
+        ]);
+
+        $line = $this->makeImportWithLine([
+            'amount' => 90_000,
+            'narration' => 'Customer Send Money from 255766111222 - JANE DOE',
+            'source_channel' => 'mpesa',
+            'extracted_phone' => '766111222',
+            'counterparty_name' => 'JANE DOE',
+        ]);
+
+        app(ReconciliationMatcher::class)->suggestForLine($line);
+
+        $match = $line->matches()->first();
+        $this->assertSame(MatchType::PhoneInNarration, $match->match_type);
+        $this->assertSame($pledge->id, $match->pledge_id);
+        $this->assertSame(85, $match->confidence);
+    }
+
     // ── Maker-checker application ───────────────────────────────────────────
 
     public function test_full_flow_propose_then_second_officer_approves_creates_donation(): void

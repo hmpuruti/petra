@@ -53,7 +53,8 @@ class ReconciliationMatcher
             ?? $this->byBankReference($line)
             ?? $this->byPhone($line)
             ?? $this->byNameAmountDate($line)
-            ?? $this->byFuzzyName($line);
+            ?? $this->byFuzzyName($line)
+            ?? $this->byAmountDate($line);
 
         if ($suggestion === null) {
             return false;
@@ -224,12 +225,85 @@ class ReconciliationMatcher
     }
 
     /**
+     * Weakest, last-resort rule for phone-less lines (chiefly TIPS donations
+     * that carry no sender phone and no payer name): fall back to amount + date
+     * alone. Candidates are outstanding pledges whose balance or amount equals
+     * the line amount with an expected_date inside the 30-day window, plus open
+     * donation forms of the same amount. Fires ONLY when exactly one candidate
+     * exists across both sets — any ambiguity yields no suggestion. The reasons
+     * spell out that the sender is unconfirmed and must be verified before an
+     * officer approves.
+     *
+     * @return array<string, mixed>|null
+     */
+    protected function byAmountDate(BankStatementLine $line): ?array
+    {
+        $amount = (float) $line->amount;
+
+        $pledges = Pledge::outstanding()->with('donor:id,name,donor_code')->get()
+            ->filter(function (Pledge $pledge) use ($line, $amount) {
+                $amountOk = abs((float) $pledge->balance - $amount) < 0.01
+                    || abs((float) $pledge->amount - $amount) < 0.01;
+                $dateOk = $pledge->expected_date
+                    && abs($pledge->expected_date->diffInDays($line->txn_date, false)) <= self::DATE_WINDOW_DAYS;
+
+                return $amountOk && $dateOk;
+            })
+            ->values();
+
+        $forms = DonationForm::whereIn('status', [DonationFormStatus::Submitted->value, DonationFormStatus::AwaitingPayment->value])
+            ->get()
+            ->filter(fn (DonationForm $form) => abs((float) $form->amount - $amount) < 0.01)
+            ->values();
+
+        if ($pledges->count() + $forms->count() !== 1) {
+            return null;
+        }
+
+        $confidence = MatchType::AmountDate->baseConfidence();
+
+        if ($pledges->count() === 1) {
+            $pledge = $pledges->first();
+
+            return [
+                'pledge_id' => $pledge->id,
+                'match_type' => MatchType::AmountDate->value,
+                'confidence' => $confidence,
+                'reasons' => [
+                    "Amount and date alone match outstanding pledge {$pledge->pledge_ref} within the ".self::DATE_WINDOW_DAYS.'-day expected window.',
+                    'This line carries no sender phone or payer name — the sender is unconfirmed. Verify who paid before approving.',
+                ],
+            ];
+        }
+
+        $form = $forms->first();
+
+        return [
+            'donation_form_id' => $form->id,
+            'match_type' => MatchType::AmountDate->value,
+            'confidence' => $confidence,
+            'reasons' => [
+                "Amount alone matches open donation form {$form->reference}.",
+                'This line carries no sender phone or payer name — the sender is unconfirmed. Verify who paid before approving.',
+            ],
+        ];
+    }
+
+    /**
      * @return array<string, mixed>|null
      */
     protected function nameBasedRule(BankStatementLine $line, bool $requireAmountAndDate): ?array
     {
-        $narration = strtoupper($line->narration ?? '');
-        if ($narration === '') {
+        // A TIPS credit with no extracted payer name carries only an institution
+        // label — never fuzzy-match that against a donor name.
+        if ($line->source_channel === 'tips' && ! $line->counterparty_name) {
+            return null;
+        }
+
+        // Match against the parser-extracted payer name when present; otherwise
+        // fall back to scanning the raw narration (CRDB has no structured name).
+        $haystack = strtoupper(trim(($line->counterparty_name ?? '').' '.($line->narration ?? '')));
+        if ($haystack === '') {
             return null;
         }
 
@@ -243,8 +317,8 @@ class ReconciliationMatcher
             }
 
             $name = strtoupper($pledge->donor->name);
-            if (! str_contains($narration, $name)) {
-                similar_text($name, substr($narration, 0, 200), $percent);
+            if (! str_contains($haystack, $name)) {
+                similar_text($name, substr($haystack, 0, 200), $percent);
                 if ($percent < $threshold) {
                     continue;
                 }

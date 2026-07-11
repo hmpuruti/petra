@@ -209,6 +209,7 @@ return [
         'name_amount_date' => 'Name + Amount + Date',
         'fuzzy' => 'Fuzzy Name',
         'manual' => 'Manual',
+        'amount_date' => 'Amount + Date',
     ],
 
     'match_state' => [

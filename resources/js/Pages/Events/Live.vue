@@ -58,7 +58,9 @@ onUnmounted(() => {
                 <!-- Masthead -->
                 <header class="flex items-start justify-between gap-6">
                     <div class="flex items-center gap-5">
-                        <ApplicationMark class="h-16 w-16 shrink-0 drop-shadow" />
+                        <!-- brightness-0 invert renders the charcoal lockup as a
+                             white silhouette on the dark masthead gradient. -->
+                        <ApplicationMark class="h-16 shrink-0 drop-shadow brightness-0 invert" />
                         <div class="min-w-0">
                             <h1 class="truncate text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
                                 {{ event.name }}

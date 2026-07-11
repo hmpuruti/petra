@@ -166,7 +166,7 @@ onUnmounted(teardown);
     <div class="min-h-screen w-full bg-neutral-25 px-4 py-10 sm:py-16">
         <div class="mx-auto w-full max-w-md">
             <div class="flex flex-col items-center text-center">
-                <ApplicationMark class="h-14 w-14" />
+                <ApplicationMark class="h-16" />
                 <h1 class="mt-4 text-xl font-semibold text-neutral-900">{{ heading }}</h1>
                 <p v-if="context.title" class="mt-1 text-sm text-neutral-500">{{ t('give.title') }}</p>
             </div>

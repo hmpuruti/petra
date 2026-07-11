@@ -96,12 +96,8 @@ const logout = () => router.post(route('logout'));
             :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
         >
             <div class="flex h-16 shrink-0 items-center justify-between px-5">
-                <Link :href="route('dashboard')" class="flex items-center gap-2.5">
-                    <ApplicationMark class="h-9 w-9 shrink-0" />
-                    <span class="block">
-                        <span class="block text-[15px] font-bold leading-tight tracking-tight text-neutral-900">Petra</span>
-                        <span class="block text-[10.5px] leading-tight text-neutral-400">Donor &amp; Centre Management</span>
-                    </span>
+                <Link :href="route('dashboard')" class="flex items-center">
+                    <ApplicationMark class="h-11 shrink-0" />
                 </Link>
                 <button
                     type="button"

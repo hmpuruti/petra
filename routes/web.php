@@ -9,6 +9,8 @@ use App\Http\Controllers\DonationLedgerController;
 use App\Http\Controllers\DonorController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\FundController;
+use App\Http\Controllers\GiveController;
+use App\Http\Controllers\GiveLinkController;
 use App\Http\Controllers\GrantController;
 use App\Http\Controllers\InKindDonationController;
 use App\Http\Controllers\PledgeController;
@@ -17,6 +19,7 @@ use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\ReconciliationController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\VolunteerController;
+use App\Http\Controllers\Webhooks\DigiCashWebhookController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => auth()->check()
@@ -83,6 +86,8 @@ Route::middleware([
         ->only(['create', 'store', 'edit', 'update', 'destroy'])
         ->middleware('capability:manage_campaigns');
     Route::resource('campaigns', CampaignController::class)->only(['index', 'show']);
+    Route::get('give-qr/campaign/{campaign}', [GiveLinkController::class, 'campaign'])->name('give-qr.campaign');
+    Route::get('give-qr/event/{event}', [GiveLinkController::class, 'event'])->name('give-qr.event');
 
     Route::get('funds', [FundController::class, 'index'])->name('funds.index');
     Route::resource('funds', FundController::class)
@@ -211,6 +216,19 @@ Route::middleware([
         ->name('reports.export')
         ->middleware('capability:export_reports');
 });
+
+// Public mobile-money giving: signed link/QR -> phone push -> polling. Sandbox-gated
+// via config('services.digicash.enabled'); never initiates live payments unconfigured.
+Route::middleware(['signed', 'throttle:give'])->group(function () {
+    Route::get('give', [GiveController::class, 'show'])->name('give.show');
+    Route::post('give', [GiveController::class, 'push'])->name('give.push');
+});
+Route::get('give/status/{paymentRequest:reference}', [GiveController::class, 'status'])
+    ->name('give.status')
+    ->middleware('throttle:give-status');
+
+// Gateway webhook: treated as a trigger only; settlement re-verifies with the gateway.
+Route::post('webhooks/digicash', DigiCashWebhookController::class)->name('webhooks.digicash');
 
 // Public, signed big-screen view for fundraising events (no auth; link is generated in-app).
 Route::get('events/{event}/live', [EventController::class, 'live'])

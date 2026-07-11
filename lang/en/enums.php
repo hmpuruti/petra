@@ -280,6 +280,12 @@ return [
         'receipted' => 'Receipted',
     ],
 
+    'payment_request_status' => [
+        'pending' => 'Pending',
+        'success' => 'Success',
+        'failed' => 'Failed',
+    ],
+
     'event_status' => [
         'draft' => 'Draft',
         'published' => 'Published',

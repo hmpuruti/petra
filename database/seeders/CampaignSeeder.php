@@ -27,9 +27,9 @@ class CampaignSeeder extends Seeder
             return; // already seeded
         }
 
-        $admin = User::where('email', 'admin@petra.or.tz')->first() ?? User::first();
-        $finance = User::where('email', 'finance@petra.or.tz')->first() ?? $admin;
-        $pm = User::where('email', 'projects@petra.or.tz')->first() ?? $admin;
+        $admin = User::where('email', 'admin@petraelderlycentre.or.tz')->first() ?? User::first();
+        $finance = User::where('email', 'finance@petraelderlycentre.or.tz')->first() ?? $admin;
+        $pm = User::where('email', 'projects@petraelderlycentre.or.tz')->first() ?? $admin;
 
         // 1) Funds (spec 5H).
         $funds = collect([

@@ -30,8 +30,8 @@ class PledgeLedgerSeeder extends Seeder
         $pledgeService = app(PledgeService::class);
         $donationService = app(DonationService::class);
 
-        $finance = User::where('email', 'finance@petra.or.tz')->first() ?? User::first();
-        $fundraiser = User::where('email', 'fundraising@petra.or.tz')->first() ?? User::first();
+        $finance = User::where('email', 'finance@petraelderlycentre.or.tz')->first() ?? User::first();
+        $fundraiser = User::where('email', 'fundraising@petraelderlycentre.or.tz')->first() ?? User::first();
         $donors = Donor::orderBy('id')->limit(12)->get();
 
         if ($donors->isEmpty()) {

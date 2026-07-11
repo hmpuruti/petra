@@ -23,8 +23,8 @@ class EventVolunteerSeeder extends Seeder
             return;
         }
 
-        $admin = User::where('email', 'admin@petra.or.tz')->first() ?? User::first();
-        $fundraising = User::where('email', 'fundraising@petra.or.tz')->first() ?? $admin;
+        $admin = User::where('email', 'admin@petraelderlycentre.or.tz')->first() ?? User::first();
+        $fundraising = User::where('email', 'fundraising@petraelderlycentre.or.tz')->first() ?? $admin;
         $campaign = Campaign::where('title', 'like', '%Caretaker%')->first();
         $ref = app(ReferenceGenerator::class);
 

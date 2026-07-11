@@ -25,9 +25,9 @@ class GrantSeeder extends Seeder
             return;
         }
 
-        $admin = User::where('email', 'admin@petra.or.tz')->first() ?? User::first();
-        $pm = User::where('email', 'projects@petra.or.tz')->first() ?? $admin;
-        $finance = User::where('email', 'finance@petra.or.tz')->first() ?? $admin;
+        $admin = User::where('email', 'admin@petraelderlycentre.or.tz')->first() ?? User::first();
+        $pm = User::where('email', 'projects@petraelderlycentre.or.tz')->first() ?? $admin;
+        $finance = User::where('email', 'finance@petraelderlycentre.or.tz')->first() ?? $admin;
         $grantsFund = Fund::where('code', 'GRT')->first();
         $healthCampaign = Campaign::where('title', 'like', '%Healthcare%')->first();
         $funder = Donor::where('type', DonorType::Foundation->value)->first();

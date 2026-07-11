@@ -31,7 +31,7 @@ class BankImportSeeder extends Seeder
             return; // already seeded
         }
 
-        $finance = User::where('email', 'finance@petra.or.tz')->first() ?? User::first();
+        $finance = User::where('email', 'finance@petraelderlycentre.or.tz')->first() ?? User::first();
         $form = DonationForm::where('reference', 'PETRA-2026-000002')->first()
             ?? DonationForm::first();
         $phoneDonor = Donor::whereNotNull('primary_phone')->whereHas('pledges')->first()

@@ -25,8 +25,8 @@ class InKindSeeder extends Seeder
             return;
         }
 
-        $dataEntry = User::where('email', 'dataentry@petra.or.tz')->first() ?? User::first();
-        $director = User::where('email', 'director@petra.or.tz')->first() ?? User::first();
+        $dataEntry = User::where('email', 'dataentry@petraelderlycentre.or.tz')->first() ?? User::first();
+        $director = User::where('email', 'director@petraelderlycentre.or.tz')->first() ?? User::first();
         $donors = Donor::orderBy('id')->limit(3)->get();
         $construction = Campaign::where('title', 'like', '%Caretaker%')->first();
         $project = Project::first();

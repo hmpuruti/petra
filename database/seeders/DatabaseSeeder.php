@@ -12,7 +12,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         User::updateOrCreate(
-            ['email' => 'admin@petra.or.tz'],
+            ['email' => 'admin@petraelderlycentre.or.tz'],
             [
                 'name' => 'Petra System Admin',
                 'phone' => '255700000000',
@@ -25,12 +25,12 @@ class DatabaseSeeder extends Seeder
         );
 
         $staff = [
-            [Role::ExecutiveDirector, 'Executive Director', 'director@petra.or.tz'],
-            [Role::FinanceOfficer, 'Finance Officer', 'finance@petra.or.tz'],
-            [Role::FundraisingOfficer, 'Fundraising Officer', 'fundraising@petra.or.tz'],
-            [Role::DataEntryOfficer, 'Data Entry Officer', 'dataentry@petra.or.tz'],
-            [Role::BoardAuditor, 'Board Auditor', 'auditor@petra.or.tz'],
-            [Role::ProjectManager, 'Project Manager', 'projects@petra.or.tz'],
+            [Role::ExecutiveDirector, 'Executive Director', 'director@petraelderlycentre.or.tz'],
+            [Role::FinanceOfficer, 'Finance Officer', 'finance@petraelderlycentre.or.tz'],
+            [Role::FundraisingOfficer, 'Fundraising Officer', 'fundraising@petraelderlycentre.or.tz'],
+            [Role::DataEntryOfficer, 'Data Entry Officer', 'dataentry@petraelderlycentre.or.tz'],
+            [Role::BoardAuditor, 'Board Auditor', 'auditor@petraelderlycentre.or.tz'],
+            [Role::ProjectManager, 'Project Manager', 'projects@petraelderlycentre.or.tz'],
         ];
 
         foreach ($staff as [$role, $name, $email]) {

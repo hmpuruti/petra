@@ -14,7 +14,7 @@ class DonorSeeder extends Seeder
 {
     public function run(): void
     {
-        $owner = User::where('email', 'fundraising@petra.or.tz')->first()
+        $owner = User::where('email', 'fundraising@petraelderlycentre.or.tz')->first()
             ?? User::first();
         $tagIds = Tag::pluck('id');
 

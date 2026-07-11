@@ -22,7 +22,9 @@ const QUICK_PICKS = [10000, 25000, 50000, 100000];
 const amount = ref(props.context.suggested_amount ?? '');
 const phone = ref('');
 
-// Screen state machine: form → waiting → success | failed | timeout.
+// Screen state machine: form → waiting → success | failed | timeout | expired,
+// or form → sandbox when the gateway is off (no prompt will ever arrive, so we
+// never enter the waiting/polling state).
 const view = ref('form');
 const reference = ref('');
 const failureMessage = ref('');
@@ -124,6 +126,12 @@ const submit = async () => {
         });
 
         reference.value = data.reference;
+
+        if (data.enabled === false) {
+            view.value = 'sandbox';
+            return;
+        }
+
         statusUrl = data.status_url;
         polls = 0;
         view.value = 'waiting';
@@ -269,6 +277,23 @@ onUnmounted(teardown);
                     </div>
                     <h2 class="mt-4 text-base font-semibold text-neutral-900">{{ t('give.failed.title') }}</h2>
                     <p class="mt-1 text-sm text-neutral-500">{{ failureMessage || t('give.failed.body') }}</p>
+                    <PrimaryButton type="button" class="mt-5 w-full justify-center py-2.5" @click="reset">
+                        {{ t('give.actions.try_again') }}
+                    </PrimaryButton>
+                </div>
+
+                <!-- Sandbox: recorded, no prompt sent (gateway disabled) -->
+                <div v-else-if="view === 'sandbox'" class="py-4 text-center">
+                    <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-warning-50">
+                        <svg class="h-7 w-7 text-warning-600" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M12 8v5m0 3.5v.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+                        </svg>
+                    </div>
+                    <h2 class="mt-4 text-base font-semibold text-neutral-900">{{ t('give.sandbox_recorded.title') }}</h2>
+                    <p class="mt-1 text-sm text-neutral-500">{{ t('give.sandbox_recorded.body') }}</p>
+                    <p v-if="reference" class="mt-3 font-mono text-xs text-neutral-400">
+                        {{ t('give.success.reference', { reference }) }}
+                    </p>
                     <PrimaryButton type="button" class="mt-5 w-full justify-center py-2.5" @click="reset">
                         {{ t('give.actions.try_again') }}
                     </PrimaryButton>

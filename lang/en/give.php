@@ -31,6 +31,13 @@ return [
 
     'sandbox' => 'Mobile payments are in sandbox mode — no request will reach your phone yet.',
 
+    // Terminal view when a push is recorded while the gateway is disabled: no
+    // prompt was (or ever will be) sent, so we never show the waiting spinner.
+    'sandbox_recorded' => [
+        'title' => 'Request recorded — sandbox mode',
+        'body' => 'Mobile payments are switched off, so no prompt was sent to your phone. The request was recorded for testing only.',
+    ],
+
     'waiting' => [
         'title' => 'Approve the request on your phone',
         'hint' => 'A payment prompt is on its way. Enter your PIN to complete the gift.',

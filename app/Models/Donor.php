@@ -72,6 +72,19 @@ class Donor extends Model
         ];
     }
 
+    /**
+     * The name shown on public pages. A donor is named only when they chose
+     * ShowName AND separately consented to public recognition; anything less
+     * renders as the anonymous label.
+     */
+    public function publicLabel(): string
+    {
+        return $this->recognition_preference === RecognitionPreference::ShowName
+            && $this->consent_public_recognition
+            ? $this->name
+            : __('transparency.anonymous');
+    }
+
     // ── Relationships ──────────────────────────────────────────────────────
     public function contacts(): HasMany
     {

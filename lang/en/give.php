@@ -12,9 +12,32 @@
 
 return [
 
-    'title' => 'Give by phone',
-    'intro' => 'Enter your phone number and an amount, and we will send a payment request to your phone to approve.',
-    'supporting' => 'Supporting: :name',
+    'title' => 'Donate by phone',
+    'supporting' => 'Support :name',
+    'eyebrow' => 'Secure mobile donation',
+    'hero_body' => 'Choose an amount and approve the request from your phone. Once completed, your donation is recorded in Petra’s transparent donation ledger.',
+    'back_to_ledger' => 'View transparency page',
+    'intro' => 'Enter the amount you would like to donate and the mobile number you want to use.',
+
+    'form' => [
+        'title' => 'Donation details',
+        'body' => 'A secure payment request will be sent to your phone for approval.',
+    ],
+
+    'trust' => [
+        'secure' => [
+            'title' => 'You approve securely',
+            'body' => 'Enter your PIN only on your phone. Petra never sees or stores it.',
+        ],
+        'transparent' => [
+            'title' => 'Recorded transparently',
+            'body' => 'Completed donations are included in the public totals after posting.',
+        ],
+        'private' => [
+            'title' => 'Your privacy is respected',
+            'body' => 'Providing your name does not publish it automatically.',
+        ],
+    ],
 
     'fields' => [
         'amount' => 'Amount (TZS)',
@@ -26,11 +49,11 @@ return [
     'phone_placeholder' => '07XX XXX XXX',
     'name_placeholder' => 'e.g. Amina Hassan',
     'reference_placeholder' => 'PETRA-2026-000001',
-    'reference_help' => 'If you have a reference from a donation form, enter it so we can match your gift.',
+    'reference_help' => 'If you have a reference from a donation form, enter it so we can match your donation.',
     'quick_pick' => 'Quick amounts',
 
     'actions' => [
-        'send' => 'Send request to my phone',
+        'send' => 'Send secure payment request',
         'try_again' => 'Try again',
     ],
 
@@ -45,12 +68,12 @@ return [
 
     'waiting' => [
         'title' => 'Approve the request on your phone',
-        'hint' => 'A payment prompt is on its way. Enter your PIN to complete the gift.',
+        'hint' => 'A payment prompt is on its way. Enter your PIN to complete the donation.',
     ],
 
     'success' => [
-        'title' => 'Thank you for your gift',
-        'body' => 'Your gift has been received. May it bring warmth to those we care for.',
+        'title' => 'Thank you for your donation',
+        'body' => 'Your donation has been received. May it bring warmth to those we care for.',
         'reference' => 'Reference: :reference',
     ],
 
@@ -61,7 +84,7 @@ return [
 
     'timeout' => [
         'title' => 'Still waiting for approval',
-        'body' => 'We have not heard back yet. If you approved the request, your gift may still be processing.',
+        'body' => 'We have not heard back yet. If you approved the request, your donation may still be processing.',
     ],
 
     'errors' => [
@@ -84,6 +107,7 @@ return [
     ],
 
     'footer' => 'Petra Elderly Centre',
+    'footer_note' => 'Secure giving, connected to our transparent donation records.',
 
     // Strings for the "Mobile giving" cards on the campaign and event screens.
     'card' => [

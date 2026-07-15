@@ -4,12 +4,14 @@ namespace App\Models;
 
 use App\Enum\DonationChannel;
 use App\Enum\DonationStatus;
+use App\Enum\RecognitionPreference;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Cache;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
@@ -47,6 +49,20 @@ class Donation extends Model
         'void_reason',
         'created_by',
     ];
+
+    /**
+     * Public transparency figures are cached for cheap anonymous traffic.
+     * Any ledger mutation can change a total, allocation, channel, or public
+     * register row, so expire the snapshot as soon as the donation changes.
+     */
+    protected static function booted(): void
+    {
+        $forgetTransparency = fn () => Cache::forget('transparency.public');
+
+        static::saved($forgetTransparency);
+        static::deleted($forgetTransparency);
+        static::restored($forgetTransparency);
+    }
 
     protected function casts(): array
     {
@@ -146,6 +162,20 @@ class Donation extends Model
     public function scopeEffective(Builder $query): Builder
     {
         return $query->whereIn('status', DonationStatus::effectiveValues());
+    }
+
+    /**
+     * Effective donations that may appear as itemised rows on public pages.
+     * Gifts from donors who chose DoNotPublish still count in aggregates but
+     * are never listed individually — even anonymised, a dated amount can be
+     * identifying.
+     */
+    public function scopePubliclyListable(Builder $query): Builder
+    {
+        return $query->effective()->where(fn (Builder $q) => $q
+            ->whereNull('donor_id')
+            ->orWhereHas('donor', fn (Builder $d) => $d
+                ->where('recognition_preference', '!=', RecognitionPreference::DoNotPublish->value)));
     }
 
     public function isPending(): bool

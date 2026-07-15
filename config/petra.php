@@ -22,12 +22,14 @@ return [
     // entry is posted directly.
     'approval_threshold' => (float) env('PETRA_APPROVAL_THRESHOLD', 1_000_000),
 
-    // Organisation identity printed on receipts. Kept here (not hardcoded in the
-    // controller) so the name/contact/address are configured in one place.
+    // Organisation identity printed on receipts and the public page. Kept here
+    // (not hardcoded in controllers) so the details are configured in one place.
     'org' => [
         'name' => env('PETRA_ORG_NAME', 'Petra Elderly Centre'),
-        'contact' => env('PETRA_ORG_CONTACT', 'petraelderlycentre.or.tz'),
-        'address' => env('PETRA_ORG_ADDRESS', 'P.O. Box 1000, Morogoro, Tanzania'),
+        'contact' => env('PETRA_ORG_CONTACT', 'petraelderlycenter.or.tz'),
+        'address' => env('PETRA_ORG_ADDRESS', 'Kerege, Matumbi, Tanzania (P.O. Box 13987, Dar es Salaam)'),
+        'phone' => env('PETRA_ORG_PHONE', '+255 749 999 111 / +255 749 999 222'),
+        'hours' => env('PETRA_ORG_HOURS', 'Mon-Fri 8:00-17:00, Sat 8:30-12:30'),
     ],
 
     // Lifetimes for the signed public links Petra mints. Give links are printed
@@ -54,6 +56,18 @@ return [
     'mpesa' => [
         'account_number' => env('MPESA_ACCOUNT_NUMBER', '255747282029'),
         'collection_number' => env('MPESA_COLLECTION_NUMBER', '255749999111'),
+    ],
+
+    // Giving details shown on the public transparency page. These mirror what
+    // Petra already publishes on its own donate page (collection identifiers,
+    // not secrets) and stay env-configurable so the public page never needs a
+    // code change when an account moves.
+    'public_giving' => [
+        'mpesa_number' => env('PUBLIC_MPESA_NUMBER', '+255 749 999 111'),
+        'mpesa_name' => env('PUBLIC_MPESA_NAME', 'PETRA ELDERLY HOME'),
+        'bank_name' => env('PUBLIC_BANK_NAME', 'CRDB Bank'),
+        'bank_account' => env('PUBLIC_BANK_ACCOUNT', '015C921251200'),
+        'bank_account_name' => env('PUBLIC_BANK_ACCOUNT_NAME', 'PETRA ELDERLY HOME'),
     ],
 
 ];

@@ -15,6 +15,7 @@ use App\Http\Controllers\GrantController;
 use App\Http\Controllers\InKindDonationController;
 use App\Http\Controllers\PledgeController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\PublicTransparencyController;
 use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\ReconciliationController;
 use App\Http\Controllers\ReportController;
@@ -22,9 +23,9 @@ use App\Http\Controllers\VolunteerController;
 use App\Http\Controllers\Webhooks\DigiCashWebhookController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => auth()->check()
-    ? redirect()->route('dashboard')
-    : redirect()->route('login'))->name('home');
+// Public transparency landing page — the only fully open route. Everything it
+// renders is aggregate or anonymised; all operational screens stay behind auth.
+Route::get('/', [PublicTransparencyController::class, 'index'])->name('home');
 
 Route::middleware([
     'auth:sanctum',

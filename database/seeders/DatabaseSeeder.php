@@ -52,6 +52,7 @@ class DatabaseSeeder extends Seeder
             DonorSeeder::class,
             PledgeLedgerSeeder::class,
             CampaignSeeder::class,
+            TransparencyDonationSeeder::class,
             BankImportSeeder::class,
             InKindSeeder::class,
             GrantSeeder::class,

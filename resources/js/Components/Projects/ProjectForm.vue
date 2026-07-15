@@ -1,6 +1,7 @@
 <script setup>
 import InputLabel from '@/Components/InputLabel.vue';
 import TextInput from '@/Components/TextInput.vue';
+import CurrencyInput from '@/Components/CurrencyInput.vue';
 import InputError from '@/Components/InputError.vue';
 import Select from '@/Components/UI/Select.vue';
 import { useI18n } from '@/composables/useI18n';
@@ -44,7 +45,7 @@ const selectClass = 'mt-1 block w-full rounded-lg border-neutral-200 focus:borde
                 <InputLabel :value="t('projects.fields.budget')" />
                 <div class="mt-1 flex">
                     <span class="inline-flex items-center rounded-l-md border border-r-0 border-neutral-300 px-3 text-sm text-neutral-500 bg-neutral-50">TZS</span>
-                    <TextInput v-model="form.budget" type="number" step="0.01" min="0" class="block w-full rounded-l-none" />
+                    <CurrencyInput v-model="form.budget" min="0" :error="!!form.errors.budget" class="block w-full rounded-l-none" />
                 </div>
                 <InputError :message="form.errors.budget" class="mt-1" />
             </div>
@@ -62,7 +63,7 @@ const selectClass = 'mt-1 block w-full rounded-lg border-neutral-200 focus:borde
                 <InputLabel :value="t('projects.fields.spent')" />
                 <div class="mt-1 flex">
                     <span class="inline-flex items-center rounded-l-md border border-r-0 border-neutral-300 px-3 text-sm text-neutral-500 bg-neutral-50">TZS</span>
-                    <TextInput v-model="form.spent" type="number" step="0.01" min="0" class="block w-full rounded-l-none" />
+                    <CurrencyInput v-model="form.spent" min="0" :error="!!form.errors.spent" class="block w-full rounded-l-none" />
                 </div>
                 <InputError :message="form.errors.spent" class="mt-1" />
             </div>
@@ -70,7 +71,7 @@ const selectClass = 'mt-1 block w-full rounded-lg border-neutral-200 focus:borde
                 <InputLabel :value="t('projects.fields.committed')" />
                 <div class="mt-1 flex">
                     <span class="inline-flex items-center rounded-l-md border border-r-0 border-neutral-300 px-3 text-sm text-neutral-500 bg-neutral-50">TZS</span>
-                    <TextInput v-model="form.committed" type="number" step="0.01" min="0" class="block w-full rounded-l-none" />
+                    <CurrencyInput v-model="form.committed" min="0" :error="!!form.errors.committed" class="block w-full rounded-l-none" />
                 </div>
                 <InputError :message="form.errors.committed" class="mt-1" />
             </div>

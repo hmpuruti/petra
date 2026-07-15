@@ -12,6 +12,7 @@ import PrimaryButton from '@/Components/PrimaryButton.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import TextInput from '@/Components/TextInput.vue';
+import CurrencyInput from '@/Components/CurrencyInput.vue';
 import InputError from '@/Components/InputError.vue';
 import Select from '@/Components/UI/Select.vue';
 import { useI18n } from '@/composables/useI18n';
@@ -182,7 +183,7 @@ const submitExpense = () => {
                                 </div>
                                 <div>
                                     <InputLabel :value="t('events.expenses.amount')" />
-                                    <TextInput v-model="expenseForm.amount" type="number" step="0.01" min="0.01" class="mt-1 block w-full" />
+                                    <CurrencyInput v-model="expenseForm.amount" min="0.01" :error="!!expenseForm.errors.amount" class="mt-1 block w-full" />
                                     <InputError :message="expenseForm.errors.amount" class="mt-1" />
                                 </div>
                                 <div>

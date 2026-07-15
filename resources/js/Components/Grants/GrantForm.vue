@@ -1,6 +1,7 @@
 <script setup>
 import InputLabel from '@/Components/InputLabel.vue';
 import TextInput from '@/Components/TextInput.vue';
+import CurrencyInput from '@/Components/CurrencyInput.vue';
 import InputError from '@/Components/InputError.vue';
 import Select from '@/Components/UI/Select.vue';
 import { useI18n } from '@/composables/useI18n';
@@ -45,7 +46,7 @@ const selectClass = 'mt-1 block w-full rounded-lg border-neutral-200 focus:borde
                     <InputLabel :value="t('grants.fields.amount_requested')" />
                     <div class="mt-1 flex">
                         <span class="inline-flex items-center rounded-l-md border border-r-0 border-neutral-300 px-3 text-sm text-neutral-500 bg-neutral-50">TZS</span>
-                        <TextInput v-model="form.amount_requested" type="number" step="0.01" min="0" class="block w-full rounded-l-none" />
+                        <CurrencyInput v-model="form.amount_requested" min="0" :error="!!form.errors.amount_requested" class="block w-full rounded-l-none" />
                     </div>
                     <InputError :message="form.errors.amount_requested" class="mt-1" />
                 </div>
@@ -53,7 +54,7 @@ const selectClass = 'mt-1 block w-full rounded-lg border-neutral-200 focus:borde
                     <InputLabel :value="t('grants.fields.amount_awarded')" />
                     <div class="mt-1 flex">
                         <span class="inline-flex items-center rounded-l-md border border-r-0 border-neutral-300 px-3 text-sm text-neutral-500 bg-neutral-50">TZS</span>
-                        <TextInput v-model="form.amount_awarded" type="number" step="0.01" min="0" class="block w-full rounded-l-none" />
+                        <CurrencyInput v-model="form.amount_awarded" min="0" :error="!!form.errors.amount_awarded" class="block w-full rounded-l-none" />
                     </div>
                     <InputError :message="form.errors.amount_awarded" class="mt-1" />
                 </div>

@@ -16,6 +16,10 @@ import typography from '@tailwindcss/typography';
 
 /** @type {import('tailwindcss').Config} */
 export default {
+    // Class strategy so the public transparency page can toggle themes at
+    // runtime; the console never sets .dark, so it is unaffected.
+    darkMode: 'class',
+
     content: [
         './vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php',
         './vendor/laravel/jetstream/**/*.blade.php',
@@ -67,6 +71,14 @@ export default {
                     900: '#0D1526',
                     950: '#080D18',
                 },
+                // Night — deep indigo-navy surfaces for the public transparency
+                // page (never pure black). The console keeps Meridian Blue.
+                night: {
+                    700: '#252547',
+                    800: '#1B1B3A',
+                    900: '#12122B',
+                    950: '#0C0C20',
+                },
                 // Semantic — status meaning only.
                 success: {
                     50: '#ECFDF3',
@@ -107,6 +119,9 @@ export default {
                 'ring-danger': '0 0 0 1px #D92D20, 0 0 0 4px rgb(217 45 32 / 0.14)',
                 // Gradient-milled primary button inset highlight.
                 'btn-pri': 'inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 2px rgb(13 21 38 / 0.18)',
+                // Public-page ambient glows (orange accent on night surfaces).
+                glow: '0 0 40px -8px rgb(249 115 22 / 0.5), 0 0 80px -16px rgb(249 115 22 / 0.25)',
+                'glow-sm': '0 0 24px -6px rgb(249 115 22 / 0.35)',
             },
             backgroundImage: {
                 // Primary button and brand-mark milling.
@@ -124,6 +139,17 @@ export default {
             },
             transitionTimingFunction: {
                 DEFAULT: 'cubic-bezier(0.2, 0.6, 0.2, 1)',
+                // Expo-out for the public page's entrance choreography.
+                expo: 'cubic-bezier(0.16, 1, 0.3, 1)',
+            },
+            keyframes: {
+                ticker: {
+                    from: { transform: 'translateY(0)' },
+                    to: { transform: 'translateY(-50%)' },
+                },
+            },
+            animation: {
+                ticker: 'ticker 24s linear infinite',
             },
         },
     },

@@ -5,6 +5,7 @@ import PageHeader from '@/Components/UI/PageHeader.vue';
 import Card from '@/Components/UI/Card.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import TextInput from '@/Components/TextInput.vue';
+import CurrencyInput from '@/Components/CurrencyInput.vue';
 import InputError from '@/Components/InputError.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
@@ -76,7 +77,7 @@ const submit = () => form.post(route('donation-forms.store'));
                             <InputLabel :value="t('donations.fields.amount')" />
                             <div class="mt-1 flex">
                                 <span class="inline-flex items-center rounded-l-md border border-r-0 border-neutral-300 px-3 text-sm text-neutral-500 bg-neutral-50">{{ form.currency }}</span>
-                                <TextInput v-model="form.amount" type="number" step="0.01" min="1" class="block w-full rounded-l-none" />
+                                <CurrencyInput v-model="form.amount" min="1" :error="!!form.errors.amount" class="block w-full rounded-l-none" />
                             </div>
                             <InputError :message="form.errors.amount" class="mt-1" />
                         </div>

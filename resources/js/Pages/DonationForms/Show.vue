@@ -48,10 +48,10 @@ const copyReference = async () => {
             </PageHeader>
 
             <!-- Reference hero -->
-            <div class="mt-6 rounded-lg bg-brand-600 text-white p-6 text-center shadow-lg">
-                <p class="text-sm uppercase tracking-wide text-brand-100">{{ t('donations.reference.heading') }}</p>
+            <div class="mt-6 rounded-lg bg-charcoal-950 text-white p-6 text-center shadow-lg">
+                <p class="text-sm uppercase tracking-wide text-brand-400">{{ t('donations.reference.heading') }}</p>
                 <p class="mt-2 text-3xl font-bold font-mono tracking-tight">{{ form.reference }}</p>
-                <button class="mt-3 text-sm underline text-brand-100 hover:text-white" @click="copyReference">
+                <button class="mt-3 text-sm underline text-brand-300 hover:text-white" @click="copyReference">
                     {{ copied ? t('donations.reference.copied') : 'Copy' }}
                 </button>
                 <p class="mt-4 text-sm text-brand-50">{{ t('donations.reference.help') }}</p>

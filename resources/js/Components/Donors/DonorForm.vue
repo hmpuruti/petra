@@ -109,7 +109,7 @@ const consentFields = [
         <div class="rounded-lg border border-neutral-200 bg-white shadow-card p-5">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-sm font-semibold text-neutral-900">{{ t('donors.sections.contacts') }}</h3>
-                <button type="button" class="text-sm font-medium text-brand-600 hover:text-brand-700" @click="addContact">
+                <button type="button" class="text-sm font-medium text-brand-700 hover:text-brand-800" @click="addContact">
                     + {{ t('donors.contacts.add') }}
                 </button>
             </div>
@@ -174,7 +174,7 @@ const consentFields = [
                     :key="tag.id"
                     type="button"
                     class="rounded-full px-3 py-1 text-xs font-medium ring-1 ring-inset transition"
-                    :class="form.tag_ids.includes(tag.id) ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white text-neutral-600 ring-gray-300 hover:bg-neutral-50'"
+                    :class="form.tag_ids.includes(tag.id) ? 'bg-charcoal-950 text-gold-400 ring-charcoal-950' : 'bg-white text-neutral-600 ring-gray-300 hover:bg-neutral-50'"
                     @click="toggleTag(tag.id)"
                 >
                     {{ tag.name }}

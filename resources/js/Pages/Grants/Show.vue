@@ -113,7 +113,7 @@ const completeMilestone = (m) =>
                         <template #headerActions>
                             <button
                                 v-if="can('manage_campaigns')"
-                                class="text-sm font-medium text-brand-600 hover:text-brand-700"
+                                class="text-sm font-medium text-brand-700 hover:text-brand-800"
                                 @click="showAddMilestone = !showAddMilestone"
                             >
                                 + {{ t('grants.milestones.add') }}

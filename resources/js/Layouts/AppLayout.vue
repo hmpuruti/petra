@@ -1,7 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
-import ApplicationMark from '@/Components/ApplicationMark.vue';
 import Dropdown from '@/Components/Dropdown.vue';
 import DropdownLink from '@/Components/DropdownLink.vue';
 import Icon from '@/Components/UI/Icon.vue';
@@ -46,6 +45,7 @@ const SECTIONS = {
     'bank-imports': ['common.nav.bank_imports', 'bank-imports.index'],
     'reconciliation': ['common.nav.reconciliation', 'reconciliation.index'],
     'reports': ['common.nav.reports', 'reports.index'],
+    'users': ['common.nav.users', 'users.index'],
 };
 
 const crumbs = computed(() => {
@@ -96,8 +96,20 @@ const logout = () => router.post(route('logout'));
             :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
         >
             <div class="flex h-16 shrink-0 items-center justify-between px-5">
-                <Link :href="route('dashboard')" class="flex items-center">
-                    <ApplicationMark class="h-11 shrink-0" />
+                <Link :href="route('dashboard')" class="flex items-center gap-2.5">
+                    <img
+                        src="/images/logo-mark.png"
+                        alt=""
+                        class="h-9 w-9 shrink-0 object-contain"
+                    />
+                    <span class="leading-none">
+                        <span class="block text-base font-extrabold tracking-tight text-charcoal-900">
+                            Petra<span class="text-gold-500">.</span>
+                        </span>
+                        <span class="mt-0.5 block text-[8.5px] font-bold uppercase tracking-[0.28em] text-charcoal-400">
+                            Elderly Centre
+                        </span>
+                    </span>
                 </Link>
                 <button
                     type="button"
@@ -112,7 +124,10 @@ const logout = () => router.post(route('logout'));
             <SidebarNav />
 
             <div class="shrink-0 border-t border-neutral-100 p-4">
-                <p class="text-xs font-medium text-neutral-500">Petra Elderly Centre</p>
+                <p class="inline-block -skew-x-12 bg-charcoal-950 px-2 py-0.5 text-[9px] font-extrabold uppercase italic tracking-[0.2em] text-gold-400">
+                    <span class="inline-block skew-x-12">Age with dignity</span>
+                </p>
+                <p class="mt-2 text-xs font-medium text-neutral-500">Petra Elderly Centre</p>
                 <p class="mt-0.5 text-[11px] text-neutral-300">Donor &amp; Centre Management</p>
             </div>
         </aside>

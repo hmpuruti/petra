@@ -101,7 +101,7 @@ const convert = () => router.post(route('volunteers.convert', props.volunteer.id
                         <template #headerActions>
                             <button
                                 v-if="can('manage_tasks')"
-                                class="text-sm font-medium text-brand-600 hover:text-brand-700"
+                                class="text-sm font-medium text-brand-700 hover:text-brand-800"
                                 @click="showAddAssignment = !showAddAssignment"
                             >
                                 + {{ t('volunteers.assignments.add') }}

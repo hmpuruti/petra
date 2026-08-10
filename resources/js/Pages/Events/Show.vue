@@ -106,7 +106,7 @@ const submitExpense = () => {
                         <template #headerActions>
                             <button
                                 v-if="can('manage_tasks')"
-                                class="text-sm font-medium text-brand-600 hover:text-brand-700"
+                                class="text-sm font-medium text-brand-700 hover:text-brand-800"
                                 @click="showAddGuest = !showAddGuest"
                             >
                                 + {{ t('events.guests.add') }}
@@ -167,7 +167,7 @@ const submitExpense = () => {
                         <template #headerActions>
                             <button
                                 v-if="can('manage_tasks')"
-                                class="text-sm font-medium text-brand-600 hover:text-brand-700"
+                                class="text-sm font-medium text-brand-700 hover:text-brand-800"
                                 @click="showAddExpense = !showAddExpense"
                             >
                                 + {{ t('events.expenses.add') }}

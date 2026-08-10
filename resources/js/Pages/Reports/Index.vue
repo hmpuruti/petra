@@ -34,7 +34,7 @@ const exportCsv = (report) => {
 
 const chartOptions = computed(() => ({
     chart: { toolbar: { show: false }, fontFamily: 'inherit' },
-    colors: ['#2153CC'],
+    colors: ['#D4A72C'],
     plotOptions: { bar: { borderRadius: 3, columnWidth: '55%' } },
     dataLabels: { enabled: false },
     xaxis: { categories: props.trend.categories, labels: { style: { colors: '#7C8AA0' } } },
@@ -95,7 +95,7 @@ const agingBuckets = computed(() => [
                     <template #headerActions>
                         <button
                             v-if="can('export_reports')"
-                            class="text-xs font-medium text-brand-600 hover:text-brand-700"
+                            class="text-xs font-medium text-brand-700 hover:text-brand-800"
                             @click="exportCsv(section.key)"
                         >
                             {{ t('reports.labels.export_csv') }}
@@ -127,7 +127,7 @@ const agingBuckets = computed(() => [
                     <template #headerActions>
                         <button
                             v-if="can('export_reports')"
-                            class="text-xs font-medium text-brand-600 hover:text-brand-700"
+                            class="text-xs font-medium text-brand-700 hover:text-brand-800"
                             @click="exportCsv('pledge_aging')"
                         >
                             {{ t('reports.labels.export_csv') }}

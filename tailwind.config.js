@@ -5,9 +5,10 @@ import typography from '@tailwindcss/typography';
 /**
  * Petra design tokens — Meridian v1.0.
  *
- * The classic enterprise console, done properly: one corporate blue
- * (Meridian Blue, anchored at 600), cool ink-based neutrals, semantic
- * colour reserved for status meaning, and a restrained elevation scale.
+ * The classic enterprise console, done properly: one brand accent
+ * (Petra Gold, anchored at 600) with charcoal primary actions, cool
+ * ink-based neutrals, semantic colour reserved for status meaning, and
+ * a restrained elevation scale.
  * Type: Inter with tabular figures for all data; IBM Plex Mono for
  * references and bank narrations. Motion: 120ms controls on a single
  * easing. The full system is documented in
@@ -40,20 +41,21 @@ export default {
                 mono: ['"IBM Plex Mono"', ...defaultTheme.fontFamily.mono],
             },
             colors: {
-                // Brand — Meridian Blue. 600 is the anchor.
+                // Brand — Petra Gold, sampled from the logo. 600 is the anchor
+                // for text/links; 500 is the pure logo mustard.
                 brand: {
-                    25: '#F8FAFF',
-                    50: '#EFF4FF',
-                    100: '#DBE6FE',
-                    200: '#BFD3FC',
-                    300: '#94B2F7',
-                    400: '#6189EC',
-                    500: '#3B69DE',
-                    600: '#2153CC',
-                    700: '#1B44AC',
-                    800: '#183A8C',
-                    900: '#152F6E',
-                    950: '#0E2050',
+                    25: '#FEFCF5',
+                    50: '#FCF8EA',
+                    100: '#F8EFCC',
+                    200: '#F0DF99',
+                    300: '#E8CD60',
+                    400: '#DFBA3B',
+                    500: '#D4A72C',
+                    600: '#B78A21',
+                    700: '#93691C',
+                    800: '#78551E',
+                    900: '#66471E',
+                    950: '#4A3315',
                 },
                 // Ink neutrals — cool, blue-leaning. Surfaces, borders, text.
                 neutral: {
@@ -129,11 +131,11 @@ export default {
                     700: '#912018',
                 },
                 info: {
-                    50: '#EFF4FF',
-                    100: '#DBE6FE',
-                    500: '#3B69DE',
-                    600: '#2153CC',
-                    700: '#1B44AC',
+                    50: '#F6F6F5',
+                    100: '#E7E6E4',
+                    500: '#6F6C64',
+                    600: '#57554E',
+                    700: '#454440',
                 },
             },
             boxShadow: {
@@ -142,7 +144,7 @@ export default {
                 raised: '0 1px 2px rgb(13 21 38 / 0.04), 0 4px 10px -2px rgb(13 21 38 / 0.08)',
                 overlay: '0 2px 4px -1px rgb(13 21 38 / 0.06), 0 14px 28px -6px rgb(13 21 38 / 0.16)',
                 // Two-layer focus ring; pair with focus:outline-none.
-                ring: '0 0 0 1px #2153CC, 0 0 0 4px rgb(33 83 204 / 0.16)',
+                ring: '0 0 0 1px #B78A21, 0 0 0 4px rgb(212 167 44 / 0.2)',
                 'ring-danger': '0 0 0 1px #D92D20, 0 0 0 4px rgb(217 45 32 / 0.14)',
                 // Gradient-milled primary button inset highlight.
                 'btn-pri': 'inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 2px rgb(13 21 38 / 0.18)',
@@ -151,9 +153,9 @@ export default {
                 'glow-sm': '0 0 24px -6px rgb(212 167 44 / 0.35)',
             },
             backgroundImage: {
-                // Primary button and brand-mark milling.
-                'btn-pri': 'linear-gradient(180deg, #2E60D6, #2153CC)',
-                'btn-pri-hover': 'linear-gradient(180deg, #2957C7, #1D4BBB)',
+                // Primary button — charcoal, matching the public page's pills.
+                'btn-pri': 'linear-gradient(180deg, #3B3936, #21201E)',
+                'btn-pri-hover': 'linear-gradient(180deg, #33322F, #191816)',
                 'btn-danger': 'linear-gradient(180deg, #D93025, #C0281C)',
                 'btn-danger-hover': 'linear-gradient(180deg, #C82A1E, #B12318)',
             },

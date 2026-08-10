@@ -29,6 +29,8 @@ return [
         'volunteers' => 'Volunteers',
         'reports' => 'Reports',
         'settings' => 'Settings',
+        'users' => 'Users',
+        'administration' => 'Administration',
     ],
 
     'actions' => [

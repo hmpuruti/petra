@@ -303,7 +303,7 @@ const evidence = (line) => {
                                     :name="line.match.confidence >= 65 ? 'information-circle' : 'exclamation-triangle'"
                                     size="sm"
                                     class="mt-0.5 shrink-0"
-                                    :class="line.match.confidence >= 65 ? 'text-brand-600' : 'text-warning-600'"
+                                    :class="line.match.confidence >= 65 ? 'text-brand-700' : 'text-warning-600'"
                                 />
                                 <span>
                                     <span v-for="(reason, i) in line.match.reasons" :key="i" class="block">{{ reason }}</span>

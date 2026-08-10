@@ -16,11 +16,11 @@ watchEffect(async () => {
 
 <template>
     <div>
-        <div v-if="show && message" :class="{ 'bg-brand-600': style == 'success', 'bg-danger-700': style == 'danger' }">
+        <div v-if="show && message" :class="{ 'bg-charcoal-950': style == 'success', 'bg-danger-700': style == 'danger' }">
             <div class="max-w-screen-xl mx-auto py-2 px-3 sm:px-6 lg:px-8">
                 <div class="flex items-center justify-between flex-wrap">
                     <div class="w-0 flex-1 flex items-center min-w-0">
-                        <span class="flex p-2 rounded-lg" :class="{ 'bg-brand-700': style == 'success', 'bg-danger-600': style == 'danger' }">
+                        <span class="flex p-2 rounded-lg" :class="{ 'bg-charcoal-800': style == 'success', 'bg-danger-600': style == 'danger' }">
                             <svg v-if="style == 'success'" class="size-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>

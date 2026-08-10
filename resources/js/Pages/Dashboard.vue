@@ -91,7 +91,7 @@ const opsStats = computed(() =>
 
 const chartOptions = computed(() => ({
     chart: { toolbar: { show: false }, fontFamily: 'inherit', animations: { speed: 200 } },
-    colors: ['#2153CC'],
+    colors: ['#D4A72C'],
     plotOptions: { bar: { borderRadius: 3, columnWidth: '55%' } },
     dataLabels: { enabled: false },
     xaxis: { categories: props.trend.categories, labels: { style: { colors: '#7C8AA0' } }, axisBorder: { show: false }, axisTicks: { show: false } },
@@ -129,16 +129,16 @@ const chartSeries = computed(() => [{ name: 'TZS', data: props.trend.totals }]);
             <!-- KPI row: hero + three secondary cards -->
             <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr_1fr]">
                 <!-- Hero: the one figure that matters -->
-                <div class="relative overflow-hidden rounded-[10px] border border-brand-700 bg-gradient-to-b from-[#2A5BD2] to-[#1E4CBE] px-5 py-4 text-white shadow-raised">
+                <div class="relative overflow-hidden rounded-[10px] border border-charcoal-800 bg-gradient-to-b from-[#33322F] to-[#21201E] px-5 py-4 text-white shadow-raised">
                     <div
                         class="pointer-events-none absolute inset-0 [background-image:radial-gradient(rgb(255_255_255/0.16)_1px,transparent_1.3px)] [background-size:14px_14px] [mask-image:linear-gradient(100deg,transparent_52%,#000_92%)]"
                         aria-hidden="true"
                     />
-                    <p class="text-xs font-medium text-brand-200">{{ t('reports.dashboard.received_this_year') }}</p>
+                    <p class="text-xs font-bold uppercase tracking-wider text-gold-400">{{ t('reports.dashboard.received_this_year') }}</p>
                     <p class="mt-1.5 text-[26px] font-bold leading-tight tabular-nums tracking-tight">
                         {{ money(stats.received_this_year) }}
                     </p>
-                    <div class="mt-2 flex items-center gap-2 text-xs text-brand-200">
+                    <div class="mt-2 flex items-center gap-2 text-xs text-white/60">
                         <span
                             v-if="deltaTone(stats.received_this_year_delta)"
                             class="inline-flex items-center gap-1 rounded-full bg-white/[0.16] px-2 py-0.5 text-[11.5px] font-semibold text-white"

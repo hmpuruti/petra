@@ -19,6 +19,7 @@ use App\Http\Controllers\PublicTransparencyController;
 use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\ReconciliationController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\VolunteerController;
 use App\Http\Controllers\Webhooks\DigiCashWebhookController;
 use Illuminate\Support\Facades\Route;
@@ -224,6 +225,11 @@ Route::middleware([
     Route::get('reports/{report}/export', [ReportController::class, 'export'])
         ->name('reports.export')
         ->middleware('capability:export_reports');
+
+    // Administration
+    Route::resource('users', UserController::class)
+        ->only(['index', 'store', 'update', 'destroy'])
+        ->middleware('capability:manage_users');
 });
 
 // Public mobile-money giving: signed link/QR -> phone push -> polling. Sandbox-gated

@@ -135,7 +135,7 @@ const submit = () => {
                                 <Badge :color="f.is_active ? 'emerald' : 'gray'" :label="f.is_active ? t('common.labels.yes') : t('common.labels.no')" />
                             </td>
                             <td v-if="can('manage_campaigns')" class="px-4 py-3 text-right">
-                                <button class="text-sm font-medium text-brand-600 hover:text-brand-700" @click="openEdit(f)">
+                                <button class="text-sm font-medium text-brand-700 hover:text-brand-800" @click="openEdit(f)">
                                     {{ t('common.actions.edit') }}
                                 </button>
                             </td>

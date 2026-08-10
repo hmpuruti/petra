@@ -85,6 +85,7 @@ class HandleInertiaRequests extends Middleware
             'give' => trans('give'),
             'volunteers' => trans('volunteers'),
             'reports' => trans('reports'),
+            'users' => trans('users'),
             'ledger' => trans('ledger'),
             'transparency' => trans('transparency'),
             'enums' => trans('enums'),

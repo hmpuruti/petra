@@ -63,6 +63,12 @@ const groups = computed(() => [
             { route: 'reports.index', match: 'reports.*', icon: 'chart-bar', label: t('common.nav.reports'), cap: 'view_reports' },
         ],
     },
+    {
+        label: t('common.nav.administration'),
+        items: [
+            { route: 'users.index', match: 'users.*', icon: 'user-circle', label: t('common.nav.users'), cap: 'manage_users' },
+        ],
+    },
 ].map((group) => ({
     ...group,
     items: group.items.filter((item) => !item.cap || can(item.cap)),
@@ -87,19 +93,19 @@ const isActive = (item) =>
                         :href="route(item.route)"
                         class="group relative flex items-center gap-2.5 rounded-[7px] px-3 py-1.5 text-[13.5px] transition-colors"
                         :class="isActive(item)
-                            ? 'bg-brand-50 font-semibold text-brand-700'
+                            ? 'bg-gold-50 font-semibold text-charcoal-950'
                             : 'font-medium text-neutral-600 hover:bg-neutral-25 hover:text-neutral-800'"
                         :aria-current="isActive(item) ? 'page' : undefined"
                     >
                         <span
                             v-if="isActive(item)"
-                            class="absolute -left-3 bottom-[7px] top-[7px] w-[3px] rounded-r-[3px] bg-brand-600"
+                            class="absolute -left-3 bottom-[7px] top-[7px] w-[3px] rounded-r-[3px] bg-gold-500"
                             aria-hidden="true"
                         />
                         <Icon
                             :name="item.icon"
                             size="md"
-                            :class="isActive(item) ? 'text-brand-600' : 'text-neutral-300 group-hover:text-neutral-500'"
+                            :class="isActive(item) ? 'text-gold-600' : 'text-neutral-300 group-hover:text-neutral-500'"
                         />
                         {{ item.label }}
                     </Link>

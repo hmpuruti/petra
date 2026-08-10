@@ -24,7 +24,7 @@ defineProps({
                     :href="link.url"
                     class="rounded-lg px-3 py-1.5 text-[13px] tabular-nums transition"
                     :class="link.active
-                        ? 'bg-brand-600 font-semibold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.15)]'
+                        ? 'bg-charcoal-950 font-semibold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.15)]'
                         : 'text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900'"
                     v-html="link.label"
                 />

@@ -24,7 +24,7 @@ export function useCountUp(target, trigger, duration = 1600) {
             const progress = Math.min((now - start) / duration, 1);
             const eased = 1 - Math.pow(2, -10 * progress);
 
-            value.value = target * (progress === 1 ? 1 : eased);
+            value.value = progress === 1 ? target : Math.round(target * eased);
 
             if (progress < 1) {
                 raf = requestAnimationFrame(tick);

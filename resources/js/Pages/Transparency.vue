@@ -93,7 +93,7 @@
 
                 <GiftRegister :gifts="gifts" />
 
-                <TrustGrid />
+                <!-- <TrustGrid /> -->
 
                 <GivePanel :giving="giving" />
             </main>

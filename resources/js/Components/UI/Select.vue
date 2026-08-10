@@ -165,7 +165,7 @@ watch(
         <div
             v-show="open"
             ref="panel"
-            class="absolute z-50 mt-2 max-h-60 w-full overflow-auto rounded-[10px] border border-neutral-100 bg-white p-1 shadow-overlay"
+            class="absolute z-50 mt-2 max-h-60 w-max min-w-full max-w-72 overflow-auto rounded-[10px] border border-neutral-100 bg-white p-1 shadow-overlay"
             role="listbox"
         >
             <button

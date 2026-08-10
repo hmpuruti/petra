@@ -19,16 +19,8 @@
             >
                 <PetalMark class="h-8 w-12 text-gold-500" />
 
-                <p class="mt-5 inline-flex items-center gap-2 rounded-full border-2 border-charcoal-950 bg-white px-3.5 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.2em] text-charcoal-900 dark:border-white/20 dark:bg-white/5 dark:text-white/80">
-                    <span
-                        class="h-2 w-2 rounded-full bg-gold-500"
-                        aria-hidden="true"
-                    />
-                    {{ t('transparency.hero.badge') }}
-                </p>
-
                 <h1 class="mt-6 text-5xl font-black leading-[1.04] tracking-tight text-charcoal-950 dark:text-white sm:text-6xl lg:text-7xl">
-                    {{ t('transparency.hero.title_pre') }}<span class="text-gold-500">.</span>
+                    {{ t('transparency.hero.title_pre') }}
                     <span class="mt-3 block">
                         <span class="inline-block -skew-x-6 bg-gold-500 px-4 py-1">
                             <span class="inline-block skew-x-6 text-charcoal-950">{{ t('transparency.hero.title_highlight') }}</span>

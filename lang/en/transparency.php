@@ -38,6 +38,8 @@ return [
     ],
 
     'stats' => [
+        'eyebrow' => 'The ledger in numbers',
+        'title' => 'Together, we are changing lives',
         'year_total' => 'Received this year',
         'all_time_total' => 'Total received',
         'gift_count' => 'Donations recorded',

@@ -71,13 +71,40 @@ export default {
                     900: '#0D1526',
                     950: '#080D18',
                 },
-                // Night — deep indigo-navy surfaces for the public transparency
+                // Night — warm charcoal surfaces for the public transparency
                 // page (never pure black). The console keeps Meridian Blue.
                 night: {
-                    700: '#252547',
-                    800: '#1B1B3A',
-                    900: '#12122B',
-                    950: '#0C0C20',
+                    700: '#3B3936',
+                    800: '#2C2B28',
+                    900: '#232220',
+                    950: '#191816',
+                },
+                // Petra brand — sampled from the logo. Gold 500 is the
+                // "Age with dignity" mustard; charcoal 900 is the wordmark ink.
+                gold: {
+                    50: '#FCF8EA',
+                    100: '#F8EFCC',
+                    200: '#F0DF99',
+                    300: '#E8CD60',
+                    400: '#DFBA3B',
+                    500: '#D4A72C',
+                    600: '#B78A21',
+                    700: '#93691C',
+                    800: '#78551E',
+                    900: '#66471E',
+                },
+                charcoal: {
+                    50: '#F6F6F5',
+                    100: '#E7E6E4',
+                    200: '#D1D0CC',
+                    300: '#B1AFA9',
+                    400: '#8A8880',
+                    500: '#6F6C64',
+                    600: '#57554E',
+                    700: '#454440',
+                    800: '#3B3936',
+                    900: '#33322F',
+                    950: '#21201E',
                 },
                 // Semantic — status meaning only.
                 success: {
@@ -119,9 +146,9 @@ export default {
                 'ring-danger': '0 0 0 1px #D92D20, 0 0 0 4px rgb(217 45 32 / 0.14)',
                 // Gradient-milled primary button inset highlight.
                 'btn-pri': 'inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 2px rgb(13 21 38 / 0.18)',
-                // Public-page ambient glows (orange accent on night surfaces).
-                glow: '0 0 40px -8px rgb(249 115 22 / 0.5), 0 0 80px -16px rgb(249 115 22 / 0.25)',
-                'glow-sm': '0 0 24px -6px rgb(249 115 22 / 0.35)',
+                // Public-page ambient glows (gold accent on night surfaces).
+                glow: '0 0 40px -8px rgb(212 167 44 / 0.5), 0 0 80px -16px rgb(212 167 44 / 0.25)',
+                'glow-sm': '0 0 24px -6px rgb(212 167 44 / 0.35)',
             },
             backgroundImage: {
                 // Primary button and brand-mark milling.

@@ -1,9 +1,5 @@
 <template>
     <section class="relative overflow-hidden">
-        <div
-            class="pointer-events-none absolute inset-0 bg-[radial-gradient(40rem_20rem_at_10%_0%,rgb(249_115_22/0.06),transparent_70%)] dark:bg-[radial-gradient(40rem_20rem_at_10%_0%,rgb(249_115_22/0.1),transparent_70%)]"
-            aria-hidden="true"
-        />
         <div class="relative mx-auto max-w-6xl px-4 py-20 sm:px-6">
             <SectionHeader
                 :eyebrow="t('transparency.life.eyebrow')"
@@ -16,7 +12,7 @@
                 class="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-3"
             >
                 <figure
-                    class="group relative overflow-hidden rounded-3xl transition-all duration-700 ease-expo sm:col-span-2 sm:row-span-2"
+                    class="group relative overflow-hidden rounded-2xl transition-all duration-700 ease-expo sm:col-span-2 sm:row-span-2"
                     :class="inView ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'"
                 >
                     <img
@@ -27,13 +23,17 @@
                         loading="lazy"
                         class="h-full w-full object-cover transition-transform duration-700 ease-expo group-hover:scale-[1.04]"
                     />
-                    <figcaption class="absolute bottom-4 left-4 right-4 rounded-xl bg-night-950/60 px-4 py-2.5 text-xs font-medium text-white">
+                    <figcaption class="absolute bottom-0 left-0 max-w-[85%] bg-charcoal-950/85 px-4 py-2.5 text-xs font-semibold text-white">
+                        <span
+                            class="mr-2 inline-block h-2 w-2 bg-gold-500"
+                            aria-hidden="true"
+                        />
                         {{ t('transparency.life.captions.launch') }}
                     </figcaption>
                 </figure>
 
                 <figure
-                    class="group relative overflow-hidden rounded-3xl transition-all delay-100 duration-700 ease-expo"
+                    class="group relative overflow-hidden rounded-2xl transition-all delay-100 duration-700 ease-expo"
                     :class="inView ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'"
                 >
                     <img
@@ -47,7 +47,7 @@
                 </figure>
 
                 <figure
-                    class="group relative overflow-hidden rounded-3xl transition-all delay-200 duration-700 ease-expo"
+                    class="group relative overflow-hidden rounded-2xl transition-all delay-200 duration-700 ease-expo"
                     :class="inView ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'"
                 >
                     <img
@@ -61,19 +61,20 @@
                 </figure>
 
                 <div
-                    class="flex flex-col justify-center rounded-3xl bg-gradient-to-br from-orange-500 to-amber-400 p-7 text-white transition-all delay-100 duration-700 ease-expo"
+                    class="relative flex flex-col justify-center overflow-hidden rounded-2xl bg-gold-500 p-7 transition-all delay-100 duration-700 ease-expo"
                     :class="inView ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'"
                 >
-                    <p class="text-2xl font-semibold tracking-tight">
+                    <PetalMark class="absolute -right-4 -top-3 h-16 w-28 rotate-12 text-charcoal-950/15" />
+                    <p class="text-2xl font-black uppercase italic leading-tight tracking-tight text-charcoal-950">
                         {{ t('transparency.life.tagline') }}
                     </p>
-                    <p class="mt-2 text-sm leading-relaxed text-white/85">
+                    <p class="mt-2.5 text-sm font-medium leading-relaxed text-charcoal-800">
                         {{ t('transparency.life.tagline_sub') }}
                     </p>
                 </div>
 
                 <figure
-                    class="group relative overflow-hidden rounded-3xl transition-all delay-200 duration-700 ease-expo sm:col-span-2"
+                    class="group relative overflow-hidden rounded-2xl transition-all delay-200 duration-700 ease-expo sm:col-span-2"
                     :class="inView ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'"
                 >
                     <img
@@ -84,7 +85,11 @@
                         loading="lazy"
                         class="h-40 w-full object-cover transition-transform duration-700 ease-expo group-hover:scale-[1.04] sm:h-full sm:min-h-44"
                     />
-                    <figcaption class="absolute bottom-4 left-4 right-4 rounded-xl bg-night-950/60 px-4 py-2.5 text-xs font-medium text-white">
+                    <figcaption class="absolute bottom-0 left-0 max-w-[85%] bg-charcoal-950/85 px-4 py-2.5 text-xs font-semibold text-white">
+                        <span
+                            class="mr-2 inline-block h-2 w-2 bg-gold-500"
+                            aria-hidden="true"
+                        />
                         {{ t('transparency.life.captions.campus') }}
                     </figcaption>
                 </figure>
@@ -97,6 +102,7 @@
 import { useI18n } from '@/composables/useI18n';
 import { useInView } from '@/composables/useInView';
 import SectionHeader from '@/Components/Transparency/SectionHeader.vue';
+import PetalMark from '@/Components/Transparency/PetalMark.vue';
 
 const { t } = useI18n();
 const { el, inView } = useInView(0.1);

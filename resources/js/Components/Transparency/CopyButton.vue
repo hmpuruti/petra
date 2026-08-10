@@ -3,8 +3,8 @@
         type="button"
         class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition duration-200"
         :class="copied
-            ? 'border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-400/30 dark:bg-emerald-400/10 dark:text-emerald-300'
-            : 'border-neutral-200 bg-white text-neutral-600 hover:border-neutral-300 hover:text-neutral-900 dark:border-white/15 dark:bg-white/5 dark:text-white/70 dark:hover:border-white/30 dark:hover:text-white'"
+            ? 'border-charcoal-950 bg-charcoal-950 text-gold-400'
+            : 'border-charcoal-200 bg-white text-charcoal-600 hover:border-charcoal-950 hover:text-charcoal-950 dark:border-white/15 dark:bg-white/5 dark:text-white/70 dark:hover:border-white/30 dark:hover:text-white'"
         @click="copy"
     >
         <svg

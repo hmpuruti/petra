@@ -2,7 +2,7 @@
     <Head :title="t('transparency.meta_title')" />
 
     <div :class="{ dark: isDark }">
-        <div class="min-h-screen scroll-smooth bg-white text-neutral-900 antialiased transition-colors duration-300 dark:bg-night-950 dark:text-white dark:[color-scheme:dark]">
+        <div class="min-h-screen scroll-smooth bg-white text-charcoal-900 antialiased transition-colors duration-300 dark:bg-night-950 dark:text-white dark:[color-scheme:dark]">
             <PublicNav />
 
             <main>
@@ -26,7 +26,7 @@
                     :currency="currency"
                 />
 
-                <section class="mx-auto grid max-w-6xl gap-5 px-4 pb-20 sm:px-6 lg:grid-cols-2 [&>*:nth-child(2)]:lg:translate-y-4">
+                <section class="mx-auto grid max-w-6xl gap-5 px-4 py-20 sm:px-6 lg:grid-cols-2 [&>*:nth-child(2)]:lg:translate-y-4">
                     <BreakdownBars
                         :title="t('transparency.funds.title')"
                         :body="t('transparency.funds.body')"
@@ -42,7 +42,7 @@
 
                 <section
                     id="campaigns"
-                    class="scroll-mt-20 border-t border-neutral-150 bg-gradient-to-b from-indigo-50/50 to-transparent dark:border-white/5 dark:bg-none"
+                    class="scroll-mt-28 bg-charcoal-50 dark:bg-white/[0.02]"
                 >
                     <div class="mx-auto max-w-6xl px-4 py-20 sm:px-6">
                         <div class="flex items-end justify-between gap-10">
@@ -52,15 +52,21 @@
                                 :body="t('transparency.campaigns.body')"
                             />
                             <figure class="hidden shrink-0 lg:block">
-                                <img
-                                    src="/images/landing/masterplan-aerial.jpg"
-                                    :alt="t('transparency.campaigns.aside_caption')"
-                                    width="916"
-                                    height="1100"
-                                    loading="lazy"
-                                    class="h-44 w-56 rounded-2xl object-cover shadow-raised"
-                                />
-                                <figcaption class="mt-2 w-56 text-xs leading-snug text-neutral-400 dark:text-white/40">
+                                <span class="relative block">
+                                    <span
+                                        class="absolute -bottom-2 left-4 h-4 w-2/3 -skew-x-12 bg-gold-500"
+                                        aria-hidden="true"
+                                    />
+                                    <img
+                                        src="/images/landing/masterplan-aerial.jpg"
+                                        :alt="t('transparency.campaigns.aside_caption')"
+                                        width="916"
+                                        height="1100"
+                                        loading="lazy"
+                                        class="relative h-44 w-56 rounded-2xl border-2 border-charcoal-950 object-cover dark:border-white/15"
+                                    />
+                                </span>
+                                <figcaption class="mt-4 w-56 text-xs leading-snug text-charcoal-500 dark:text-white/40">
                                     {{ t('transparency.campaigns.aside_caption') }}
                                 </figcaption>
                             </figure>
@@ -78,7 +84,7 @@
                         </div>
                         <p
                             v-else
-                            class="mt-12 rounded-3xl border border-dashed border-neutral-200 px-6 py-12 text-center text-sm text-neutral-500 dark:border-white/15 dark:text-white/50"
+                            class="mt-12 rounded-2xl border-2 border-dashed border-charcoal-200 px-6 py-12 text-center text-sm text-charcoal-500 dark:border-white/15 dark:text-white/50"
                         >
                             {{ t('transparency.campaigns.empty') }}
                         </p>
@@ -86,6 +92,8 @@
                 </section>
 
                 <GiftRegister :gifts="gifts" />
+
+                <TrustGrid />
 
                 <GivePanel :giving="giving" />
             </main>
